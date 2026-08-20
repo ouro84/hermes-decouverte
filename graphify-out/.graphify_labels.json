@@ -1,0 +1,18 @@
+{
+  "0": "Contexte projet — Hermès Découverte",
+  "1": "Deroule",
+  "2": "Contraintes d'exécution des skills de ce dépôt",
+  "3": "Language",
+  "4": "Conventions — non négociables",
+  "5": "Decouverte",
+  "6": "[Unreleased]",
+  "7": "Le profil a trois niveaux : profil, famille, domaine",
+  "8": "Fichier plat sur le NAS, et un tableau de bord servi en local",
+  "9": "Gabarit d'envoi",
+  "10": "La configuration est versionnée, l'état reste sur le NAS",
+  "11": "Les domaines sont étanches : pas d'identité de candidat transverse",
+  "12": "Deux archétypes de domaine : flux et quête",
+  "13": "La découverte est séparée de la veille",
+  "14": "Le profil de goûts passe par le modèle gratuit",
+  "15": "La correspondance se calcule par axes pondérés, pas par jugement global"
+}

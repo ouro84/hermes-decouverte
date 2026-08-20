@@ -96,7 +96,7 @@ Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/<d
 |-------|---------|------|
 | 1 | Bases : git, repo privé, CLAUDE.md, AGENTS.md, CONTEXT.md, ADR | fait |
 | 2 | Modèle de données : trois niveaux, identité, catalogue, gabarit d'envoi | fait |
-| 3 | Skill `decouverte` en archétype `flux`, lancée à la main, puis graphify | à faire |
+| 3 | Skill `decouverte` en archétype `flux`, puis graphify | écrit, **jamais exécuté** |
 | 4 | `decouverte-setup`, crontab, `hermes-decouverte.sh`, amorçage depuis `/share/Data/*`, puis `decouverte-bilan` | à faire |
 | 5 | Tableau de bord : conteneur NAS, une vue par domaine, édition des statuts | à faire |
 
