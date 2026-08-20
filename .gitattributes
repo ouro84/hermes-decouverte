@@ -1,0 +1,5 @@
+# Fins de ligne LF imposées : les fichiers partent sur un NAS QTS, dont le sed
+# ne connaît pas \r et corrompt silencieusement les fichiers CRLF
+# (constaté le 2026-08-14, PLAN.md:213 du projet Hermes NAS).
+* text=auto eol=lf
+*.ps1 text eol=crlf

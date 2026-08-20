@@ -1,0 +1,17 @@
+# Secrets et environnement local
+.env
+env.local
+*.key
+*.credentials.json
+
+# État produit par le NAS — jamais versionné (ADR 0004)
+catalogue.tsv
+out/
+
+# Graphify — le cache et les artefacts se régénèrent
+graphify-out/cache/
+graphify-out/.graphify_python
+
+# Système
+Thumbs.db
+desktop.ini
