@@ -16,6 +16,9 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - **Racine résolue à l'exécution** et **régime d'essai** : la skill est appelable depuis le poste comme depuis Telegram ; hors du NAS elle produit un envoi suffixé `-essai` et n'écrit pas dans le catalogue (ADR 0010).
 - Skill `decouverte` (archétype `flux`) : composition du profil effectif sur trois niveaux, régulation du débit, recherche bornée, filtres, dédoublonnage en deux passes, notation par axes avec règle de non-décision de l'affinité libre, détection des suites, envoi, ajout au catalogue, mode `repropose`.
 
+### Fixed
+- Le premier essai a rendu des scores inventés (un 100/100 sur une fiche nommant pourtant un axe faible), une suite fabriquée sur un catalogue vide, et aucune exploration. Quatre correctifs : notes par axe écrites **avant** le score et affichées dans la fiche, échelle bornée (100 interdit, >90 exige tous les axes à 4 ou 5), garde-fou « catalogue vide ⇒ aucune suite », et recherche obligatoire dont le nombre est reporté au compte rendu.
+
 ### Changed
 - Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
 - **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).

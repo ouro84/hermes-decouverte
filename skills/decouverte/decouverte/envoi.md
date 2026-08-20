@@ -18,6 +18,9 @@ n'en propose qu'un.">
 **<champs d'identite secondaires>** · <statut de disponibilite, ex : 12 tomes,
 termine>
 
+`<axe> <note>/5 · <axe> <note>/5 · <axe> <note>/5 · ...` — le detail qui donne
+le score, tous les axes du domaine, dans l'ordre du YAML.
+
 <Pitch en deux phrases, sans spoiler. Ce dont il s'agit, pas ce que ca vaut.>
 
 **Ce qui colle**
@@ -39,8 +42,9 @@ studio — une incise chacune>
 
 ## Suites de ce que tu suis
 
-<Archetype `flux` uniquement, et seulement s'il y a quelque chose. Hors quota,
-sans score.>
+<Archetype `flux` uniquement. Cette section n'existe QUE si le catalogue
+contient des lignes surveillees ET qu'une continuation a ete trouvee. Catalogue
+vide : pas de section. Hors quota, sans score.>
 
 - **<Nom>** — <ce qui est nouveau : tome, saison, arc> _(<date>)_. [source](<url>)
 ```
@@ -53,6 +57,7 @@ sans score.>
 - Toujours le lien de la source. Une affirmation sans lien n'a rien a faire la.
 - **Ne jamais rapporter un fait non lu.** Si le resume de recherche ne suffit pas, ouvrir la page.
 - **Ce qui coince** n'est pas facultatif. Une fiche sans point faible est une fiche qui n'a pas ete evaluee.
+- **La ligne de notes doit expliquer le score.** Le lecteur doit pouvoir refaire l'addition. Une fiche qui affiche 95 avec un axe a 3/5 est fausse — c'est le score qu'il faut corriger, pas la note.
 - Distinguer ce qui est **annonce** de ce qui est **disponible**.
 
 ## Quand il n'y a rien

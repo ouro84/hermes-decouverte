@@ -109,7 +109,11 @@ Note le quota, tu t'en sers a l'etape 7.
 
 ### 4. Chercher
 
-Pour chaque entree de `recherche.requetes`, lance une recherche web. Ne depasse jamais `recherche.max_recherches` recherches au total, toutes requetes confondues. Privilegie les sites de `recherche.sites_privilegies`.
+**Tu cherches vraiment. Tu ne reponds pas de memoire.** Ce que tu crois savoir sur un domaine est date et incomplet ; c'est la recherche qui fait la valeur de cette skill.
+
+Lance **une recherche web par entree de `recherche.requetes`** — toutes, pas une selection. Ne depasse jamais `recherche.max_recherches` recherches au total. Privilegie les sites de `recherche.sites_privilegies`.
+
+Compte tes recherches : tu dois annoncer ce nombre a l'etape 11. **Un run qui n'a lance aucune recherche est un run rate** : ne produis pas d'envoi, et dis-le dans ton compte rendu.
 
 Pour chaque candidat trouve, releve les champs declares par `identite.champs` du domaine, plus l'url de la page de reference. Arrete-toi a `recherche.max_candidats`.
 
@@ -137,7 +141,20 @@ Deux bornes strictes :
 
 ### 7. Noter
 
-Pour chaque candidat survivant, note **chaque axe** du domaine de 0 a 5, avec une phrase de justification. Puis :
+**Dans cet ordre, et jamais l'inverse : d'abord les notes par axe, ensuite le score.** Un score decide d'avance puis habille de justifications ne vaut rien. Si tu te surprends a penser « cette oeuvre merite 95 », recommence par les axes.
+
+Pour chaque candidat survivant, ecris d'abord sa ligne de notes, un axe apres l'autre :
+
+```
+genres_et_themes 4/5 · qualite_narrative 5/5 · format_et_longueur 3/5 ·
+confort_de_tonalite 4/5 · dessin 3/5 · reception 4/5 · affinite_libre 3/5
+```
+
+Chaque note s'accompagne d'une phrase de justification.
+
+**L'echelle se tient.** 5/5 est exceptionnel et se merite : il veut dire « je ne vois pas comment faire mieux sur cet axe ». 3/5 est une bonne note. Un score au-dessus de 90 exige que **tous** les axes soient a 4 ou 5 — sinon c'est que l'arithmetique n'a pas ete faite. **100 est interdit.**
+
+Puis :
 
 ```
 points d'un axe = poids x note / 5
@@ -152,6 +169,8 @@ score_hors_affinite = (score - points de affinite_libre) x 100 / (100 - poids de
 
 Un candidat n'est retenu que si **`score` et `score_hors_affinite` depassent tous les deux `envoi.seuil`**. L'affinite libre ne peut donc jamais faire franchir le seuil a elle seule.
 
+**Controle avant de continuer.** Reprends chaque candidat retenu et verifie que son score est bien la somme de ses points d'axe. Si un candidat porte un axe note 3/5 ou moins, son score ne peut pas depasser 90. Un ecart signifie que tu as invente le score : refais le calcul, ne rattrape pas les notes.
+
 Garde les meilleurs, dans la limite du quota calcule a l'etape 3.
 
 ### 8. Detecter les suites
@@ -159,6 +178,11 @@ Garde les meilleurs, dans la limite du quota calcule a l'etape 3.
 Archetype `flux` uniquement. Prends les lignes du catalogue dont le statut figure dans `suivi.statuts_surveilles`, au plus `suivi.max_candidats_reverifies`, les plus recemment mises a jour d'abord. Cherche si une continuation est parue — tome, saison, arc.
 
 Les suites ne sont **pas notees** et ne comptent **pas** dans le quota.
+
+Deux garde-fous, a respecter avant d'ecrire quoi que ce soit dans cette section :
+
+- **Catalogue vide ou absent : il n'y a aucune suite.** Zero ligne surveillee, zero suite. Tu sautes l'etape et la section n'apparait pas dans l'envoi.
+- **Un candidat propose dans ce run n'est jamais une suite.** Les suites concernent ce qu'Arnaud a deja lu, pas ce que tu viens de trouver. Une reedition, un coffret ou un collector ne sont pas des suites non plus.
 
 ### 9. Ecrire l'envoi
 
@@ -193,9 +217,11 @@ Court, en clair :
 
 ```
 domaine · racine <racine> · regime <reel|essai>
+recherches lancees : N sur N requetes
 N candidats trouves, N ecartes (indisponibles), N doublons,
 N notes, N retenus (seuil 70, quota 3 apres regulation)
-suites detectees : N
+scores retenus : 78, 74, 71
+suites detectees : N (catalogue : N lignes surveillees)
 envoi ecrit : <chemin>
 catalogue : N lignes ajoutees   (ou : regime essai, catalogue non modifie)
 ```
@@ -215,4 +241,7 @@ Si le prompt contient `mode=repropose`, tu ne cherches rien de neuf. Tu prends l
 - Tu ne poses aucun statut autre que `proposee`.
 - Tu ne depasses aucun plafond : recherches, candidats, comparaisons holistiques, candidats reverifies.
 - Tu n'ecris pas de fiche sans son point faible. Une fiche sans point faible est une fiche qui n'a pas ete evaluee.
+- **Tu n'ecris jamais un score que tu n'as pas calcule.** Le score est la somme des points d'axe, jamais une impression d'ensemble mise en chiffres.
+- **Tu ne rapportes jamais une suite quand le catalogue est vide.**
+- Tu ne produis pas d'envoi si tu n'as lance aucune recherche.
 - Tu ne combles pas un envoi vide. « Rien n'a passe le seuil » est un resultat, et il s'envoie.
