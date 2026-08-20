@@ -14,6 +14,10 @@
               La configuration seulement. L'etat (catalogue, envois) reste
               sur le NAS et ne redescend jamais.
 
+      Saut 3  jobs du cron natif               (un par domaine, ADR 0009)
+              Le bloc `execution` du YAML devient un job. Idempotent : un
+              job deja present n'est pas recree.
+
     L'utilisateur SSH `arnaud` est uid 1000 / gid 100, ce qui coincide avec
     l'uid du conteneur : les fichiers deposes sont directement lisibles par
     Hermes, sans chown.
@@ -51,6 +55,9 @@ $NasKey      = Join-Path $env:USERPROFILE '.ssh\id_ed25519_qnap'
 $SshOpts     = @('-i', $NasKey, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10')
 $NasData     = '/share/CACHEDEV1_DATA/Container/hermes/data'
 $NasDecouv   = "$NasData/decouverte"
+$NasLocalBin = "$NasData/local/bin"     # user-owned, jamais distribue
+# `docker` n'est pas dans le PATH du shell SSH de QTS.
+$NasDocker   = '/share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker'
 
 function Etape([string]$texte) { Write-Host "`n== $texte" -ForegroundColor Cyan }
 function Info ([string]$texte) { Write-Host "   $texte" }
@@ -163,6 +170,40 @@ function Deployer-Config {
     Info "-> $NasDecouv/"
 }
 
+# --- Saut 3 : materialiser les jobs du cron natif -----------------------------
+# `decouverte-setup` ecrit le bloc `execution` du domaine ; c'est ici qu'il
+# devient un job (ADR 0009). Le YAML reste la source de verite, le deployeur
+# applique.
+#
+# Le travail est fait par un script Python execute DANS le conteneur, et non
+# par une commande ssh : un prompt maitre contient des apostrophes et des
+# accents, et le faire traverser ssh -> docker exec -> hermes en shell demande
+# un echappement a trois etages qui casse au premier apostrophe.
+function Deployer-Jobs {
+    Etape 'Saut 3 - jobs du cron natif sur le NAS'
+
+    $script = Join-Path $Depot 'deploiement\creer-jobs.py'
+    if (-not (Test-Path $script)) { throw "Script introuvable : $script" }
+
+    if ($Simulation) {
+        Info "scp : creer-jobs.py -> $NasLocalBin/"
+        Info "docker exec : python3 $NasLocalBin/creer-jobs.py"
+        return
+    }
+
+    & ssh @SshOpts -p $NasPort $NasAlias "mkdir -p '$NasLocalBin'"
+    if ($LASTEXITCODE -ne 0) { throw "Creation de $NasLocalBin echouee." }
+
+    & scp @SshOpts -P $NasPort $script "${NasAlias}:$NasLocalBin/"
+    if ($LASTEXITCODE -ne 0) { throw "Envoi de creer-jobs.py echoue." }
+
+    # -u 1000:100 est OBLIGATOIRE : en root, les fichiers ecrits dans /opt/data
+    # appartiennent a admin et deviennent inaccessibles au service.
+    & ssh @SshOpts -p $NasPort $NasAlias `
+        "$NasDocker exec -u 1000:100 hermes python3 $NasLocalBin/creer-jobs.py"
+    if ($LASTEXITCODE -ne 0) { throw "Creation des jobs echouee (code $LASTEXITCODE)." }
+}
+
 # --- Controle ----------------------------------------------------------------
 function Controler {
     Etape 'Controle'
@@ -172,6 +213,6 @@ function Controler {
 
 # --- Deroule ------------------------------------------------------------------
 if (-not $ConfigSeulement) { Deployer-Skills }
-if (-not $SkillsSeulement) { Deployer-ConfigLocale; Deployer-Config; Controler }
+if (-not $SkillsSeulement) { Deployer-ConfigLocale; Deployer-Config; Deployer-Jobs; Controler }
 
 Etape 'Termine'

@@ -81,7 +81,9 @@ config/
   domaines/<domaine>.yaml      niveau 3 — axes, sources, identité, disponibilité
 gabarits/
   catalogue.tsv                format de la mémoire d'un domaine (documentation)
-deploiement/deployer.ps1
+deploiement/
+  deployer.ps1                 trois sauts : poste, NAS, jobs du cron
+  creer-jobs.py                cree les jobs, execute dans le conteneur
 tableau-de-bord/               jalon 5
 docs/adr/
 ```
@@ -97,7 +99,7 @@ Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/<d
 | 1 | Bases : git, repo privé, CLAUDE.md, AGENTS.md, CONTEXT.md, ADR | fait |
 | 2 | Modèle de données : trois niveaux, identité, catalogue, gabarit d'envoi | fait |
 | 3 | Skill `decouverte` en archétype `flux`, puis graphify | fait — trois essais, format et arithmétique validés le 2026-08-21 |
-| 4 | `decouverte-setup` (qui crée le job du cron natif), script générique de mise à la poste, amorçage depuis `/share/Data/*`, puis `decouverte-bilan` | à faire |
+| 4 | `decouverte-setup` (écrit) · saut 3 du déployeur (écrit) · script générique de mise à la poste · puis `decouverte-bilan` | en cours |
 | 5 | Tableau de bord : conteneur NAS, une vue par domaine, édition des statuts | à faire |
 
 L'archétype `quete` n'est pas implémenté : il n'existe qu'en clé de YAML et en glossaire (ADR 0007).
@@ -170,6 +172,10 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 - **Le cron natif d'Hermès tourne sur le NAS** et sait exécuter une skill : c'est lui qui ordonnance la découverte (ADR 0009). Le `PLAN.md:2151` du projet *Hermes NAS*, qui l'écarte comme « non documenté », est périmé — la veille elle-même y a migré.
 - **Le partage SMB du NAS n'est pas monté sur le poste.** `\\KNAS\Container` répond mais refuse l'accès (erreur système 5). Le tableau de bord du jalon 5 contourne le problème en servant le fichier depuis le NAS plutôt qu'en le partageant.
 - **`docker exec` doit tourner en `-u $HERMES_UID:$HERMES_GID`.** En root, les fichiers écrits dans `/opt/data` appartiennent à `admin` et deviennent inaccessibles au service (34 h de panne WhatsApp le 2026-08-15).
+
+### Options écartées
+
+- **Amorcer le catalogue depuis `/share/Data/*`.** Le conteneur monte `Livres`, `Jeux`, `Films`, `SeriesTV`, de quoi pré-remplir un catalogue avec ce qu'Arnaud possède déjà. Écarté le 2026-08-21 : le rapport coût/résultat ne le justifie pas. Ne pas le reproposer sans élément nouveau.
 
 ### Dettes assumées
 
