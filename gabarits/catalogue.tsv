@@ -1,0 +1,26 @@
+# Catalogue — memoire des oeuvres deja vues dans un domaine.
+# Vit sur le NAS : /opt/data/decouverte/<domaine>/catalogue.tsv
+# Ce fichier est un GABARIT : il montre le format, il n'est pas deploye.
+#
+# Un enregistrement par ligne, champs separes par une TABULATION.
+# Les lignes commencant par # sont des commentaires et se conservent en l'etat.
+#
+# date_maj    date du dernier changement de statut, AAAA-MM-JJ
+# titre       titre le plus courant, tel qu'il figurera dans une fiche
+# url         page de reference, sert d'identifiant : deux lignes ne peuvent
+#             pas partager la meme url
+# score       score au moment de la proposition, ou vide si jamais propose
+# statut      proposee | en-cours | terminee | abandonnee | rejetee | jamais
+# commentaire libre, une ligne, sans tabulation — le retour d'Arnaud y atterrit
+#
+# Statuts : `rejetee` et `abandonnee` sont en sommeil et rouvrent en
+# mode=repropose. `jamais` est definitif et resiste meme a ce mode.
+#
+# Reecriture INTEGRALE a chaque mise a jour, jamais de modification en place :
+# lire le fichier, produire la nouvelle version complete, l'ecrire d'un bloc.
+#
+date_maj	titre	url	score	statut	commentaire
+2026-08-20	Vinland Saga	https://anilist.co/manga/30642	87	terminee	Lu jusqu'au bout, le meilleur de l'annee
+2026-08-20	Blame!	https://anilist.co/manga/30001	74	abandonnee	Trop contemplatif, arrete au tome 3
+2026-08-20	Berserk	https://anilist.co/manga/30002		jamais	Trop dur, ne jamais reproposer
+2026-08-20	Yotsuba&!	https://anilist.co/manga/30003	71	proposee

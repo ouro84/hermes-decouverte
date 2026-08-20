@@ -4,8 +4,10 @@ env.local
 *.key
 *.credentials.json
 
-# État produit par le NAS — jamais versionné (ADR 0004)
+# État produit par le NAS — jamais versionné (ADR 0004).
+# Le gabarit, lui, est du code : il reste suivi.
 catalogue.tsv
+!gabarits/catalogue.tsv
 out/
 
 # Graphify — le cache et les artefacts se régénèrent

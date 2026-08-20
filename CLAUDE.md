@@ -74,7 +74,9 @@ skills/decouverte/
 config/
   profil.yaml                  invariants transversaux
   domaines/<domaine>.yaml      critères, sources, disponibilité
-gabarits/fiche.md
+gabarits/
+  envoi.md                     structure du mail et de chaque fiche
+  catalogue.tsv                format de la mémoire d'un domaine
 deploiement/deployer.ps1
 docs/adr/
 ```

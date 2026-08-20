@@ -1,0 +1,100 @@
+# Domaine : mangas.
+#
+# Complete `profil.yaml`, ne le repete jamais. Ce qui est vrai d'Arnaud quel
+# que soit le domaine appartient au profil ; ce fichier ne dit que ce qui est
+# propre aux mangas.
+#
+# Produit par `decouverte-setup`. Les valeurs sont un JEU D'EXEMPLE destine a
+# valider la structure.
+
+version: 1
+domaine: mangas
+libelle: Mangas
+
+# --- Ordonnancement ---------------------------------------------------------
+# `decouverte-setup` produit cette ligne de crontab, a coller sur le NAS.
+# Un run par domaine, decales d'au moins 30 min : le palier gratuit
+# d'OpenRouter plafonne a 20 requetes/minute par compte.
+frequence:
+  libelle: mensuel
+  crontab: "0 7 1 * *"
+
+# --- Recherche --------------------------------------------------------------
+# Recherche web uniquement : pas d'`execute_code` dans un run de cron, donc
+# pas d'API structuree (dette assumee, voir CLAUDE.md).
+# Les plafonds sont durs : un plafond non ecrit est un plafond qui saute.
+recherche:
+  requetes:
+    - "meilleurs mangas seinen termines"
+    - "manga fantasy acclame peu connu"
+    - "manga tranche de vie recommande adultes"
+    - "manga science-fiction complet en moins de 15 tomes"
+  sites_privilegies:
+    - anilist.co
+    - mangadex.org
+    - myanimelist.net
+    - nautiljon.com
+  max_recherches: 12
+  max_candidats: 25
+
+# --- Filtre de disponibilite ------------------------------------------------
+# Applique AVANT le scoring. Une oeuvre inaccessible n'est jamais notee : un
+# score de 92 sur une oeuvre illisible est du bruit, pas une recommandation.
+disponibilite:
+  langues: [fr, en]
+  exiger_licence_officielle: false
+  supports: [papier, numerique]
+
+# --- Axes -------------------------------------------------------------------
+# Chaque axe est note de 0 a 5 avec une phrase de justification.
+# Les poids somment a 100. `affinite_libre` est plafonne a 25 (ADR 0003).
+#
+# Score = somme( poids x note / 5 ).
+#
+# Regle de non-decision de l'affinite libre : calculer aussi
+#   score_hors_affinite = somme des points hors affinite x 100 / (100 - poids_affinite)
+# Si `score_hors_affinite` ne depasse pas le seuil, l'oeuvre est ecartee,
+# quel que soit le score total.
+axes:
+  - nom: genres_et_themes
+    poids: 20
+    note: Correspondance des genres et des themes traites avec les gouts declares.
+
+  - nom: qualite_narrative
+    poids: 15
+    note: Construction du recit, ecriture des personnages, tenue sur la duree.
+
+  - nom: format_et_longueur
+    poids: 15
+    note: Nombre de tomes et statut de publication, au regard du rythme du profil.
+
+  - nom: tonalite
+    poids: 15
+    note: Position dans les bornes de tonalite du profil, sans les depasser.
+
+  - nom: dessin
+    poids: 10
+    note: Lisibilite et caractere du trait, mise en page.
+
+  - nom: reception
+    poids: 10
+    note: Accueil critique et lecteurs, en signalant une reception clivee plutot
+          qu'en la moyennant.
+
+  - nom: affinite_libre
+    poids: 15
+    note: Jugement d'ensemble a partir du paragraphe `affinite_libre` du profil.
+
+# --- Envoi ------------------------------------------------------------------
+envoi:
+  seuil: 70                 # strictement au-dessus de 69
+  max_oeuvres: 5
+  objet: "Decouverte mangas — {date}"
+
+# --- Suivi des suites -------------------------------------------------------
+# Les oeuvres deja lues sont re-verifiees pour detecter une suite : nouvelle
+# saison, nouvel arc, tome suivant. Signalees a part, hors quota, sans score —
+# la question n'est plus de savoir si ca plaira.
+suivi:
+  statuts_surveilles: [en-cours, terminee]
+  max_oeuvres_reverifiees: 20
