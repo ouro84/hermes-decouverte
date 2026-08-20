@@ -1,0 +1,136 @@
+<#
+    Deploiement de Hermes Decouverte.
+
+    Deux sauts, volontairement dans le meme script : un deploiement en deux
+    commandes dont une manuelle est un deploiement fait a moitie un soir sur
+    deux (ADR 0004).
+
+      Saut 1  depot -> profil Hermes du poste  (%LOCALAPPDATA%\hermes\skills)
+              C'est ce profil que hermes-sync publie vers le NAS. La tache
+              planifiee de synchronisation s'en charge ensuite toute seule ;
+              ce script ne l'appelle pas.
+
+      Saut 2  depot -> NAS par scp             (data/decouverte/)
+              La configuration seulement. L'etat (catalogue, envois) reste
+              sur le NAS et ne redescend jamais.
+
+    L'utilisateur SSH `arnaud` est uid 1000 / gid 100, ce qui coincide avec
+    l'uid du conteneur : les fichiers deposes sont directement lisibles par
+    Hermes, sans chown.
+
+    Pas d'accent dans ce fichier : PowerShell 5.1 lit l'UTF-8 sans BOM comme
+    de l'ANSI et les abimerait.
+
+    Usage :
+      .\deployer.ps1                  les deux sauts
+      .\deployer.ps1 -SkillsSeulement
+      .\deployer.ps1 -ConfigSeulement
+      .\deployer.ps1 -Simulation      montre sans rien ecrire
+#>
+
+[CmdletBinding()]
+param(
+    [switch]$SkillsSeulement,
+    [switch]$ConfigSeulement,
+    [switch]$Simulation
+)
+
+$ErrorActionPreference = 'Stop'
+
+# --- Reperes -----------------------------------------------------------------
+$Depot       = Split-Path $PSScriptRoot -Parent
+$ProfilLocal = Join-Path $env:LOCALAPPDATA 'hermes'
+$NasAlias    = 'nas-hermes'          # declare dans %USERPROFILE%\.ssh\config
+$NasPort     = 222
+$NasData     = '/share/CACHEDEV1_DATA/Container/hermes/data'
+$NasDecouv   = "$NasData/decouverte"
+
+function Etape([string]$texte) { Write-Host "`n== $texte" -ForegroundColor Cyan }
+function Info ([string]$texte) { Write-Host "   $texte" }
+function Souci([string]$texte) { Write-Host "   $texte" -ForegroundColor Yellow }
+
+if ($Simulation) { Souci 'SIMULATION - rien ne sera ecrit.' }
+
+# --- Saut 1 : depot -> profil Hermes du poste --------------------------------
+function Deployer-Skills {
+    Etape 'Saut 1 - skills vers le profil Hermes du poste'
+
+    $src = Join-Path $Depot 'skills\decouverte'
+    $dst = Join-Path $ProfilLocal 'skills\decouverte'
+
+    if (-not (Test-Path $src)) { throw "Source introuvable : $src" }
+    if (-not (Test-Path $ProfilLocal)) { throw "Profil Hermes introuvable : $ProfilLocal" }
+
+    Get-ChildItem $src -Directory | ForEach-Object {
+        Info "skill : $($_.Name)"
+    }
+
+    if ($Simulation) { Info "-> $dst (simule)"; return }
+
+    # Echange atomique : la destination existe A TOUT INSTANT, soit dans son
+    # ancien etat, soit dans le nouveau. Un rm suivi d'un cp laisserait une
+    # fenetre ou hermes-sync verrait les skills disparues.
+    $tmp = "$dst.tmp"
+    $old = "$dst.old"
+    Remove-Item $tmp, $old -Recurse -Force -EA SilentlyContinue
+    Copy-Item $src $tmp -Recurse -Force
+    if (Test-Path $dst) { Move-Item $dst $old }
+    Move-Item $tmp $dst
+    Remove-Item $old -Recurse -Force -EA SilentlyContinue
+
+    Info "-> $dst"
+    Souci 'hermes-sync publiera ces skills vers le NAS a sa prochaine passe.'
+}
+
+# --- Saut 2 : depot -> NAS ----------------------------------------------------
+function Deployer-Config {
+    Etape 'Saut 2 - configuration vers le NAS'
+
+    $config = Join-Path $Depot 'config'
+    if (-not (Test-Path $config)) { throw "Configuration introuvable : $config" }
+
+    # Un repertoire d'etat par domaine, plus le repertoire de sortie. Crees
+    # ici parce que l'agent n'a pas a fabriquer d'arborescence : il ecrit dans
+    # des chemins qui existent, sinon il echoue et le dit.
+    $domaines = Get-ChildItem (Join-Path $config 'domaines') -Filter '*.yaml' |
+                ForEach-Object { $_.BaseName }
+    if (-not $domaines) { throw 'Aucun domaine dans config/domaines/.' }
+    Info ("domaines : " + ($domaines -join ', '))
+
+    $aCreer = @("$NasDecouv/familles", "$NasDecouv/domaines", "$NasData/out/decouverte")
+    $aCreer += $domaines | ForEach-Object { "$NasDecouv/$_" }
+    $mkdir = 'mkdir -p ' + (($aCreer | ForEach-Object { "'$_'" }) -join ' ')
+
+    if ($Simulation) {
+        Info "ssh : $mkdir"
+        Info "scp : config/profil.yaml, familles/*, domaines/* -> $NasDecouv/"
+        return
+    }
+
+    & ssh -p $NasPort $NasAlias $mkdir
+    if ($LASTEXITCODE -ne 0) { throw "Creation des repertoires echouee (code $LASTEXITCODE)." }
+
+    & scp -P $NasPort (Join-Path $config 'profil.yaml') "${NasAlias}:$NasDecouv/"
+    if ($LASTEXITCODE -ne 0) { throw "Envoi de profil.yaml echoue (code $LASTEXITCODE)." }
+
+    & scp -P $NasPort -r (Join-Path $config 'familles\*') "${NasAlias}:$NasDecouv/familles/"
+    if ($LASTEXITCODE -ne 0) { throw "Envoi des familles echoue (code $LASTEXITCODE)." }
+
+    & scp -P $NasPort -r (Join-Path $config 'domaines\*') "${NasAlias}:$NasDecouv/domaines/"
+    if ($LASTEXITCODE -ne 0) { throw "Envoi des domaines echoue (code $LASTEXITCODE)." }
+
+    Info "-> $NasDecouv/"
+}
+
+# --- Controle ----------------------------------------------------------------
+function Controler {
+    Etape 'Controle'
+    if ($Simulation) { Info 'simule'; return }
+    & ssh -p $NasPort $NasAlias "ls -la '$NasDecouv' '$NasDecouv/domaines'"
+}
+
+# --- Deroule ------------------------------------------------------------------
+if (-not $ConfigSeulement) { Deployer-Skills }
+if (-not $SkillsSeulement) { Deployer-Config; Controler }
+
+Etape 'Termine'
