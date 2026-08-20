@@ -146,6 +146,7 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 - Aucune skill n'invente de critère, de source ou de poids. Ces valeurs viennent des YAML, qui font foi.
 - Aucune skill n'écrit dans la configuration de sa propre initiative. Seuls `decouverte-setup` (interview) et `decouverte-bilan` (après accord explicite) y touchent.
 - **L'agent n'écrit dans le catalogue qu'en ajout**, en fin de fichier, et ne modifie jamais une ligne existante. Il ne pose que le statut `proposee`. Tous les autres statuts appartiennent à Arnaud (ADR 0004, révision).
+- **Aucun chemin absolu en dur dans une skill.** Elle résout sa racine à l'exécution sur une liste de candidats, et le régime en découle : `/opt/data` = réel, ailleurs = essai, sans écriture au catalogue (ADR 0010).
 - Tout format de fichier d'état doit être manipulable **sans code** : lire, ajouter, rien de plus.
 
 ---

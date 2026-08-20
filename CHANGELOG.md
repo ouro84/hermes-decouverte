@@ -13,6 +13,7 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - Modèle de données : `config/profil.yaml`, `config/domaines/mangas.yaml`, `gabarits/catalogue.tsv`, `gabarits/envoi.md` — avec un jeu d'exemple mangas, à remplacer par la première interview.
 - `deploiement/deployer.ps1` : les deux sauts (dépôt → profil Hermès du poste, config → NAS par `scp`), avec `-Simulation`.
 - Ordonnancement par le **cron natif d'Hermès** plutôt que par un script shell et la crontab QTS : un modèle et un prompt maître par domaine, et plus aucune ligne de crontab à coller à la main (ADR 0009).
+- **Racine résolue à l'exécution** et **régime d'essai** : la skill est appelable depuis le poste comme depuis Telegram ; hors du NAS elle produit un envoi suffixé `-essai` et n'écrit pas dans le catalogue (ADR 0010).
 - Skill `decouverte` (archétype `flux`) : composition du profil effectif sur trois niveaux, régulation du débit, recherche bornée, filtres, dédoublonnage en deux passes, notation par axes avec règle de non-décision de l'affinité libre, détection des suites, envoi, ajout au catalogue, mode `repropose`.
 
 ### Changed

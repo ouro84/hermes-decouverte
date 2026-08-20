@@ -27,22 +27,42 @@ Tu tournes **sans personne devant l'ecran**, declenche par un cronjob. Aucune de
 
 ## Fichiers
 
+Tous les chemins sont relatifs a une **racine**, que tu determines a l'etape 0. Tu ne codes jamais un chemin absolu en dur.
+
 | Role | Chemin |
 |---|---|
-| Profil, niveau 1 | `/opt/data/decouverte/profil.yaml` |
-| Famille, niveau 2 | `/opt/data/decouverte/familles/<famille>.yaml` |
-| Domaine, niveau 3 | `/opt/data/decouverte/domaines/<domaine>.yaml` |
-| Catalogue du domaine | `/opt/data/decouverte/<domaine>/catalogue.tsv` |
-| Envoi produit | `/opt/data/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md` |
-| Gabarit de l'envoi | `/opt/data/skills/decouverte/decouverte/envoi.md` |
+| Profil, niveau 1 | `<racine>/decouverte/profil.yaml` |
+| Famille, niveau 2 | `<racine>/decouverte/familles/<famille>.yaml` |
+| Domaine, niveau 3 | `<racine>/decouverte/domaines/<domaine>.yaml` |
+| Catalogue du domaine | `<racine>/decouverte/<domaine>/catalogue.tsv` |
+| Envoi produit | `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md` |
+| Gabarit de l'envoi | `<racine>/skills/decouverte/decouverte/envoi.md` |
 
 Les YAML font foi. Tu ne les modifies jamais.
 
 ## Deroule
 
+### 0. Trouver ta racine, et ton regime
+
+Tu peux tourner sur le NAS ou sur le poste d'Arnaud. Les repertoires n'y sont pas au meme endroit, et tu n'as pas le droit de deviner.
+
+Essaie de lire ces fichiers **dans l'ordre**. Le premier qui repond fixe ta racine et ton regime, et tu t'arretes la.
+
+| Ordre | Fichier a essayer | Racine | Regime |
+|---|---|---|---|
+| 1 | `/opt/data/decouverte/profil.yaml` | `/opt/data` | **reel** |
+| 2 | `~/AppData/Local/hermes/decouverte/profil.yaml` | `~/AppData/Local/hermes` | **essai** |
+| 3 | `~/.hermes/decouverte/profil.yaml` | `~/.hermes` | **essai** |
+
+Si le tilde n'est pas resolu par l'outil de fichier, remplace-le par ton repertoire personnel et reessaie une fois.
+
+Si aucun des trois ne repond, **arrete-toi** : dis dans ton compte rendu que la configuration n'est pas deployee, et n'invente pas de valeurs.
+
+Les deux regimes ne different que sur un point, a l'etape 10 : **en regime essai, tu n'ecris rien dans le catalogue.** Le catalogue de reference vit sur le NAS ; un run du poste qui y ajouterait des lignes creerait une seconde verite que le tableau de bord ne verrait jamais. Tout le reste — recherche, notation, envoi — est identique.
+
 ### 1. Lire la configuration et composer le profil effectif
 
-Lis le fichier du domaine. Il declare sa `famille` : lis ce fichier-la, puis `profil.yaml`.
+Lis `<racine>/decouverte/domaines/<domaine>.yaml`. Il declare sa `famille` : lis `<racine>/decouverte/familles/<famille>.yaml`, puis `<racine>/decouverte/profil.yaml`.
 
 Compose le profil effectif en superposant les trois, du plus general au plus specifique :
 
@@ -69,7 +89,7 @@ Verifie une chose avant de continuer : **la somme des poids des axes du domaine 
 
 ### 2. Lire le catalogue
 
-Lis `/opt/data/decouverte/<domaine>/catalogue.tsv`. Les lignes commencant par `#` sont des commentaires, la premiere ligne utile est l'en-tete des colonnes. S'il n'existe pas, pars de rien.
+Lis `<racine>/decouverte/<domaine>/catalogue.tsv`. Les lignes commencant par `#` sont des commentaires, la premiere ligne utile est l'en-tete des colonnes. S'il n'existe pas, pars de rien.
 
 Retiens pour la suite : toutes les valeurs d'`url`, tous les champs d'identite de chaque ligne, et le nombre de lignes au statut `proposee`.
 
@@ -142,13 +162,17 @@ Les suites ne sont **pas notees** et ne comptent **pas** dans le quota.
 
 ### 9. Ecrire l'envoi
 
-Lis le gabarit `envoi.md` et suis-le exactement. Ecris dans `/opt/data/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md`, la date venant de `date +%F`.
+Lis le gabarit `<racine>/skills/decouverte/decouverte/envoi.md` et suis-le exactement. Ecris dans `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md`, la date venant de `date +%F`.
+
+En regime essai, ajoute `-essai` au nom du fichier : `decouverte-<domaine>-AAAA-MM-JJ-essai.md`. On doit pouvoir distinguer d'un coup d'oeil un envoi produit sur le poste d'un envoi produit par le NAS.
 
 Avant d'ecrire une fiche, verifie ce que tu affirmes. Si le resume de recherche ne suffit pas, ouvre la page. **Ne rapporte jamais un fait que tu n'as pas lu.**
 
 Si la regulation a joue, dis-le en une ligne sous le titre.
 
 ### 10. Ajouter au catalogue
+
+**En regime essai, saute entierement cette etape.** Tu n'ajoutes aucune ligne, tu ne crees pas le fichier, et tu l'ecris dans ton compte rendu : « regime essai, catalogue non modifie ».
 
 **Tu n'ecris qu'en ajout.** Ajoute une ligne en fin de fichier par candidat retenu, et **ne modifie jamais une ligne existante** — meme fausse, meme mal renseignee. Si tu constates une erreur dans une ligne, signale-la dans ton compte rendu et n'y touche pas.
 
@@ -168,10 +192,12 @@ Les candidats **non retenus** n'entrent pas au catalogue : ils pourront revenir 
 Court, en clair :
 
 ```
-domaine · N candidats trouves, N ecartes (indisponibles), N doublons,
+domaine · racine <racine> · regime <reel|essai>
+N candidats trouves, N ecartes (indisponibles), N doublons,
 N notes, N retenus (seuil 70, quota 3 apres regulation)
 suites detectees : N
 envoi ecrit : <chemin>
+catalogue : N lignes ajoutees   (ou : regime essai, catalogue non modifie)
 ```
 
 ## Mode re-proposition

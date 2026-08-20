@@ -89,6 +89,40 @@ function Deployer-Skills {
     Souci 'hermes-sync publiera ces skills vers le NAS a sa prochaine passe.'
 }
 
+# --- Saut 1 bis : la meme configuration, cote poste ---------------------------
+# La skill resout sa racine a l'execution (ADR 0010) : sur le poste elle
+# travaille sous %LOCALAPPDATA%\hermes, en REGIME ESSAI — elle produit un envoi
+# mais n'ecrit pas dans le catalogue. Sans cette copie, un appel depuis le poste
+# ne trouverait aucune configuration et s'arreterait.
+function Deployer-ConfigLocale {
+    Etape 'Saut 1 bis - configuration vers le profil Hermes du poste'
+
+    $config = Join-Path $Depot 'config'
+    $dst    = Join-Path $ProfilLocal 'decouverte'
+
+    $domaines = Get-ChildItem (Join-Path $config 'domaines') -Filter '*.yaml' |
+                ForEach-Object { $_.BaseName }
+    Info ("domaines : " + ($domaines -join ', '))
+
+    if ($Simulation) { Info "-> $dst (simule)"; return }
+
+    $aCreer = @(
+        (Join-Path $dst 'familles'),
+        (Join-Path $dst 'domaines'),
+        (Join-Path $ProfilLocal 'out\decouverte')
+    )
+    $aCreer += $domaines | ForEach-Object { Join-Path $dst $_ }
+    foreach ($d in $aCreer) {
+        if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
+    }
+
+    Copy-Item (Join-Path $config 'profil.yaml')   $dst -Force
+    Copy-Item (Join-Path $config 'familles\*')    (Join-Path $dst 'familles') -Force
+    Copy-Item (Join-Path $config 'domaines\*')    (Join-Path $dst 'domaines') -Force
+
+    Info "-> $dst"
+}
+
 # --- Saut 2 : depot -> NAS ----------------------------------------------------
 function Deployer-Config {
     Etape 'Saut 2 - configuration vers le NAS'
@@ -138,6 +172,6 @@ function Controler {
 
 # --- Deroule ------------------------------------------------------------------
 if (-not $ConfigSeulement) { Deployer-Skills }
-if (-not $SkillsSeulement) { Deployer-Config; Controler }
+if (-not $SkillsSeulement) { Deployer-ConfigLocale; Deployer-Config; Controler }
 
 Etape 'Termine'
