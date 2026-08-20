@@ -141,6 +141,8 @@ Deux bornes strictes :
 
 ### 7. Noter
 
+**Tu notes TOUS les candidats survivants, pas une selection.** Si l'etape 6 t'en laisse quinze, tu en notes quinze. Choisir d'avance lesquels valent la peine d'etre notes, c'est refaire au jugement le tri que les axes doivent faire — et c'est invisible dans le compte rendu. Le quota de l'etape 3 s'applique **apres** la notation, pas avant.
+
 **Dans cet ordre, et jamais l'inverse : d'abord les notes par axe, ensuite le score.** Un score decide d'avance puis habille de justifications ne vaut rien. Si tu te surprends a penser « cette oeuvre merite 95 », recommence par les axes.
 
 Pour chaque candidat survivant, ecris d'abord sa ligne de notes, un axe apres l'autre :
@@ -218,13 +220,15 @@ Court, en clair :
 ```
 domaine · racine <racine> · regime <reel|essai>
 recherches lancees : N sur N requetes
-N candidats trouves, N ecartes (indisponibles), N doublons,
-N notes, N retenus (seuil 70, quota 3 apres regulation)
-scores retenus : 78, 74, 71
+candidats trouves : 15 = 2 ecartes (indisponibles) + 1 doublon + 12 notes
+notes : 12 = 4 retenus + 8 sous le seuil (seuil 70, quota 5 apres regulation)
+scores retenus : 78, 74, 72, 71
 suites detectees : N (catalogue : N lignes surveillees)
 envoi ecrit : <chemin>
 catalogue : N lignes ajoutees   (ou : regime essai, catalogue non modifie)
 ```
+
+**Les deux additions doivent tomber juste.** `trouves = ecartes + doublons + notes`, et `notes = retenus + sous le seuil`. Si un candidat manque a l'appel, c'est que tu l'as abandonne en route sans le dire : reprends-le ou explique ou il est passe.
 
 ## Mode re-proposition
 

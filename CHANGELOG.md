@@ -19,6 +19,8 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 ### Fixed
 - Le premier essai a rendu des scores inventés (un 100/100 sur une fiche nommant pourtant un axe faible), une suite fabriquée sur un catalogue vide, et aucune exploration. Quatre correctifs : notes par axe écrites **avant** le score et affichées dans la fiche, échelle bornée (100 interdit, >90 exige tous les axes à 4 ou 5), garde-fou « catalogue vide ⇒ aucune suite », et recherche obligatoire dont le nombre est reporté au compte rendu.
 
+- Deuxième essai : l'arithmétique des scores est désormais exacte (93, 92, 89 recalculés à la main, tous justes) et les quatre recherches ont bien été lancées. Restait un trou de comptabilité — 15 candidats trouvés, 3 notés, 12 disparus. La skill note maintenant **tous** les survivants, le quota s'appliquant après notation, et le compte rendu doit boucler : `trouves = ecartes + doublons + notes`, `notes = retenus + sous le seuil`.
+
 ### Changed
 - Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
 - **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).
