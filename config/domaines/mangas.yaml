@@ -18,13 +18,25 @@ famille: fiction-narrative
 archetype: flux
 libelle_candidat: oeuvre        # ce que le mot "candidat" designe en fiche
 
-# --- Ordonnancement ---------------------------------------------------------
-# `decouverte-setup` produit cette ligne de crontab, a coller sur le NAS.
-# Un run par domaine, decales d'au moins 30 min : le palier gratuit
+# --- Ordonnancement et execution --------------------------------------------
+# `decouverte-setup` cree le job du cron natif d'Hermes a partir de ce bloc
+# (ADR 0009). Aucune ligne de crontab a coller a la main.
+# Un job par domaine, decales d'au moins 30 min : le palier gratuit
 # d'OpenRouter plafonne a 20 requetes/minute par compte.
-frequence:
-  libelle: mensuel
+#
+# `modele` et `fournisseur` a null : le job herite du modele global. Les
+# renseigner pour un domaine qui merite mieux — des offres d'emploi ne
+# s'evaluent pas avec le modele qui suffit a des mangas.
+execution:
+  libelle_frequence: mensuel
   crontab: "0 7 1 * *"
+  modele: null
+  fournisseur: null
+  toolsets: [web, file, skills]
+  prompt: >-
+    Execute la skill decouverte avec domaine=mangas. Lis d'abord son SKILL.md
+    en entier et respecte sa contrainte d'execution : aucun execute_code,
+    uniquement les outils de fichier et de recherche web.
 
 # --- Identite ---------------------------------------------------------------
 # Ce qui fait qu'un candidat est LE MEME candidat. Propre au domaine : pour

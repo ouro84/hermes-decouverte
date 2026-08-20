@@ -97,7 +97,7 @@ Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/<d
 | 1 | Bases : git, repo privé, CLAUDE.md, AGENTS.md, CONTEXT.md, ADR | fait |
 | 2 | Modèle de données : trois niveaux, identité, catalogue, gabarit d'envoi | fait |
 | 3 | Skill `decouverte` en archétype `flux`, puis graphify | écrit, **jamais exécuté** |
-| 4 | `decouverte-setup`, crontab, `hermes-decouverte.sh`, amorçage depuis `/share/Data/*`, puis `decouverte-bilan` | à faire |
+| 4 | `decouverte-setup` (qui crée le job du cron natif), script générique de mise à la poste, amorçage depuis `/share/Data/*`, puis `decouverte-bilan` | à faire |
 | 5 | Tableau de bord : conteneur NAS, une vue par domaine, édition des statuts | à faire |
 
 L'archétype `quete` n'est pas implémenté : il n'existe qu'en clé de YAML et en glossaire (ADR 0007).
@@ -158,6 +158,9 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 - **`hermes-sync` ne fait circuler que `SOUL.md` et les skills.** Les données ne montent ni ne descendent. D'où la séparation configuration/état de l'ADR 0004, et le `scp` explicite du déploiement.
 - **Le `sed` de QTS ne connaît pas le retour chariot** et supprime les `r` de fin de ligne des fichiers CRLF, silencieusement. `.gitattributes` impose LF. Ne jamais « corriger » un fichier par un `sed -i` de conversion sur le NAS : contrôler par `md5sum`.
 - **Pas d'accent dans les noms de fichiers et de chemins** destinés au NAS. `decouverte`, jamais `découverte`.
+- **L'alias SSH `nas-hermes` ne déclare pas d'`IdentityFile`.** Sans `-i ~/.ssh/id_ed25519_qnap`, `ssh` essaie les clés par défaut, échoue, bascule sur le mot de passe et **reste bloqué** à attendre une saisie. Tout appel automatisé passe `-i` et `-o BatchMode=yes`.
+- **PowerShell 5.1 lit l'UTF-8 sans BOM comme de l'ANSI.** Aucun caractère non-ASCII dans un `.ps1` — pas même un tiret cadratin, qui ressort en `â€”`.
+- **Le cron natif d'Hermès tourne sur le NAS** et sait exécuter une skill : c'est lui qui ordonnance la découverte (ADR 0009). Le `PLAN.md:2151` du projet *Hermes NAS*, qui l'écarte comme « non documenté », est périmé — la veille elle-même y a migré.
 - **Le partage SMB du NAS n'est pas monté sur le poste.** `\\KNAS\Container` répond mais refuse l'accès (erreur système 5). Le tableau de bord du jalon 5 contourne le problème en servant le fichier depuis le NAS plutôt qu'en le partageant.
 - **`docker exec` doit tourner en `-u $HERMES_UID:$HERMES_GID`.** En root, les fichiers écrits dans `/opt/data` appartiennent à `admin` et deviennent inaccessibles au service (34 h de panne WhatsApp le 2026-08-15).
 

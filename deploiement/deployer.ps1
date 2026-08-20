@@ -42,6 +42,13 @@ $Depot       = Split-Path $PSScriptRoot -Parent
 $ProfilLocal = Join-Path $env:LOCALAPPDATA 'hermes'
 $NasAlias    = 'nas-hermes'          # declare dans %USERPROFILE%\.ssh\config
 $NasPort     = 222
+# L'alias ne declare PAS d'IdentityFile : sans -i, ssh essaie les cles par
+# defaut, echoue, bascule sur le mot de passe et RESTE BLOQUE a attendre une
+# saisie que personne ne fera (constate au premier lancement reel).
+# BatchMode=yes garantit qu'un probleme d'authentification echoue vite au lieu
+# de suspendre le deploiement.
+$NasKey      = Join-Path $env:USERPROFILE '.ssh\id_ed25519_qnap'
+$SshOpts     = @('-i', $NasKey, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10')
 $NasData     = '/share/CACHEDEV1_DATA/Container/hermes/data'
 $NasDecouv   = "$NasData/decouverte"
 
@@ -107,16 +114,16 @@ function Deployer-Config {
         return
     }
 
-    & ssh -p $NasPort $NasAlias $mkdir
+    & ssh @SshOpts -p $NasPort $NasAlias $mkdir
     if ($LASTEXITCODE -ne 0) { throw "Creation des repertoires echouee (code $LASTEXITCODE)." }
 
-    & scp -P $NasPort (Join-Path $config 'profil.yaml') "${NasAlias}:$NasDecouv/"
+    & scp @SshOpts -P $NasPort (Join-Path $config 'profil.yaml') "${NasAlias}:$NasDecouv/"
     if ($LASTEXITCODE -ne 0) { throw "Envoi de profil.yaml echoue (code $LASTEXITCODE)." }
 
-    & scp -P $NasPort -r (Join-Path $config 'familles\*') "${NasAlias}:$NasDecouv/familles/"
+    & scp @SshOpts -P $NasPort -r (Join-Path $config 'familles\*') "${NasAlias}:$NasDecouv/familles/"
     if ($LASTEXITCODE -ne 0) { throw "Envoi des familles echoue (code $LASTEXITCODE)." }
 
-    & scp -P $NasPort -r (Join-Path $config 'domaines\*') "${NasAlias}:$NasDecouv/domaines/"
+    & scp @SshOpts -P $NasPort -r (Join-Path $config 'domaines\*') "${NasAlias}:$NasDecouv/domaines/"
     if ($LASTEXITCODE -ne 0) { throw "Envoi des domaines echoue (code $LASTEXITCODE)." }
 
     Info "-> $NasDecouv/"
@@ -126,7 +133,7 @@ function Deployer-Config {
 function Controler {
     Etape 'Controle'
     if ($Simulation) { Info 'simule'; return }
-    & ssh -p $NasPort $NasAlias "ls -la '$NasDecouv' '$NasDecouv/domaines'"
+    & ssh @SshOpts -p $NasPort $NasAlias "ls -la '$NasDecouv' '$NasDecouv/domaines'"
 }
 
 # --- Deroule ------------------------------------------------------------------
