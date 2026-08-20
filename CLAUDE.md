@@ -72,6 +72,7 @@ NAS : QNAP TS-X53D, Celeron J4125 x86_64, ~11 Go utilisables dont 4 pris par Her
 ```
 skills/decouverte/
   decouverte/SKILL.md          le run périodique
+  decouverte/envoi.md          gabarit du mail, lu à l'exécution
   decouverte-setup/SKILL.md    l'interview de mise en place
   decouverte-bilan/SKILL.md    l'ajustement des poids, à la demande
 config/
@@ -79,8 +80,7 @@ config/
   familles/<famille>.yaml      niveau 2 — fiction-narrative, achat-materiel...
   domaines/<domaine>.yaml      niveau 3 — axes, sources, identité, disponibilité
 gabarits/
-  envoi.md                     structure du mail et de chaque fiche
-  catalogue.tsv                format de la mémoire d'un domaine
+  catalogue.tsv                format de la mémoire d'un domaine (documentation)
 deploiement/deployer.ps1
 tableau-de-bord/               jalon 5
 docs/adr/

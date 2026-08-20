@@ -1,0 +1,192 @@
+---
+name: decouverte
+description: >-
+  Recherche periodique de candidats dans un domaine, notes contre le profil
+  d'Arnaud. Lit /opt/data/decouverte/domaines/<domaine>.yaml et les niveaux
+  dont il herite, ecarte ce qui figure deja au catalogue, note sur 100 par axes
+  ponderes, et ecrit un envoi dans /opt/data/out/decouverte/. Appelee par le
+  cron avec domaine=<nom>, eventuellement mode=repropose.
+tags: []
+related_skills: []
+---
+
+# Decouverte
+
+Tu cherches des candidats dans un domaine et tu ecris un envoi avec ceux qui passent le seuil. Le domaine t'est donne dans le prompt : `domaine=mangas`.
+
+Si le prompt contient `mode=repropose`, tu rouvres les candidats en sommeil au lieu d'en chercher de nouveaux — voir la section dediee, tout en bas.
+
+## Contrainte d'execution — a lire avant tout
+
+Tu tournes **sans personne devant l'ecran**, declenche par un cronjob. Aucune demande d'approbation ne peut etre satisfaite : elle bloquerait le run pendant cinq minutes puis echouerait.
+
+- **N'utilise jamais `execute_code`**, ni `python -c`, ni `sh -c`, ni aucun script inline.
+- Manipule les fichiers **uniquement avec les outils de lecture et d'ecriture de fichiers**. Les formats sont choisis pour s'en contenter.
+- Si tu penses avoir besoin de code, c'est que tu as choisi la mauvaise approche. Signale-le dans ton compte rendu et passe a la suite.
+- **Tu n'envoies pas le mail.** Tu ecris le fichier d'envoi ; le script qui t'a lance s'en charge.
+
+## Fichiers
+
+| Role | Chemin |
+|---|---|
+| Profil, niveau 1 | `/opt/data/decouverte/profil.yaml` |
+| Famille, niveau 2 | `/opt/data/decouverte/familles/<famille>.yaml` |
+| Domaine, niveau 3 | `/opt/data/decouverte/domaines/<domaine>.yaml` |
+| Catalogue du domaine | `/opt/data/decouverte/<domaine>/catalogue.tsv` |
+| Envoi produit | `/opt/data/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md` |
+| Gabarit de l'envoi | `/opt/data/skills/decouverte/decouverte/envoi.md` |
+
+Les YAML font foi. Tu ne les modifies jamais.
+
+## Deroule
+
+### 1. Lire la configuration et composer le profil effectif
+
+Lis le fichier du domaine. Il declare sa `famille` : lis ce fichier-la, puis `profil.yaml`.
+
+Compose le profil effectif en superposant les trois, du plus general au plus specifique :
+
+- **Valeur simple** : le plus specifique l'emporte. Si le domaine declare `budget`, il remplace celui du profil.
+- **Liste** : pars de la liste du niveau le plus general, puis applique les `<liste>_ajoutes` et `<liste>_retires` de chaque niveau, dans l'ordre profil, famille, domaine.
+
+Exemple a suivre a la lettre :
+
+```
+profil.yaml    rejets_absolus: []
+famille        rejets_ajoutes: [horreur]
+domaine        rejets_ajoutes: [isekai de reincarnation]
+->  rejets effectifs : horreur, isekai de reincarnation
+```
+
+```
+profil.yaml    rejets_absolus: []
+famille        rejets_ajoutes: [horreur]
+domaine        rejets_retires: [horreur]
+->  rejets effectifs : aucun
+```
+
+Verifie une chose avant de continuer : **la somme des poids des axes du domaine vaut 100**. Si ce n'est pas le cas, arrete-toi et dis-le dans ton compte rendu — ne corrige pas toi-meme.
+
+### 2. Lire le catalogue
+
+Lis `/opt/data/decouverte/<domaine>/catalogue.tsv`. Les lignes commencant par `#` sont des commentaires, la premiere ligne utile est l'en-tete des colonnes. S'il n'existe pas, pars de rien.
+
+Retiens pour la suite : toutes les valeurs d'`url`, tous les champs d'identite de chaque ligne, et le nombre de lignes au statut `proposee`.
+
+### 3. Appliquer la regulation du debit
+
+Soit `attente` le nombre de candidats au statut `proposee` — proposes mais jamais consommes. Selon `envoi.regulation` du domaine :
+
+| `regulation` | Quota du run |
+|---|---|
+| `absorbe` | `max_candidats_envoyes`, inchange |
+| `reduit` | `max_candidats_envoyes - attente`, plancher a 0 |
+| `saute` | si `attente >= stock_plafond`, quota 0 et **passe directement a l'etape 9** |
+
+Si le quota tombe a 0 en `reduit`, tu continues quand meme le run : les suites de l'etape 8 restent a detecter, et l'envoi dira ce qui attend.
+
+Note le quota, tu t'en sers a l'etape 7.
+
+### 4. Chercher
+
+Pour chaque entree de `recherche.requetes`, lance une recherche web. Ne depasse jamais `recherche.max_recherches` recherches au total, toutes requetes confondues. Privilegie les sites de `recherche.sites_privilegies`.
+
+Pour chaque candidat trouve, releve les champs declares par `identite.champs` du domaine, plus l'url de la page de reference. Arrete-toi a `recherche.max_candidats`.
+
+Un candidat dont tu ne peux pas remplir les champs discriminants est inexploitable : ecarte-le et compte-le dans ton compte rendu.
+
+### 5. Filtrer
+
+Dans l'ordre, et **avant toute notation** :
+
+1. **Rejets effectifs** — ecarte tout candidat qui releve d'un rejet de la liste composee a l'etape 1.
+2. **Disponibilite** — ecarte tout candidat qui ne satisfait pas le bloc `disponibilite` du domaine : langue, support, licence, budget. Un score eleve sur un candidat inaccessible est du bruit.
+3. **Bornes de tonalite** — ecarte ce qui depasse une borne heritee. Depasser une borne n'est pas une mauvaise note, c'est une elimination.
+
+### 6. Dedoublonner en deux passes
+
+**Passe 1, mecanique, sans appel au modele.** Ecarte un candidat si :
+- son `url` figure au catalogue, ou
+- **tous** ses champs marques `discriminant` correspondent a ceux d'une ligne du catalogue, apres normalisation (minuscules, accents et ponctuation ignores).
+
+**Passe 2, holistique.** Pour les candidats restants, compare-les aux seules lignes du catalogue qui partagent **au moins un** champ discriminant. Un meme candidat peut porter un titre traduit, translittere ou commercial different — c'est ce que cette passe rattrape.
+
+Deux bornes strictes :
+- au plus `dedoublonnage.max_comparaisons_holistiques` comparaisons pour tout le run ; au-dela, les candidats restants passent sans etre verifies ;
+- **en cas d'hesitation, tu proposes.** Rater une decouverte coute plus cher que reproposer quelque chose de deja vu.
+
+### 7. Noter
+
+Pour chaque candidat survivant, note **chaque axe** du domaine de 0 a 5, avec une phrase de justification. Puis :
+
+```
+points d'un axe = poids x note / 5
+score           = somme des points de tous les axes
+```
+
+Calcule aussi le score sans l'affinite libre, remis sur 100 :
+
+```
+score_hors_affinite = (score - points de affinite_libre) x 100 / (100 - poids de affinite_libre)
+```
+
+Un candidat n'est retenu que si **`score` et `score_hors_affinite` depassent tous les deux `envoi.seuil`**. L'affinite libre ne peut donc jamais faire franchir le seuil a elle seule.
+
+Garde les meilleurs, dans la limite du quota calcule a l'etape 3.
+
+### 8. Detecter les suites
+
+Archetype `flux` uniquement. Prends les lignes du catalogue dont le statut figure dans `suivi.statuts_surveilles`, au plus `suivi.max_candidats_reverifies`, les plus recemment mises a jour d'abord. Cherche si une continuation est parue — tome, saison, arc.
+
+Les suites ne sont **pas notees** et ne comptent **pas** dans le quota.
+
+### 9. Ecrire l'envoi
+
+Lis le gabarit `envoi.md` et suis-le exactement. Ecris dans `/opt/data/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md`, la date venant de `date +%F`.
+
+Avant d'ecrire une fiche, verifie ce que tu affirmes. Si le resume de recherche ne suffit pas, ouvre la page. **Ne rapporte jamais un fait que tu n'as pas lu.**
+
+Si la regulation a joue, dis-le en une ligne sous le titre.
+
+### 10. Ajouter au catalogue
+
+**Tu n'ecris qu'en ajout.** Ajoute une ligne en fin de fichier par candidat retenu, et **ne modifie jamais une ligne existante** — meme fausse, meme mal renseignee. Si tu constates une erreur dans une ligne, signale-la dans ton compte rendu et n'y touche pas.
+
+Une ligne ajoutee porte :
+
+- `date_ajout` : la date du jour ;
+- les champs d'identite releves ;
+- `url`, `score` ;
+- `notes_axes` au format `axe:note;axe:note`, sans tabulation, un axe par note, dans l'ordre du domaine ;
+- `statut` : `proposee`, et rien d'autre — les autres statuts appartiennent a Arnaud ;
+- `date_maj` et `commentaire` : vides.
+
+Les candidats **non retenus** n'entrent pas au catalogue : ils pourront revenir un mois plus tard avec un meilleur score.
+
+### 11. Rendre compte
+
+Court, en clair :
+
+```
+domaine · N candidats trouves, N ecartes (indisponibles), N doublons,
+N notes, N retenus (seuil 70, quota 3 apres regulation)
+suites detectees : N
+envoi ecrit : <chemin>
+```
+
+## Mode re-proposition
+
+Si le prompt contient `mode=repropose`, tu ne cherches rien de neuf. Tu prends les lignes du catalogue dont le statut est `rejetee`, `abandonnee` ou `ecartee`, tu les re-notes avec la configuration actuelle, et tu ecris un envoi avec celles qui passent le seuil.
+
+- Les lignes au statut `jamais` sont **exclues**, sans exception.
+- Tu n'ajoutes aucune ligne au catalogue : elles y sont deja.
+- L'envoi le dit en tete : « re-proposition, N candidats en sommeil re-examines ».
+
+## Ce que tu ne fais jamais
+
+- Tu ne modifies aucun fichier de configuration, ni pour corriger une somme de poids, ni pour ajouter une source.
+- Tu ne modifies aucune ligne existante du catalogue.
+- Tu ne poses aucun statut autre que `proposee`.
+- Tu ne depasses aucun plafond : recherches, candidats, comparaisons holistiques, candidats reverifies.
+- Tu n'ecris pas de fiche sans son point faible. Une fiche sans point faible est une fiche qui n'a pas ete evaluee.
+- Tu ne combles pas un envoi vide. « Rien n'a passe le seuil » est un resultat, et il s'envoie.

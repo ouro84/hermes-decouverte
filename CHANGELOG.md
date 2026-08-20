@@ -12,6 +12,8 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - Cinq ADR fondateurs (`docs/adr/0001` à `0005`).
 - Modèle de données : `config/profil.yaml`, `config/domaines/mangas.yaml`, `gabarits/catalogue.tsv`, `gabarits/envoi.md` — avec un jeu d'exemple mangas, à remplacer par la première interview.
 
+- Skill `decouverte` (archétype `flux`) : composition du profil effectif sur trois niveaux, régulation du débit, recherche bornée, filtres, dédoublonnage en deux passes, notation par axes avec règle de non-décision de l'affinité libre, détection des suites, envoi, ajout au catalogue, mode `repropose`.
+
 ### Changed
 - Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
 - **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).
