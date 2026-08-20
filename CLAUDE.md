@@ -18,23 +18,23 @@ Cas déclencheurs :
 
 ## Ce projet en une phrase
 
-Trois skills Hermès qui, à intervalle régulier et sans intervention, cherchent des **œuvres** dans un **domaine**, les notent contre le **profil** d'Arnaud, et envoient par mail celles qui passent la barre.
+Trois skills Hermès qui, à intervalle régulier et sans intervention, cherchent des **candidats** dans un **domaine**, les notent contre le **profil** d'Arnaud, et envoient par mail ceux qui passent la barre — plus un tableau de bord pour suivre et arbitrer.
 
 ---
 
 ## Objectifs du projet
 
-- Constituer et maintenir le **profil** (invariants transversaux) et les **critères de domaine**, par une interview de mise en place, jamais à la main.
-- Chercher et qualifier les œuvres d'un domaine, en écartant celles déjà vues via le **catalogue**.
-- Noter chaque œuvre sur 100 par **axes pondérés**, et n'envoyer que ce qui dépasse le seuil.
-- Résumer l'œuvre et ses à-côtés (auteur, autres œuvres) dans une **fiche**.
+- Constituer et maintenir les trois niveaux de goût — **profil**, **famille**, **critères de domaine** — par une interview de mise en place, jamais à la main.
+- Chercher et qualifier les candidats d'un domaine, en écartant ceux déjà vus via le **catalogue**.
+- Noter chaque candidat sur 100 par **axes pondérés**, et n'envoyer que ce qui dépasse le seuil.
+- Résumer le candidat et ses à-côtés dans une **fiche**.
 - Apprendre des retours pour ajuster les poids — par diff proposé et validé, jamais en autonomie.
 
 ---
 
 ## Vision
 
-Un deuxième domaine ne doit coûter qu'une interview. Toute la mécanique — recherche, filtre, notation, mémoire, envoi — est générique ; seul le contenu de `domaines/<domaine>.yaml` change.
+Un deuxième domaine ne doit coûter qu'une interview. Toute la mécanique — recherche, filtre, notation, mémoire, envoi — est générique ; seul le contenu de la configuration change. La généricité vit dans la **mécanique**, jamais dans le contenu du profil : c'est l'erreur du premier modèle, corrigée par l'ADR 0006.
 
 ---
 
@@ -60,7 +60,10 @@ Un deuxième domaine ne doit coûter qu'une interview. Toute la mécanique — r
 | Modèles | OpenRouter, paliers gratuits, chaîne de repli | voir `config.yaml` du profil Hermès |
 | Configuration | YAML, clés en français | — |
 | Déploiement | PowerShell (`deploiement/deployer.ps1`), `scp` vers `nas-hermes` | — |
+| Tableau de bord (jalon 5) | conteneur Docker sur le NAS, servi en LAN et par Tailscale | stack à décider |
 | Graphe de connaissance | graphify | 0.9.16 |
+
+NAS : QNAP TS-X53D, Celeron J4125 x86_64, ~11 Go utilisables dont 4 pris par Hermès. Docker 27.1.2, Compose v2 par Container Station.
 
 ---
 
@@ -72,16 +75,32 @@ skills/decouverte/
   decouverte-setup/SKILL.md    l'interview de mise en place
   decouverte-bilan/SKILL.md    l'ajustement des poids, à la demande
 config/
-  profil.yaml                  invariants transversaux
-  domaines/<domaine>.yaml      critères, sources, disponibilité
+  profil.yaml                  niveau 1 — l'universel
+  familles/<famille>.yaml      niveau 2 — fiction-narrative, achat-materiel...
+  domaines/<domaine>.yaml      niveau 3 — axes, sources, identité, disponibilité
 gabarits/
   envoi.md                     structure du mail et de chaque fiche
   catalogue.tsv                format de la mémoire d'un domaine
 deploiement/deployer.ps1
+tableau-de-bord/               jalon 5
 docs/adr/
 ```
 
-Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/`, sortie dans `/opt/data/out/decouverte/`.
+Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/<domaine>/catalogue.tsv`, sortie dans `/opt/data/out/decouverte/`.
+
+---
+
+## Feuille de route
+
+| Jalon | Contenu | État |
+|-------|---------|------|
+| 1 | Bases : git, repo privé, CLAUDE.md, AGENTS.md, CONTEXT.md, ADR | fait |
+| 2 | Modèle de données : trois niveaux, identité, catalogue, gabarit d'envoi | fait |
+| 3 | Skill `decouverte` en archétype `flux`, lancée à la main, puis graphify | à faire |
+| 4 | `decouverte-setup`, crontab, `hermes-decouverte.sh`, amorçage depuis `/share/Data/*`, puis `decouverte-bilan` | à faire |
+| 5 | Tableau de bord : conteneur NAS, une vue par domaine, édition des statuts | à faire |
+
+L'archétype `quete` n'est pas implémenté : il n'existe qu'en clé de YAML et en glossaire (ADR 0007).
 
 ---
 
@@ -101,7 +120,7 @@ Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/`,
 Toute communication avec l'utilisateur se fait en français, sans exception. Les termes techniques, noms d'API, de librairies, de variables, de commandes et le vocabulaire spécifique (ex: "commit", "fetch", "hook", "state") restent en anglais quand c'est l'usage naturel du domaine.
 
 ### Vocabulaire du domaine
-Le glossaire de `CONTEXT.md` fait foi dans le code, les skills, les YAML et les échanges. En particulier : **« sujet » est proscrit** (ambigu entre domaine et œuvre), **« matching » est remplacé par correspondance** (forme courte : score), et **« veille » est réservé** à la skill `research/veille-quotidienne`, qui n'a rien à voir avec ce projet.
+Le glossaire de `CONTEXT.md` fait foi dans le code, les skills, les YAML et les échanges. En particulier : **« sujet » est proscrit** (ambigu entre domaine et candidat), **« œuvre » n'est pas générique** (un téléphone n'en est pas une — dire candidat), **« matching » est remplacé par correspondance** (forme courte : score), et **« veille » est réservé** à la skill `research/veille-quotidienne`, qui n'a rien à voir avec ce projet.
 
 ### Clés YAML
 En français, sans accent dans les noms de fichiers et de chemins. Précédent maison : `topics.yaml` de la veille utilise `requetes`, `fenetre_heures`, `ignorer`.
@@ -125,8 +144,9 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 
 - Une skill est un contrat lisible par un modèle faible : phrases courtes, déroulé numéroté, formats montrés en exemple plutôt que décrits.
 - Aucune skill n'invente de critère, de source ou de poids. Ces valeurs viennent des YAML, qui font foi.
-- Aucune skill n'écrit dans `profil.yaml` ni dans `domaines/*.yaml` de sa propre initiative. Seuls `decouverte-setup` (interview) et `decouverte-bilan` (après accord explicite) y touchent.
-- Tout format de fichier d'état doit être manipulable **sans code** : lecture, réécriture intégrale, rien de plus.
+- Aucune skill n'écrit dans la configuration de sa propre initiative. Seuls `decouverte-setup` (interview) et `decouverte-bilan` (après accord explicite) y touchent.
+- **L'agent n'écrit dans le catalogue qu'en ajout**, en fin de fichier, et ne modifie jamais une ligne existante. Il ne pose que le statut `proposee`. Tous les autres statuts appartiennent à Arnaud (ADR 0004, révision).
+- Tout format de fichier d'état doit être manipulable **sans code** : lire, ajouter, rien de plus.
 
 ---
 
@@ -138,6 +158,7 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 - **`hermes-sync` ne fait circuler que `SOUL.md` et les skills.** Les données ne montent ni ne descendent. D'où la séparation configuration/état de l'ADR 0004, et le `scp` explicite du déploiement.
 - **Le `sed` de QTS ne connaît pas le retour chariot** et supprime les `r` de fin de ligne des fichiers CRLF, silencieusement. `.gitattributes` impose LF. Ne jamais « corriger » un fichier par un `sed -i` de conversion sur le NAS : contrôler par `md5sum`.
 - **Pas d'accent dans les noms de fichiers et de chemins** destinés au NAS. `decouverte`, jamais `découverte`.
+- **Le partage SMB du NAS n'est pas monté sur le poste.** `\\KNAS\Container` répond mais refuse l'accès (erreur système 5). Le tableau de bord du jalon 5 contourne le problème en servant le fichier depuis le NAS plutôt qu'en le partageant.
 - **`docker exec` doit tourner en `-u $HERMES_UID:$HERMES_GID`.** En root, les fichiers écrits dans `/opt/data` appartiennent à `admin` et deviennent inaccessibles au service (34 h de panne WhatsApp le 2026-08-15).
 
 ### Dettes assumées

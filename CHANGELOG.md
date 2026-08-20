@@ -11,3 +11,12 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - `CONTEXT.md` : glossaire du domaine, avec les termes proscrits.
 - Cinq ADR fondateurs (`docs/adr/0001` à `0005`).
 - Modèle de données : `config/profil.yaml`, `config/domaines/mangas.yaml`, `gabarits/catalogue.tsv`, `gabarits/envoi.md` — avec un jeu d'exemple mangas, à remplacer par la première interview.
+
+### Changed
+- Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
+- **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).
+- Deux **archétypes** de domaine, `flux` et `quete`, déclarés dès maintenant, seul `flux` implémenté (ADR 0007).
+- **Identité déclarée par le domaine** et dédoublonnage en deux passes, mécanique puis holistique plafonnée ; en cas d'hésitation, on propose.
+- L'agent devient **écrivain en ajout seul** sur le catalogue, qui gagne les notes par axe et devient co-éditable (ADR 0004, révision).
+- **Régulation du débit** par domaine : `absorbe`, `reduit`, `saute`.
+- Tableau de bord acté en **jalon 5** : conteneur sur le NAS, LAN et Tailscale, pas de base hébergée (ADR 0008).

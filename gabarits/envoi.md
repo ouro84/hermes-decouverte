@@ -2,21 +2,23 @@
 
 Le fichier produit par un run, ecrit dans `/opt/data/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md`, puis envoye par mail.
 
-Copie la structure ci-dessous telle quelle. Ce qui est entre chevrons se remplace ; le reste ne bouge pas.
+Copie la structure ci-dessous telle quelle. Ce qui est entre chevrons se remplace ; le reste ne bouge pas. `<candidat>` prend le libelle declare par le domaine : une oeuvre, un modele, un poste.
 
 ---
 
 ```markdown
 # Decouverte <domaine> — <date en toutes lettres>
 
-<nombre> oeuvres retenues sur <nombre> candidats examines.
+<nombre> <candidats> retenus sur <nombre> examines.
+<Une ligne SEULEMENT si la regulation a joue : "4 en attente de lecture, je
+n'en propose qu'un.">
 
-## <Titre> — <score>/100
+## <Nom du candidat> — <score>/100
 
-**<titre original>** · <auteur> · <statut de publication, ex : 12 tomes, termine>
+**<champs d'identite secondaires>** · <statut de disponibilite, ex : 12 tomes,
+termine>
 
-<Pitch en deux phrases, sans spoiler. Ce que raconte l'oeuvre, pas ce qu'elle
-vaut.>
+<Pitch en deux phrases, sans spoiler. Ce dont il s'agit, pas ce que ca vaut.>
 
 **Ce qui colle**
 - <axe le mieux note> — <une ligne>
@@ -26,27 +28,28 @@ vaut.>
 **Ce qui coince**
 - <axe le plus bas> — <une ligne, dite franchement>
 
-**De la meme main** : <une ou deux autres oeuvres de l'auteur, une incise
-chacune>
+**A cote** : <une ou deux choses du meme auteur, de la meme marque, du meme
+studio — une incise chacune>
 
-**Ou le trouver** : <editeur, plateforme, langue disponible>
+**Ou le trouver** : <editeur, plateforme, langue, prix le cas echeant>
 
 [source](<url>)
 
 ---
 
-## Suites d'oeuvres suivies
+## Suites de ce que tu suis
 
-<Section presente seulement s'il y a quelque chose. Hors quota, sans score.>
+<Archetype `flux` uniquement, et seulement s'il y a quelque chose. Hors quota,
+sans score.>
 
-- **<Titre>** — <ce qui est nouveau : tome, saison, arc> _(<date>)_. [source](<url>)
+- **<Nom>** — <ce qui est nouveau : tome, saison, arc> _(<date>)_. [source](<url>)
 ```
 
 ---
 
 ## Regles de redaction
 
-- Le titre d'une fiche dit **ce qu'est l'oeuvre**, pas ce qu'elle promet. Aucun superlatif, aucun enthousiasme de facade.
+- Le titre d'une fiche dit **ce qu'est le candidat**, pas ce qu'il promet. Aucun superlatif, aucun enthousiasme de facade.
 - Toujours le lien de la source. Une affirmation sans lien n'a rien a faire la.
 - **Ne jamais rapporter un fait non lu.** Si le resume de recherche ne suffit pas, ouvrir la page.
 - **Ce qui coince** n'est pas facultatif. Une fiche sans point faible est une fiche qui n'a pas ete evaluee.
@@ -54,13 +57,24 @@ chacune>
 
 ## Quand il n'y a rien
 
-Un envoi vide est un resultat valable, et il se dit. Il signale un domaine epuise ou un profil trop serre — l'information vaut d'etre envoyee.
+Un envoi vide est un resultat valable, et il se dit. Il signale un domaine epuise, un profil trop serre, ou une regulation qui a tout absorbe.
 
 ```markdown
 # Decouverte <domaine> — <date en toutes lettres>
 
 Rien n'a passe le seuil ce mois-ci — <nombre> candidats examines, meilleur
-score <score>/100 (<titre>).
+score <score>/100 (<nom>).
 ```
 
 Si des suites ont ete detectees, leur section est conservee malgre l'envoi vide.
+
+## Quand une quete se clot
+
+Archetype `quete` uniquement. Le passage d'un candidat en `retenue` eteint le domaine.
+
+```markdown
+# <Domaine> — quete close
+
+Tu as retenu **<nom>**. Je cesse de chercher ; le domaine devient dormant et
+son catalogue reste disponible si tu rouvres la question.
+```

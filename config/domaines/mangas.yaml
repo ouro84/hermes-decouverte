@@ -1,8 +1,8 @@
-# Domaine : mangas.
+# Domaine — niveau 3 sur 3 : mangas.
 #
-# Complete `profil.yaml`, ne le repete jamais. Ce qui est vrai d'Arnaud quel
-# que soit le domaine appartient au profil ; ce fichier ne dit que ce qui est
-# propre aux mangas.
+# Herite de `familles/fiction-narrative.yaml`, qui herite de `profil.yaml`.
+# Ne redit jamais ce qu'un niveau superieur a deja dit. Pour defaire une liste
+# heritee, utiliser `<liste>_ajoutes` / `<liste>_retires` (ADR 0006).
 #
 # Produit par `decouverte-setup`. Les valeurs sont un JEU D'EXEMPLE destine a
 # valider la structure.
@@ -10,6 +10,13 @@
 version: 1
 domaine: mangas
 libelle: Mangas
+famille: fiction-narrative
+
+# --- Archetype --------------------------------------------------------------
+# flux  : decouverte perpetuelle, on consomme, il y a des suites
+# quete : decision unique et bornee, la quete se clot d'elle-meme (ADR 0007)
+archetype: flux
+libelle_candidat: oeuvre        # ce que le mot "candidat" designe en fiche
 
 # --- Ordonnancement ---------------------------------------------------------
 # `decouverte-setup` produit cette ligne de crontab, a coller sur le NAS.
@@ -19,10 +26,31 @@ frequence:
   libelle: mensuel
   crontab: "0 7 1 * *"
 
+# --- Identite ---------------------------------------------------------------
+# Ce qui fait qu'un candidat est LE MEME candidat. Propre au domaine : pour
+# des telephones ce serait marque + modele + stockage.
+# `affichage` designe le champ qui sert de nom dans les fiches.
+# Les champs `discriminant` servent au rapprochement mecanique (passe 1).
+identite:
+  affichage: titre
+  champs:
+    - { nom: titre,          discriminant: true }
+    - { nom: titre_original, discriminant: true }
+    - { nom: auteur,         discriminant: true }
+    - { nom: annee,          discriminant: false }
+    - { nom: editeur,        discriminant: false }
+
+# --- Dedoublonnage ----------------------------------------------------------
+# Passe 1, mecanique et gratuite : ecarte si l'url figure au catalogue, ou si
+# TOUS les champs discriminants correspondent apres normalisation.
+# Passe 2, holistique : compare les candidats restants aux seules entrees
+# partageant au moins un discriminant. En cas d'hesitation, ON PROPOSE.
+dedoublonnage:
+  max_comparaisons_holistiques: 10
+
 # --- Recherche --------------------------------------------------------------
 # Recherche web uniquement : pas d'`execute_code` dans un run de cron, donc
 # pas d'API structuree (dette assumee, voir CLAUDE.md).
-# Les plafonds sont durs : un plafond non ecrit est un plafond qui saute.
 recherche:
   requetes:
     - "meilleurs mangas seinen termines"
@@ -38,22 +66,29 @@ recherche:
   max_candidats: 25
 
 # --- Filtre de disponibilite ------------------------------------------------
-# Applique AVANT le scoring. Une oeuvre inaccessible n'est jamais notee : un
-# score de 92 sur une oeuvre illisible est du bruit, pas une recommandation.
+# Applique AVANT le scoring. Un score de 92 sur une oeuvre illisible est du
+# bruit, pas une recommandation.
 disponibilite:
   langues: [fr, en]
   exiger_licence_officielle: false
   supports: [papier, numerique]
 
+# --- Rejets -----------------------------------------------------------------
+# La famille interdit `horreur`. Ce domaine ne la retire pas — c'est `livres`
+# qui le fera. Exemple de la mecanique, laisse vide ici :
+# rejets_retires: [horreur]
+rejets_ajoutes:
+  - isekai de reincarnation
+
 # --- Axes -------------------------------------------------------------------
 # Chaque axe est note de 0 a 5 avec une phrase de justification.
 # Les poids somment a 100. `affinite_libre` est plafonne a 25 (ADR 0003).
 #
-# Score = somme( poids x note / 5 ).
+#   score = somme( poids x note / 5 )
 #
-# Regle de non-decision de l'affinite libre : calculer aussi
-#   score_hors_affinite = somme des points hors affinite x 100 / (100 - poids_affinite)
-# Si `score_hors_affinite` ne depasse pas le seuil, l'oeuvre est ecartee,
+# Regle de non-decision de l'affinite libre — calculer aussi :
+#   score_hors_affinite = points hors affinite x 100 / (100 - poids_affinite)
+# Si `score_hors_affinite` ne depasse pas le seuil, le candidat est ecarte,
 # quel que soit le score total.
 axes:
   - nom: genres_et_themes
@@ -66,11 +101,13 @@ axes:
 
   - nom: format_et_longueur
     poids: 15
-    note: Nombre de tomes et statut de publication, au regard du rythme du profil.
+    note: Nombre de tomes et statut de publication, au regard du temps disponible.
 
-  - nom: tonalite
+  - nom: confort_de_tonalite
     poids: 15
-    note: Position dans les bornes de tonalite du profil, sans les depasser.
+    note: Position DANS les bornes de tonalite heritees, pas conformite a
+          celles-ci — une oeuvre a la limite vaut moins qu'une oeuvre
+          confortablement dedans. Ce qui depasse la borne a deja ete ecarte.
 
   - nom: dessin
     poids: 10
@@ -78,23 +115,30 @@ axes:
 
   - nom: reception
     poids: 10
-    note: Accueil critique et lecteurs, en signalant une reception clivee plutot
-          qu'en la moyennant.
+    note: Accueil critique et lecteurs, en signalant une reception clivee
+          plutot qu'en la moyennant.
 
   - nom: affinite_libre
     poids: 15
-    note: Jugement d'ensemble a partir du paragraphe `affinite_libre` du profil.
+    note: Jugement d'ensemble a partir du paragraphe `affinite_libre` herite.
 
-# --- Envoi ------------------------------------------------------------------
+# --- Envoi et regulation du debit -------------------------------------------
+# `regulation` decide quoi faire quand des candidats `proposee` s'accumulent
+# sans etre consommes :
+#   absorbe : ne rien changer, le stock grossit
+#   reduit  : max_candidats_envoyes moins le stock en attente, plancher a 0
+#   saute   : au-dela de `stock_plafond`, ne rien chercher et rappeler
+#             seulement ce qui attend
 envoi:
-  seuil: 70                 # strictement au-dessus de 69
-  max_oeuvres: 5
+  seuil: 70                      # strictement au-dessus de 69
+  max_candidats_envoyes: 5
+  regulation: reduit
+  stock_plafond: 10              # utilise par `saute` seulement
   objet: "Decouverte mangas — {date}"
 
 # --- Suivi des suites -------------------------------------------------------
-# Les oeuvres deja lues sont re-verifiees pour detecter une suite : nouvelle
-# saison, nouvel arc, tome suivant. Signalees a part, hors quota, sans score —
-# la question n'est plus de savoir si ca plaira.
+# Archetype `flux` uniquement. Hors quota, sans score : la question n'est plus
+# de savoir si ca plaira.
 suivi:
   statuts_surveilles: [en-cours, terminee]
-  max_oeuvres_reverifiees: 20
+  max_candidats_reverifies: 20

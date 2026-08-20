@@ -1,26 +1,41 @@
-# Catalogue — memoire des oeuvres deja vues dans un domaine.
+# Catalogue — memoire des candidats deja vus dans un domaine.
 # Vit sur le NAS : /opt/data/decouverte/<domaine>/catalogue.tsv
 # Ce fichier est un GABARIT : il montre le format, il n'est pas deploye.
 #
-# Un enregistrement par ligne, champs separes par une TABULATION.
-# Les lignes commencant par # sont des commentaires et se conservent en l'etat.
+# INVARIANT — L'AGENT N'ECRIT QU'EN AJOUT (ADR 0004, revision du 2026-08-20).
+# Il ajoute des lignes en fin de fichier et ne modifie JAMAIS une ligne
+# existante. Les statuts appartiennent a Arnaud, qui les edite depuis le
+# tableau de bord. C'est ce qui rend la co-edition sans conflit.
 #
-# date_maj    date du dernier changement de statut, AAAA-MM-JJ
-# titre       titre le plus courant, tel qu'il figurera dans une fiche
-# url         page de reference, sert d'identifiant : deux lignes ne peuvent
-#             pas partager la meme url
-# score       score au moment de la proposition, ou vide si jamais propose
-# statut      proposee | en-cours | terminee | abandonnee | rejetee | jamais
-# commentaire libre, une ligne, sans tabulation — le retour d'Arnaud y atterrit
+# Champs separes par une TABULATION. Les lignes commencant par # sont des
+# commentaires et se conservent en l'etat.
 #
-# Statuts : `rejetee` et `abandonnee` sont en sommeil et rouvrent en
+# COLONNES FIXES, presentes dans tous les domaines :
+#   date_ajout    date de la premiere proposition, AAAA-MM-JJ — ecrite par l'agent
+#   url           page de reference — ecrite par l'agent
+#   score         score au moment de la proposition — ecrit par l'agent
+#   notes_axes    notes par axe, format `axe:note;axe:note` sans tabulation —
+#                 ecrit par l'agent, c'est la matiere du bilan
+#   statut        voir ci-dessous — ecrit par Arnaud (l'agent ne pose que
+#                 `proposee` a la creation)
+#   date_maj      date du dernier changement de statut — ecrite par Arnaud
+#   commentaire   libre, une ligne, sans tabulation — ecrit par Arnaud
+#
+# COLONNES D'IDENTITE, declarees par `identite.champs` du domaine et inserees
+# entre `date_ajout` et `url`. Pour des mangas : titre, titre_original,
+# auteur, annee, editeur. Pour des telephones : marque, modele, stockage,
+# annee. L'en-tete est engendre par `decouverte-setup`, pas fige ici.
+#
+# STATUTS, selon l'archetype du domaine (ADR 0007) :
+#   flux  : proposee | en-cours | terminee | abandonnee | rejetee | jamais
+#   quete : proposee | retenue | ecartee | jamais
+# `rejetee`, `abandonnee` et `ecartee` sont en sommeil : elles rouvrent en
 # mode=repropose. `jamais` est definitif et resiste meme a ce mode.
+# En archetype `quete`, un candidat passe `retenue` clot la quete : le domaine
+# devient dormant et son cron s'eteint.
 #
-# Reecriture INTEGRALE a chaque mise a jour, jamais de modification en place :
-# lire le fichier, produire la nouvelle version complete, l'ecrire d'un bloc.
-#
-date_maj	titre	url	score	statut	commentaire
-2026-08-20	Vinland Saga	https://anilist.co/manga/30642	87	terminee	Lu jusqu'au bout, le meilleur de l'annee
-2026-08-20	Blame!	https://anilist.co/manga/30001	74	abandonnee	Trop contemplatif, arrete au tome 3
-2026-08-20	Berserk	https://anilist.co/manga/30002		jamais	Trop dur, ne jamais reproposer
-2026-08-20	Yotsuba&!	https://anilist.co/manga/30003	71	proposee
+# Exemple pour le domaine `mangas` :
+date_ajout	titre	titre_original	auteur	annee	editeur	url	score	notes_axes	statut	date_maj	commentaire
+2026-08-20	Vinland Saga	ヴィンランド・サガ	Makoto Yukimura	2005	Kurokawa	https://anilist.co/manga/30642	87	genres:5;narratif:5;format:3;tonalite:4;dessin:4;reception:5;libre:4	terminee	2026-09-14	Lu jusqu'au bout, le meilleur de l'annee
+2026-08-20	Blame!	ブラム!	Tsutomu Nihei	1997	Glenat	https://anilist.co/manga/30001	74	genres:4;narratif:3;format:4;tonalite:3;dessin:5;reception:4;libre:3	abandonnee	2026-09-02	Trop contemplatif, arrete au tome 3
+2026-08-20	Yotsuba&!	よつばと!	Kiyohiko Azuma	2003	Kurokawa	https://anilist.co/manga/30003	71	genres:3;narratif:4;format:3;tonalite:5;dessin:4;reception:5;libre:3	proposee

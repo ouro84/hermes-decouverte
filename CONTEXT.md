@@ -1,81 +1,117 @@
 # Hermès Découverte
 
-Contexte de la découverte d'œuvres : constituer un profil de goûts, chercher des œuvres nouvelles dans un domaine, les noter, et n'en présenter que les meilleures. Distinct de la veille d'actualité, qui traite un flux daté et non un catalogue.
+Contexte de la découverte assistée : constituer un profil, chercher des candidats dans un domaine, les noter, n'en présenter que les meilleurs, et apprendre des retours. La mécanique est générique — elle vaut pour des mangas comme pour un téléphone ou un poste ; seul le contenu des fichiers de configuration change. Distinct de la veille d'actualité, qui traite un flux daté et non un catalogue.
 
 ## Language
 
-**Domaine** :
-Une catégorie d'œuvres traitée par un run propre, avec ses critères, ses sources et sa fréquence. Mangas, jeux vidéo, séries.
-_Avoid_: sujet, thème, catégorie, vertical
-
-**Œuvre** :
-L'unité évaluée et recommandée : un manga, un jeu, une série. Une œuvre appartient à un seul domaine, même si elle existe ailleurs sous une autre forme.
-_Avoid_: sujet, item, titre, contenu, produit
+### Les trois niveaux de goût
 
 **Profil** :
-Les invariants de goût d'Arnaud, vrais quel que soit le domaine — rythme de consommation, tolérance à la noirceur, appétence pour les récits longs, langues. Un seul fichier, jamais dupliqué par domaine.
-_Avoid_: préférences, persona, profil du domaine
+Ce qui est vrai d'Arnaud quel que soit le domaine — langues, temps disponible, budget, manière de décider. Un seul fichier. Presque rien y tient : la plupart des goûts appartiennent à une famille.
+_Avoid_: préférences, persona
+
+**Famille** :
+Ce qui est vrai d'Arnaud face à une classe de domaines : `fiction-narrative`, `achat-materiel`, `carriere`. Porte les bornes de tonalité, la narration, l'affinité libre. Un domaine appartient à une seule famille — pas d'héritage multiple.
+_Avoid_: catégorie, groupe, univers
 
 **Critères de domaine** :
-Les axes, poids, sources et règles de disponibilité propres à un domaine. Complètent le profil, ne le répètent pas.
+Ce qui est propre à un domaine : axes, sources, identité, disponibilité, fréquence. Complète les deux niveaux au-dessus, ne les répète jamais.
 _Avoid_: profil du domaine, config, réglages
 
+**Héritage** :
+La composition du profil effectif d'un domaine : profil, puis famille, puis domaine. Pour une valeur simple, le plus spécifique l'emporte. Pour une liste, le niveau inférieur écrit `<liste>_ajoutes` et `<liste>_retires` — il ne redéclare jamais la liste entière.
+_Avoid_: surcharge, override, cascade
+
+### Ce qu'on évalue
+
+**Domaine** :
+Une catégorie traitée par un run propre, avec ses critères, ses sources et sa fréquence. Mangas, jeux vidéo, téléphones.
+_Avoid_: sujet, thème, vertical
+
+**Candidat** :
+L'unité évaluée et recommandée, quel que soit le domaine. Chaque domaine déclare son libellé d'affichage : une œuvre, un modèle, un poste. « Œuvre » ne désigne donc qu'un candidat de la famille `fiction-narrative`.
+_Avoid_: œuvre (comme terme générique), item, produit, résultat
+
+**Archétype** :
+La nature du domaine. **`flux`** : découverte perpétuelle, on consomme, il y a des suites. **`quete`** : décision unique et bornée, close dès qu'un candidat est retenu, sans suite ni consommation.
+_Avoid_: type, mode, nature
+
+**Identité** :
+Les champs qui font qu'un candidat est le même candidat, déclarés par le domaine — titre et auteur pour un manga, marque et modèle pour un téléphone. Ceux marqués `discriminant` servent au rapprochement mécanique.
+_Avoid_: clé, identifiant, empreinte
+
+### La notation
+
 **Axe** :
-Un critère noté de 0 à 5, porteur d'un poids. Les poids d'un domaine somment à 100.
+Un critère noté de 0 à 5, porteur d'un poids. Les poids d'un domaine somment à 100. Les axes appartiennent au domaine seul : une somme héritée puis surchargée ne tiendrait pas.
 _Avoid_: critère (seul), dimension, facteur
 
 **Affinité libre** :
-Un axe particulier, jugé de façon holistique à partir d'un paragraphe de profil en texte libre, plafonné à 25 points et incapable à lui seul de faire franchir le seuil.
+L'axe jugé de façon holistique à partir d'un paragraphe en texte libre. Plafonné à 25 points et incapable à lui seul de faire franchir le seuil.
 _Avoid_: bonus, feeling, note subjective
 
 **Score** :
-La note de correspondance d'une œuvre au profil, sur 100.
+La note de correspondance d'un candidat au profil effectif, sur 100.
 _Avoid_: matching, note, rating, pertinence
 
 **Seuil** :
-La note en dessous de laquelle une œuvre n'est jamais envoyée.
+La note en dessous de laquelle un candidat n'est jamais envoyé.
 _Avoid_: barre, minimum
 
 **Filtre de disponibilité** :
-L'élimination, avant tout scoring, des œuvres inaccessibles à Arnaud — langue, éditeur, plateforme. Un filtre, jamais un axe.
+L'élimination, avant tout scoring, des candidats inaccessibles — langue, éditeur, plateforme, budget. Un filtre, jamais un axe.
 _Avoid_: critère de disponibilité, accessibilité
 
+**Régulation** :
+Ce que fait un domaine quand les candidats proposés s'accumulent sans être consommés : `absorbe`, `reduit`, ou `saute`. Se déclare par domaine — un stock de mangas en vue des vacances n'est pas un stock de téléphones.
+_Avoid_: throttle, quota, limitation
+
+### La mémoire
+
 **Catalogue** :
-La mémoire des œuvres déjà vues dans un domaine, une ligne par œuvre avec son statut. Toute œuvre au catalogue est écartée des runs suivants.
+La mémoire des candidats déjà vus dans un domaine, une ligne par candidat. Tout candidat au catalogue est écarté des runs suivants. L'agent n'y écrit qu'en ajout ; les statuts appartiennent à Arnaud.
 _Avoid_: historique, base, deja-vu, bibliothèque
 
 **Statut** :
-L'état d'une œuvre au catalogue : `proposee`, `en-cours`, `terminee`, `abandonnee`, `rejetee`, `jamais`. `rejetee` et `abandonnee` sont en sommeil et peuvent rouvrir ; `jamais` est définitif et résiste même à une re-proposition explicite.
+L'état d'un candidat au catalogue. En archétype `flux` : `proposee`, `en-cours`, `terminee`, `abandonnee`, `rejetee`, `jamais`. En archétype `quete` : `proposee`, `retenue`, `ecartee`, `jamais`. `rejetee`, `abandonnee` et `ecartee` sont en sommeil et rouvrent en re-proposition ; `jamais` est définitif et y résiste.
 _Avoid_: état, tag, étiquette
+
+**Re-proposition** :
+Le mode explicite qui rouvre les candidats en sommeil d'un domaine pour un run donné.
+_Avoid_: relance, reprise
+
+### Ce qui sort
 
 **Run** :
 Une exécution de la skill `decouverte` pour un domaine, déclenchée par le cron.
-_Avoid_: passe, cycle, job, exécution
+_Avoid_: passe, cycle, job
 
 **Fiche** :
-La présentation d'une œuvre dans un envoi : pitch, points forts, point faible, auteur, disponibilité, score.
+La présentation d'un candidat dans un envoi : pitch, ce qui colle, ce qui coince, à-côtés, disponibilité, score.
 _Avoid_: résumé, carte, entrée
 
 **Envoi** :
-Le mail produit par un run, contenant au plus cinq fiches et, à part, les suites détectées.
+Le mail produit par un run. Au plus `max_candidats_envoyes` fiches, plus les suites à part.
 _Avoid_: rapport, digest, notification, synthèse
 
 **Suite** :
-Une continuation d'une œuvre déjà suivie — nouvelle saison, nouvel arc, tome suivant. Signalée hors quota et sans scoring : la question n'est plus de savoir si ça plaira.
+Une continuation d'un candidat déjà suivi — nouvelle saison, nouvel arc, tome suivant. Archétype `flux` seulement, hors quota et sans scoring.
 _Avoid_: nouveauté, mise à jour
 
-**Bilan** :
-La session d'ajustement des poids, lancée à la demande, qui propose un diff justifié et n'écrit qu'après accord.
-_Avoid_: apprentissage, feedback loop, calibration
+**Tableau de bord** :
+L'interface web servie depuis le NAS, une vue par domaine, qui montre le catalogue all-time et par laquelle Arnaud fait évoluer les statuts. Seul écrivain humain du catalogue.
+_Avoid_: dashboard, IHM, back-office
 
-**Re-proposition** :
-Le mode explicite qui rouvre les œuvres `rejetee` et `abandonnee` d'un domaine pour un run donné.
-_Avoid_: relance, reprise
+**Bilan** :
+La session d'ajustement des poids, lancée à la demande, qui lit les statuts et les notes par axe, propose un diff justifié, et n'écrit qu'après accord.
+_Avoid_: apprentissage, feedback loop, calibration
 
 ## Termes proscrits
 
 **Veille** : réservé à la skill `research/veille-quotidienne` du profil Hermès, qui traite un flux d'actualité fenêtré. Rien dans ce projet ne s'appelle ainsi.
 
-**Sujet** : ambigu entre domaine et œuvre. Toujours dire lequel des deux.
+**Sujet** : ambigu entre domaine et candidat. Toujours dire lequel des deux.
+
+**Œuvre** : correct pour un manga, faux pour un téléphone. Dire candidat dans tout ce qui est générique.
 
 **Matching** : dire correspondance, ou score.

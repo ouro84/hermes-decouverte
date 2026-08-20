@@ -1,0 +1,49 @@
+# Famille — niveau 2 sur 3 : ce qui est vrai d'Arnaud face a de la fiction,
+# quel que soit le support. Partage par mangas, series, livres, jeux narratifs.
+#
+# Herite de `profil.yaml`, surcharge par les domaines (ADR 0006).
+# Regle d'heritage : pour une valeur simple, le plus specifique l'emporte.
+# Pour une liste, le niveau inferieur utilise `<liste>_ajoutes` et
+# `<liste>_retires` — il ne redeclare jamais la liste entiere.
+#
+# Les AXES n'appartiennent pas a ce niveau : leurs poids doivent sommer a 100
+# dans chaque domaine, une somme heritee puis surchargee ne tiendrait pas.
+# `decouverte-setup` propose les axes typiques de la famille a l'interview,
+# mais c'est le domaine qui les porte.
+
+version: 1
+famille: fiction-narrative
+libelle: Fiction narrative
+archetype_par_defaut: flux
+
+# --- Bornes de tonalite -----------------------------------------------------
+# Echelle 0-5. Ce sont des BORNES : une oeuvre qui depasse est ecartee, pas
+# penalisee. La position DANS la borne se note, elle, par l'axe
+# `confort_de_tonalite` du domaine.
+tonalite:
+  noirceur_max: 4
+  violence_max: 4
+  sexualisation_max: 2
+  humour: apprecie                # recherche | apprecie | indifferent | evite
+
+# --- Narration --------------------------------------------------------------
+narration:
+  fins_ouvertes: evite            # recherche | accepte | evite
+  rythme_lent: accepte
+  priorite: personnages           # personnages | intrigue | univers
+
+# --- Affinite libre ---------------------------------------------------------
+# Le paragraphe que l'agent lit pour juger l'axe `affinite_libre`. Ecrit a la
+# premiere personne, sans liste : c'est de la matiere a jugement, pas des
+# criteres deguises.
+affinite_libre: |
+  J'aime les recits qui prennent le temps d'installer un monde coherent et qui
+  font confiance au lecteur. Je decroche des oeuvres qui expliquent leurs
+  propres themes. Un personnage qui change vraiment au fil du recit me tient
+  plus qu'une intrigue habile.
+
+# --- Rejets ajoutes par la famille ------------------------------------------
+# S'ajoutent a `rejets_absolus` du profil. Le domaine `livres` en retire
+# `horreur` : c'est le cas d'usage qui a impose la mecanique.
+rejets_ajoutes:
+  - horreur

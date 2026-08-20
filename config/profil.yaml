@@ -1,56 +1,48 @@
-# Profil — invariants de gout, vrais quel que soit le domaine.
+# Profil — niveau 1 sur 3 : ce qui est vrai d'Arnaud quel que soit le domaine.
 #
-# Ce fichier ne contient AUCUNE donnee identifiante : pas de nom, pas
-# d'adresse, pas d'identifiant de compte. Il transite par un modele gratuit
-# donc entrainant (ADR 0002) — ce qui n'y entre pas ne peut pas en sortir.
+# Ne mettre ici QUE ce qui vaut aussi bien pour un manga que pour un telephone
+# ou un poste. Tout ce qui est propre a la fiction appartient a la famille
+# `fiction-narrative`, pas ici (ADR 0006).
 #
-# Il est produit par l'interview `decouverte-setup`. Les valeurs ci-dessous
-# sont un JEU D'EXEMPLE destine a valider la structure : elles n'ont pas ete
-# recueillies aupres d'Arnaud et doivent etre remplacees a la premiere
-# interview.
+# Aucune donnee identifiante : pas de nom, pas d'adresse, pas d'identifiant de
+# compte. Ce fichier transite par un modele gratuit donc entrainant (ADR 0002).
+#
+# Produit par l'interview `decouverte-setup`. Les valeurs sont un JEU
+# D'EXEMPLE destine a valider la structure.
 
 version: 1
 
-# --- Rythme de consommation -------------------------------------------------
-# Sert a calibrer la longueur acceptable d'une oeuvre, pas le volume d'envoi.
-rythme:
-  heures_par_semaine: 6
-  oeuvres_longues: accepte        # recherche | accepte | evite
-
-# --- Tonalite ---------------------------------------------------------------
-# Echelle 0-5. Une oeuvre qui depasse un maximum n'est pas penalisee : elle est
-# ecartee. Ce sont des bornes, pas des axes.
-tonalite:
-  noirceur_max: 4
-  violence_max: 4
-  sexualisation_max: 2
-  humour: apprecie                # recherche | apprecie | indifferent | evite
-
-# --- Narration --------------------------------------------------------------
-narration:
-  fins_ouvertes: evite            # recherche | accepte | evite
-  rythme_lent: accepte
-  priorite: personnages           # personnages | intrigue | univers
-
 # --- Langues ----------------------------------------------------------------
-# Utilise par le filtre de disponibilite de chaque domaine.
+# Alimente le filtre de disponibilite de chaque domaine.
 langues:
-  lecture: [fr, en]
+  comprend: [fr, en]
   ecoute: [fr, en, ja]
   sous_titres: true
 
-# --- Affinite libre ---------------------------------------------------------
-# Le paragraphe que l'agent lit pour juger l'axe `affinite_libre` d'un domaine.
-# Ecrit a la premiere personne, sans liste : c'est de la matiere a jugement,
-# pas des criteres deguises.
-affinite_libre: |
-  J'aime les recits qui prennent le temps d'installer un monde coherent et qui
-  font confiance au lecteur. Je decroche des oeuvres qui expliquent leurs
-  propres themes. Un personnage qui change vraiment au fil du recit me tient
-  plus qu'une intrigue habile.
+# --- Temps disponible -------------------------------------------------------
+# Sert a calibrer l'ampleur de ce qui est propose : un recit de 40 tomes, une
+# formation de six mois, un chantier de week-end.
+temps:
+  heures_loisirs_par_semaine: 6
 
-# --- Rejets absolus ---------------------------------------------------------
-# Elimination avant scoring, tous domaines confondus. A garder tres court :
-# tout ce qui peut se noter doit se noter, pas s'interdire.
-rejets_absolus:
-  - horreur graphique
+# --- Budget -----------------------------------------------------------------
+# Cadre general, surchargeable par domaine (un telephone et un manga n'ont pas
+# le meme ordre de grandeur).
+budget:
+  devise: EUR
+  confort_mensuel: 30
+
+# --- Maniere de decider -----------------------------------------------------
+# Comment Arnaud arbitre, independamment de ce qui est arbitre. Sert surtout a
+# l'axe `affinite_libre` et a la redaction des fiches.
+decision: |
+  Je prefere un choix assume et un peu risque a un consensus tiede. Je me
+  mefie de ce qui est populaire pour de mauvaises raisons, mais je ne rejette
+  pas une chose parce qu'elle a du succes. Je veux qu'on me dise franchement
+  ce qui cloche avant que je m'engage.
+
+# --- Rejets absolus universels ----------------------------------------------
+# Elimination avant scoring, TOUS domaines confondus. A garder quasi vide :
+# presque tout ce qui semble universel est en fait propre a une famille.
+# Les familles et les domaines ajoutent et retirent (voir ADR 0006).
+rejets_absolus: []

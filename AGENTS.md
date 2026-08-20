@@ -16,7 +16,11 @@ Palier gratuit OpenRouter : 20 requêtes par minute, **par compte**, appels auxi
 
 ### Les YAML font foi
 
-Une skill ne fabrique pas de critère, de poids, de source ou de seuil. Elle lit `profil.yaml` et `domaines/<domaine>.yaml` et les applique. Elle n'y écrit jamais de sa propre initiative — seules `decouverte-setup` et `decouverte-bilan` (après accord explicite) en ont le droit.
+Une skill ne fabrique pas de critère, de poids, de source ou de seuil. Elle compose le profil effectif en lisant `profil.yaml`, puis `familles/<famille>.yaml`, puis `domaines/<domaine>.yaml` — le plus spécifique l'emporte, les listes se complètent par `_ajoutes` et `_retires`. Elle n'écrit jamais dans ces fichiers de sa propre initiative : seules `decouverte-setup` et `decouverte-bilan` (après accord explicite) en ont le droit.
+
+### Le catalogue s'écrit en ajout seul
+
+Une skill ajoute des lignes en fin de catalogue et ne modifie **jamais** une ligne existante. Elle ne pose qu'un statut, `proposee`. Tous les autres appartiennent à Arnaud, qui les édite depuis le tableau de bord. C'est ce qui permet à deux écrivains de partager le fichier sans verrou ni fusion — ne pas contourner cette règle pour « corriger » une ligne, même manifestement fausse : ajouter une ligne et le signaler dans le compte rendu.
 
 ### Écrire pour un modèle faible
 
