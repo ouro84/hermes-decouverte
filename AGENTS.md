@@ -12,7 +12,7 @@ Ces règles s'appliquent à toute skill écrite ici, et à tout agent qui en mod
 
 ### Le budget de requêtes est étroit
 
-Palier gratuit OpenRouter : 20 requêtes par minute, **par compte**, appels auxiliaires compris. Toute skill doit borner explicitement son nombre de recherches — par domaine, par œuvre, par run. Un plafond non écrit est un plafond qui saute.
+Palier gratuit OpenRouter : 20 requêtes par minute, **par compte**, appels auxiliaires compris. Toute skill doit borner explicitement son nombre de recherches — par domaine, par candidat, par run. Un plafond non écrit est un plafond qui saute.
 
 ### Les YAML font foi
 

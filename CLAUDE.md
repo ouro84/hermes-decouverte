@@ -153,7 +153,7 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 ## Pièges et décisions non-évidentes
 
 - **Aucun `execute_code` dans une skill lancée par cron.** Ni `python -c`, ni `sh -c`, ni script inline. Ces appels exigent une approbation humaine ; personne n'est devant l'écran, le run reste cinq minutes en `waiting_for_approval` puis échoue. C'est la raison du point précédent sur les formats de fichiers.
-- **Palier gratuit OpenRouter : 20 requêtes/minute, par compte.** Les appels auxiliaires (compression, titres) y comptent. Un run trop dense déclenche des 429 en cascade. D'où : un run par domaine, décalés d'au moins 30 min, et un plafond sur les œuvres re-vérifiées.
+- **Palier gratuit OpenRouter : 20 requêtes/minute, par compte.** Les appels auxiliaires (compression, titres) y comptent. Un run trop dense déclenche des 429 en cascade. D'où : un run par domaine, décalés d'au moins 30 min, et un plafond sur les candidats re-vérifiés.
 - **Le modèle global est gratuit, donc entraînant.** Ce qui passe par l'agent part potentiellement dans un jeu d'entraînement tiers. Assumé pour des goûts de lecture (ADR 0002), mais **aucune donnée identifiante dans `profil.yaml`**.
 - **`hermes-sync` ne fait circuler que `SOUL.md` et les skills.** Les données ne montent ni ne descendent. D'où la séparation configuration/état de l'ADR 0004, et le `scp` explicite du déploiement.
 - **Le `sed` de QTS ne connaît pas le retour chariot** et supprime les `r` de fin de ligne des fichiers CRLF, silencieusement. `.gitattributes` impose LF. Ne jamais « corriger » un fichier par un `sed -i` de conversion sur le NAS : contrôler par `md5sum`.
