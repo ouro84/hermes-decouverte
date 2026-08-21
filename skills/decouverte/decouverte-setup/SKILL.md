@@ -23,6 +23,8 @@ Tu conduis une interview avec Arnaud pour creer un domaine de decouverte, puis t
 - Tu ne touches jamais a un catalogue.
 - Tu ne modifies pas un domaine existant sans que l'utilisateur l'ait demande par son nom.
 - Tu ne poses pas trente questions d'affilee. Une question, une reponse, la suivante.
+- **Tu ne demandes rien dont personne ne se servira.** Avant chaque question, sache dire quel filtre, quel axe ou quel job utilisera la reponse. Si tu ne le sais pas, la question n'a rien a faire dans l'interview — c'est ainsi que `budget` et `decision` ont sejourne dans le profil sans jamais etre lus.
+- **Chaque question dit ce qu'elle change.** Une phrase suffit : « le temps hebdomadaire sert a l'axe `format_et_longueur` : 40 tomes a deux heures par semaine, ce n'est pas 40 tomes a dix ». Arnaud ne doit jamais avoir a demander pourquoi tu veux savoir.
 
 ## Le vocabulaire, avant de commencer
 
@@ -36,14 +38,13 @@ N'emploie jamais « sujet », ambigu entre domaine et candidat. Ne dis pas « oe
 
 ## Deroule
 
-### 1. Trouver le depot
+### 1. Trouver le depot — sans le demander
 
-Demande ou se trouve le depot, en proposant le chemin par defaut :
+**Cherche avant de questionner.** Regarde si `config/domaines/` existe dans ton repertoire courant, puis un cran au-dessus, puis deux. Des que tu le trouves, annonce-le et poursuis :
 
-> Ou est le depot Hermes Decouverte ? Par defaut :
-> `C:\Users\Arnaud\Documents\Claude\Projects\Agent Hermes recherche matching`
+> Depot trouve : `<chemin>`. Je travaille la.
 
-Verifie que `config/domaines/` y existe. Sinon, redemande — n'invente pas d'arborescence.
+Ne demande le chemin **que** si tu n'as rien trouve. C'est ce qui arrivera sur le NAS, ou le depot n'existe pas : dans ce cas, dis qu'il faut lancer cette interview depuis le poste, et arrete-toi.
 
 Tous les chemins qui suivent sont relatifs a ce depot.
 
@@ -128,6 +129,16 @@ Trois regles a tenir, et a reexpliquer si Arnaud veut les enfreindre :
    - `reduit` : le quota baisse d'autant que le stock en attente ;
    - `saute` : au-dela d'un plafond, le run ne cherche rien et rappelle ce qui attend.
 3. **Frequence** — traduis la reponse en une ligne de crontab. Rappelle qu'un job par domaine doit etre decale d'au moins 30 minutes des autres, a cause du budget de requetes. Va lire les `crontab` des autres domaines pour proposer un creneau libre.
+
+   > **Piege du crontab, a ne jamais commettre.** Si tu restreins a la fois le
+   > jour du mois et le jour de la semaine, cron declenche sur l'**union** des
+   > deux, pas sur leur intersection. `0 7 1-7 * 6` ne veut donc pas dire
+   > « le premier samedi du mois » : ca part les 1 a 7 **et** tous les samedis,
+   > une dizaine de fois par mois.
+   >
+   > **L'un des deux champs doit valoir `*`.** Cron ne sait pas exprimer
+   > « le premier samedi du mois » — si c'est ce qu'Arnaud demande, dis-le et
+   > propose `0 7 1 * *` (le 1er du mois) ou `0 7 * * 6` (tous les samedis).
 4. **Modele** — demande s'il faut un modele particulier pour ce domaine, ou le modele global. Explique que le job porte le sien : des offres d'emploi ne s'evaluent pas forcement avec le modele qui suffit a des mangas.
 5. **Suivi des suites** — archetype `flux` seulement.
 
@@ -145,6 +156,11 @@ J'ecris ? (oui / non / modifier <quoi>)
 ```
 
 Un « oui » clair, et rien d'autre, autorise l'ecriture. Prends le fichier `config/domaines/mangas.yaml` du depot comme reference de forme : memes cles, memes commentaires explicatifs, clefs en francais, pas d'accent dans les noms de fichiers.
+
+Deux verifications avant d'ecrire :
+
+- **Les commentaires doivent decrire le fichier que tu ecris.** Si tu pars d'un fichier existant, supprime toute mention de « jeu d'exemple » : ce que tu ecris vient d'Arnaud, plus d'un gabarit.
+- **Aucune cle que rien ne lit.** Relis ce que tu t'appretes a ecrire et, pour chaque cle, sache quel filtre, quel axe ou quel job s'en sert. Une cle orpheline se retire.
 
 ### 12. Dire la suite
 

@@ -1,12 +1,3 @@
-# Domaine — niveau 3 sur 3 : mangas.
-#
-# Herite de `familles/fiction-narrative.yaml`, qui herite de `profil.yaml`.
-# Ne redit jamais ce qu'un niveau superieur a deja dit. Pour defaire une liste
-# heritee, utiliser `<liste>_ajoutes` / `<liste>_retires` (ADR 0006).
-#
-# Produit par `decouverte-setup`. Les valeurs sont un JEU D'EXEMPLE destine a
-# valider la structure.
-
 version: 1
 domaine: mangas
 libelle: Mangas
@@ -16,7 +7,7 @@ famille: fiction-narrative
 # flux  : decouverte perpetuelle, on consomme, il y a des suites
 # quete : decision unique et bornee, la quete se clot d'elle-meme (ADR 0007)
 archetype: flux
-libelle_candidat: oeuvre        # ce que le mot "candidat" designe en fiche
+libelle_candidat: manga        # ce que le mot "candidat" designe en fiche
 
 # --- Ordonnancement et execution --------------------------------------------
 # `decouverte-setup` cree le job du cron natif d'Hermes a partir de ce bloc
@@ -28,7 +19,7 @@ libelle_candidat: oeuvre        # ce que le mot "candidat" designe en fiche
 # renseigner pour un domaine qui merite mieux — des offres d'emploi ne
 # s'evaluent pas avec le modele qui suffit a des mangas.
 execution:
-  libelle_frequence: mensuel
+  libelle_frequence: mensuel-le-1er
   crontab: "0 7 1 * *"
   modele: null
   fournisseur: null
@@ -65,10 +56,11 @@ dedoublonnage:
 # pas d'API structuree (dette assumee, voir CLAUDE.md).
 recherche:
   requetes:
-    - "meilleurs mangas seinen termines"
-    - "manga fantasy acclame peu connu"
-    - "manga tranche de vie recommande adultes"
-    - "manga science-fiction complet en moins de 15 tomes"
+    - "manga seinen psychologique avec une narration complexe"
+    - "manga isekai adulte peu connu"
+    - "manga qui explore des concepts philosophiques"
+    - "manga fantasy mature avec un world-building riche"
+    - "manga court terminé avec une fin marquante"
   sites_privilegies:
     - anilist.co
     - mangadex.org
@@ -86,11 +78,7 @@ disponibilite:
   supports: [papier, numerique]
 
 # --- Rejets -----------------------------------------------------------------
-# La famille interdit `horreur`. Ce domaine ne la retire pas — c'est `livres`
-# qui le fera. Exemple de la mecanique, laisse vide ici :
-# rejets_retires: [horreur]
-rejets_ajoutes:
-  - isekai de reincarnation
+rejets_ajoutes: []
 
 # --- Axes -------------------------------------------------------------------
 # Chaque axe est note de 0 a 5 avec une phrase de justification.
@@ -104,16 +92,12 @@ rejets_ajoutes:
 # quel que soit le score total.
 axes:
   - nom: genres_et_themes
-    poids: 20
+    poids: 25
     note: Correspondance des genres et des themes traites avec les gouts declares.
 
   - nom: qualite_narrative
-    poids: 15
+    poids: 20
     note: Construction du recit, ecriture des personnages, tenue sur la duree.
-
-  - nom: format_et_longueur
-    poids: 15
-    note: Nombre de tomes et statut de publication, au regard du temps disponible.
 
   - nom: confort_de_tonalite
     poids: 15
@@ -122,7 +106,7 @@ axes:
           confortablement dedans. Ce qui depasse la borne a deja ete ecarte.
 
   - nom: dessin
-    poids: 10
+    poids: 15
     note: Lisibilite et caractere du trait, mise en page.
 
   - nom: reception
@@ -142,10 +126,10 @@ axes:
 #   saute   : au-dela de `stock_plafond`, ne rien chercher et rappeler
 #             seulement ce qui attend
 envoi:
-  seuil: 70                      # strictement au-dessus de 69
-  max_candidats_envoyes: 5
-  regulation: reduit
-  stock_plafond: 10              # utilise par `saute` seulement
+  seuil: 60                      # strictement au-dessus de 59
+  max_candidats_envoyes: 6
+  regulation: absorbe
+  stock_plafond: 10
   objet: "Decouverte mangas — {date}"
 
 # --- Suivi des suites -------------------------------------------------------

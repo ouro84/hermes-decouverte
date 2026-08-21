@@ -24,6 +24,9 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - Skill `decouverte-setup` : l'interview de mise en place. Trouve le dépôt, réutilise une famille existante quand il y en a une, **propose** les axes pondérés à amender, tient la somme à 100 et le plafond de 25 sur l'affinité libre, et n'écrit aucun fichier sans accord explicite.
 - `deploiement/creer-jobs.py` et saut 3 du déployeur : le bloc `execution` d'un domaine devient un job du cron natif. Script exécuté dans le conteneur, pour que les apostrophes du prompt maître ne traversent pas trois étages d'échappement shell.
 
+- Première interview réelle, trois défauts corrigés : le dépôt se détecte au lieu d'être demandé, chaque question dit ce qu'elle change en aval, et l'interview refuse un crontab restreignant à la fois le jour du mois et le jour de la semaine — `0 7 1-7 * 6` annonçait « premier samedi du mois » et serait parti une dizaine de fois par mois.
+- `profil.yaml` réduit à ce qui est réellement lu : `budget` et `decision` retirés, aucun filtre ni axe ne les consultait.
+
 ### Changed
 - Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
 - **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).

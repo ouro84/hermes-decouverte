@@ -7,8 +7,15 @@
 # Aucune donnee identifiante : pas de nom, pas d'adresse, pas d'identifiant de
 # compte. Ce fichier transite par un modele gratuit donc entrainant (ADR 0002).
 #
-# Produit par l'interview `decouverte-setup`. Les valeurs sont un JEU
-# D'EXEMPLE destine a valider la structure.
+# Produit par l'interview `decouverte-setup`. Ne pas editer a la main : passer
+# par l'interview, ou par `decouverte-bilan` pour les poids.
+#
+# Il ne reste ici que ce qui est REELLEMENT LU par la mecanique :
+#   langues -> filtre de disponibilite de chaque domaine
+#   temps   -> axe `format_et_longueur`
+# `budget` et `decision` y ont figure un temps sans que rien ne les lise ;
+# retires le 2026-08-21. Un budget appartient a la famille `achat-materiel`,
+# pas au profil : celui d'un telephone n'est pas celui d'un manga.
 
 version: 1
 
@@ -16,7 +23,7 @@ version: 1
 # Alimente le filtre de disponibilite de chaque domaine.
 langues:
   comprend: [fr, en]
-  ecoute: [fr, en, ja]
+  ecoute: [fr, en]
   sous_titres: true
 
 # --- Temps disponible -------------------------------------------------------
@@ -24,22 +31,6 @@ langues:
 # formation de six mois, un chantier de week-end.
 temps:
   heures_loisirs_par_semaine: 6
-
-# --- Budget -----------------------------------------------------------------
-# Cadre general, surchargeable par domaine (un telephone et un manga n'ont pas
-# le meme ordre de grandeur).
-budget:
-  devise: EUR
-  confort_mensuel: 30
-
-# --- Maniere de decider -----------------------------------------------------
-# Comment Arnaud arbitre, independamment de ce qui est arbitre. Sert surtout a
-# l'axe `affinite_libre` et a la redaction des fiches.
-decision: |
-  Je prefere un choix assume et un peu risque a un consensus tiede. Je me
-  mefie de ce qui est populaire pour de mauvaises raisons, mais je ne rejette
-  pas une chose parce qu'elle a du succes. Je veux qu'on me dise franchement
-  ce qui cloche avant que je m'engage.
 
 # --- Rejets absolus universels ----------------------------------------------
 # Elimination avant scoring, TOUS domaines confondus. A garder quasi vide :
