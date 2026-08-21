@@ -19,11 +19,13 @@ libelle_candidat: manga        # ce que le mot "candidat" designe en fiche
 # renseigner pour un domaine qui merite mieux — des offres d'emploi ne
 # s'evaluent pas avec le modele qui suffit a des mangas.
 execution:
-  libelle_frequence: mensuel-le-1er
+  libelle_frequence: mensuel-le-1er   # documentaire : rend le crontab lisible
   crontab: "0 7 1 * *"
   modele: null
   fournisseur: null
-  toolsets: [web, file, skills]
+  # `hermes cron create` n'a pas de --toolsets : le job herite de ceux du
+  # profil. Il a en revanche --reasoning-effort, applique ci-dessous.
+  effort: null                   # low | medium | high, ou null pour le defaut
   prompt: >-
     Execute la skill decouverte avec domaine=mangas. Lis d'abord son SKILL.md
     en entier et respecte sa contrainte d'execution : aucun execute_code,
@@ -130,7 +132,6 @@ envoi:
   max_candidats_envoyes: 6
   regulation: absorbe
   stock_plafond: 10
-  objet: "Decouverte mangas — {date}"
 
 # --- Suivi des suites -------------------------------------------------------
 # Archetype `flux` uniquement. Hors quota, sans score : la question n'est plus

@@ -76,6 +76,9 @@ def creer(domaine: str, execution: dict) -> bool:
     fournisseur = execution.get("fournisseur")
     if fournisseur:
         argv += ["--provider", fournisseur]
+    effort = execution.get("effort")
+    if effort:
+        argv += ["--reasoning-effort", effort]
 
     issue = subprocess.run(argv, capture_output=True, text=True)
     if issue.returncode != 0:
@@ -83,7 +86,8 @@ def creer(domaine: str, execution: dict) -> bool:
         return False
 
     print(f"  + {domaine} : job cree, horaire {crontab}"
-          + (f", modele {modele}" if modele else ""))
+          + (f", modele {modele}" if modele else "")
+          + (f", effort {effort}" if effort else ""))
     return True
 
 

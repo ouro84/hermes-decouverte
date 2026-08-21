@@ -115,7 +115,7 @@ Lance **une recherche web par entree de `recherche.requetes`** — toutes, pas u
 
 Compte tes recherches : tu dois annoncer ce nombre a l'etape 11. **Un run qui n'a lance aucune recherche est un run rate** : ne produis pas d'envoi, et dis-le dans ton compte rendu.
 
-Pour chaque candidat trouve, releve les champs declares par `identite.champs` du domaine, plus l'url de la page de reference. Arrete-toi a `recherche.max_candidats`.
+Pour chaque candidat trouve, releve les champs declares par `identite.champs` du domaine, plus l'url de la page de reference. Le champ nomme par `identite.affichage` est celui qui titrera la fiche — pour des mangas le titre, pour des telephones le modele. Arrete-toi a `recherche.max_candidats`.
 
 Un candidat dont tu ne peux pas remplir les champs discriminants est inexploitable : ecarte-le et compte-le dans ton compte rendu.
 

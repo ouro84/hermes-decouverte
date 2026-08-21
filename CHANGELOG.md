@@ -35,6 +35,8 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - Skill `decouverte-bilan` : lit les catalogues rapatriés, sépare les candidats retenus des écartés, compare la moyenne de chaque axe entre les deux groupes, et propose un diff justifié. **Plancher à huit statuts posés** avant tout ajustement de poids ; en dessous, elle s'en tient aux commentaires. Deux accords séparés, domaine et famille, la famille listant nommément les autres domaines qu'elle affecte.
 - `deployer.ps1 -Rapatrier` : descend les catalogues du NAS dans `etat-nas/`, en lecture seule et hors dépôt. Le bilan écrit une configuration qui vit ici et lit un état qui vit là-bas ; cette copie comble l'écart sans rien renvoyer.
 
+- Audit des clés de configuration : chaque clé doit avoir un lecteur. `toolsets` retiré (`hermes cron create` n'en accepte pas — remplacé par `effort`, qui lui est appliqué via `--reasoning-effort`), `objet` retiré (le sujet du mail vient du titre de l'envoi), `identite.affichage` désormais nommé par la skill de run, `archetype_par_defaut` exploité par l'interview.
+
 ### Changed
 - Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
 - **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).

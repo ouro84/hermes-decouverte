@@ -54,7 +54,7 @@ Quatre questions, une par une :
 
 1. **De quoi veux-tu decouvrir ?** — tu en deduis le nom technique, sans accent ni espace : `mangas`, `jeux-video`, `telephones`. Fais-le valider.
 2. **Comment appelles-tu un element de ce domaine ?** — une oeuvre, un modele, un poste. C'est `libelle_candidat`.
-3. **Est-ce une decouverte sans fin, ou une recherche qui s'arrete quand tu as choisi ?** — sans fin : `flux`. Qui s'arrete : `quete`.
+3. **Est-ce une decouverte sans fin, ou une recherche qui s'arrete quand tu as choisi ?** — sans fin : `flux`. Qui s'arrete : `quete`. Si la famille pressentie declare un `archetype_par_defaut`, propose-le plutot que de poser la question a nu : « les autres domaines de cette famille sont en `flux`, je pars la-dessus ? ».
 4. Si un fichier `config/domaines/<nom>.yaml` existe deja, **arrete-toi** et demande s'il s'agit de le refaire.
 
 > **`quete` n'est pas implemente.** Si Arnaud choisit `quete`, dis-le franchement : la configuration sera ecrite, mais la skill `decouverte` ne sait traiter que le `flux` aujourd'hui. Demande s'il veut continuer quand meme.
@@ -128,6 +128,8 @@ Trois regles a tenir, et a reexpliquer si Arnaud veut les enfreindre :
 ### 10. L'envoi et le rythme
 
 1. **Seuil** sur 100, et **nombre maximum** de candidats par envoi.
+
+   **N'ecris pas d'`objet` de mail.** Le sujet du message est le titre de niveau 1 de l'envoi, que le posteur relit — deux sources pour une meme chose finissent toujours par diverger.
 2. **Regulation** — que faire quand des candidats proposes s'accumulent sans etre consommes :
    - `absorbe` : rien, le stock grossit ;
    - `reduit` : le quota baisse d'autant que le stock en attente ;
@@ -143,7 +145,9 @@ Trois regles a tenir, et a reexpliquer si Arnaud veut les enfreindre :
    > **L'un des deux champs doit valoir `*`.** Cron ne sait pas exprimer
    > « le premier samedi du mois » — si c'est ce qu'Arnaud demande, dis-le et
    > propose `0 7 1 * *` (le 1er du mois) ou `0 7 * * 6` (tous les samedis).
-4. **Modele** — demande s'il faut un modele particulier pour ce domaine, ou le modele global. Explique que le job porte le sien : des offres d'emploi ne s'evaluent pas forcement avec le modele qui suffit a des mangas.
+4. **Modele et effort** — demande s'il faut un modele particulier pour ce domaine, ou le modele global. Explique que le job porte le sien : des offres d'emploi ne s'evaluent pas forcement avec le modele qui suffit a des mangas. Demande aussi l'effort de raisonnement — `low`, `medium`, `high`, ou rien pour le defaut.
+
+   **N'ecris pas de `toolsets`.** `hermes cron create` n'a pas de `--toolsets` : un job herite de ceux du profil. Une cle que rien n'applique est une cle qui ment.
 5. **Suivi des suites** — archetype `flux` seulement.
 
 ### 11. Recapituler, puis ecrire
