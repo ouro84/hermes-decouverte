@@ -58,6 +58,10 @@ $NasData     = '/share/CACHEDEV1_DATA/Container/hermes/data'
 $NasDecouv   = "$NasData/decouverte"
 $NasLocalBin = "$NasData/local/bin"     # user-owned, jamais distribue
 $NasScripts  = "$NasData/scripts"       # la ou le cron natif resout un --script
+# Chemins vus DEPUIS LE CONTENEUR : /opt/data y est le montage de $NasData.
+# Les chemins hotes ci-dessus servent a scp ; ceux-ci a docker exec. Confondre
+# les deux donne un "No such file or directory" sur un fichier pourtant depose.
+$ConteneurLocalBin = '/opt/data/local/bin'
 # `docker` n'est pas dans le PATH du shell SSH de QTS.
 $NasDocker   = '/share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker'
 
@@ -194,7 +198,7 @@ function Deployer-Jobs {
     if ($Simulation) {
         Info "scp : scripts/*.py -> $NasScripts/"
         Info "scp : creer-jobs.py -> $NasLocalBin/"
-        Info "docker exec : python3 $NasLocalBin/creer-jobs.py"
+        Info "docker exec : python3 $ConteneurLocalBin/creer-jobs.py"
         return
     }
 
@@ -210,7 +214,7 @@ function Deployer-Jobs {
     # -u 1000:100 est OBLIGATOIRE : en root, les fichiers ecrits dans /opt/data
     # appartiennent a admin et deviennent inaccessibles au service.
     & ssh @SshOpts -p $NasPort $NasAlias `
-        "$NasDocker exec -u 1000:100 hermes python3 $NasLocalBin/creer-jobs.py"
+        "$NasDocker exec -u 1000:100 hermes python3 $ConteneurLocalBin/creer-jobs.py"
     if ($LASTEXITCODE -ne 0) { throw "Creation des jobs echouee (code $LASTEXITCODE)." }
 }
 

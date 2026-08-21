@@ -101,7 +101,7 @@ Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/<d
 | 1 | Bases : git, repo privé, CLAUDE.md, AGENTS.md, CONTEXT.md, ADR | fait |
 | 2 | Modèle de données : trois niveaux, identité, catalogue, gabarit d'envoi | fait |
 | 3 | Skill `decouverte` en archétype `flux`, puis graphify | fait — trois essais, format et arithmétique validés le 2026-08-21 |
-| 4 | `decouverte-setup`, saut 3 du déployeur et mise à la poste : écrits, **jamais mis en service**. Reste `decouverte-bilan` | en cours |
+| 4 | `decouverte-setup`, déployeur, mise à la poste : **en service depuis le 2026-08-21**. Reste `decouverte-bilan` | en cours |
 | 5 | Tableau de bord : conteneur NAS, une vue par domaine, édition des statuts | à faire |
 
 L'archétype `quete` n'est pas implémenté : il n'existe qu'en clé de YAML et en glossaire (ADR 0007).
@@ -175,6 +175,7 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 - **PowerShell 5.1 lit l'UTF-8 sans BOM comme de l'ANSI.** Aucun caractère non-ASCII dans un `.ps1` — pas même un tiret cadratin, qui ressort en `â€”`.
 - **Le cron natif d'Hermès tourne sur le NAS** et sait exécuter une skill : c'est lui qui ordonnance la découverte (ADR 0009). Le `PLAN.md:2151` du projet *Hermes NAS*, qui l'écarte comme « non documenté », est périmé — la veille elle-même y a migré.
 - **Le partage SMB du NAS n'est pas monté sur le poste.** `\\KNAS\Container` répond mais refuse l'accès (erreur système 5). Le tableau de bord du jalon 5 contourne le problème en servant le fichier depuis le NAS plutôt qu'en le partageant.
+- **`scp` prend un chemin hôte, `docker exec` un chemin conteneur.** `/share/CACHEDEV1_DATA/Container/hermes/data` et `/opt/data` désignent le même répertoire, mais un `docker exec` sur le chemin hôte rend `No such file or directory` sur un fichier pourtant déposé. Le déployeur tient les deux jeux de variables séparés.
 - **`docker exec` doit tourner en `-u $HERMES_UID:$HERMES_GID`.** En root, les fichiers écrits dans `/opt/data` appartiennent à `admin` et deviennent inaccessibles au service (34 h de panne WhatsApp le 2026-08-15).
 
 ### Options écartées

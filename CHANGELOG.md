@@ -30,6 +30,8 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 
 - `scripts/poster-decouverte.py` : poste par mail tout envoi nouveau dans `out/decouverte/`, puis le déplace dans `envoyes/`. Générique — il ne connaît aucun domaine, en ajouter un ne demande pas d'y toucher. N'appelle pas l'agent : job `--no-agent --script` du cron natif, sortie vide quand il n'y a rien à poster. Conventions SMTP et garde-fou de cloisonnement repris tels quels de `hermes-mail-recap.py`.
 
+- **Mise en service le 2026-08-21** : deux jobs actifs sur le NAS — `decouverte mangas` le 1er de chaque mois à 7 h, `decouverte mise a la poste` tous les jours à 8 h. Premier envoi réel attendu le 1er septembre.
+
 ### Changed
 - Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
 - **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).
