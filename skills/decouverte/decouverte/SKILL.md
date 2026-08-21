@@ -199,7 +199,7 @@ Calcule aussi le score sans l'affinite libre, remis sur 100 :
 score_hors_affinite = (score - points de affinite_libre) x 100 / (100 - poids de affinite_libre)
 ```
 
-Un candidat n'est retenu que si **`score` et `score_hors_affinite` depassent tous les deux `envoi.seuil`**. L'affinite libre ne peut donc jamais faire franchir le seuil a elle seule.
+Un candidat n'est retenu que si **`score` et `score_hors_affinite` sont tous deux superieurs ou egaux a `envoi.seuil`**. Un score exactement egal au seuil passe : le seuil est la note la plus basse acceptable, pas la premiere refusee. L'affinite libre ne peut donc jamais faire franchir le seuil a elle seule.
 
 **Controle avant de continuer.** Reprends chaque candidat retenu et verifie que son score est bien la somme de ses points d'axe. Si un candidat porte un axe note 3/5 ou moins, son score ne peut pas depasser 90. Un ecart signifie que tu as invente le score : refais le calcul, ne rattrape pas les notes.
 

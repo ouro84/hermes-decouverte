@@ -93,7 +93,7 @@ rejets_ajoutes: []
 #
 # Regle de non-decision de l'affinite libre — calculer aussi :
 #   score_hors_affinite = points hors affinite x 100 / (100 - poids_affinite)
-# Si `score_hors_affinite` ne depasse pas le seuil, le candidat est ecarte,
+# Si `score_hors_affinite` est inferieur au seuil, le candidat est ecarte,
 # quel que soit le score total.
 axes:
   - nom: genres_et_themes
@@ -131,7 +131,7 @@ axes:
 #   saute   : au-dela de `stock_plafond`, ne rien chercher et rappeler
 #             seulement ce qui attend
 envoi:
-  seuil: 60                      # strictement au-dessus de 59
+  seuil: 60                      # note la plus basse acceptee, 60 passe
   max_candidats_envoyes: 6
   regulation: absorbe
   stock_plafond: 10

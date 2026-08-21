@@ -40,6 +40,9 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - Premier run réel sur le NAS : échec par saturation de contexte, pas par défaut de logique. La skill accumulait résultats de recherche et pages extraites jusqu'à 132 k tokens. Elle pose désormais tout dans un `travail.tsv` au fil de l'eau — écriture après chaque recherche, notation par lots de cinq, pitch écrit et page oubliée — et le domaine `mangas` porte son propre modèle, `gemini-3.6-flash`.
 - Cascade Gemini rétablie dans le `config.yaml` du NAS : son retrait du 17 août reposait sur un quota jugé mort, qui est en fait une limite de débit par modèle.
 
+- **Run de validation concluant le 2026-08-21** : `completed` en 4 min 30 contre un run precedent jamais abouti en 28 min. `travail.tsv` rempli au fil de l'eau, cinq scores recalcules a la main et tous exacts, catalogue ecrit en regime reel.
+- Ambiguite du seuil levee : un score exactement egal au seuil passe. « Depasse le seuil » laissait le cas limite a l'interpretation du modele.
+
 ### Changed
 - Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
 - **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).
