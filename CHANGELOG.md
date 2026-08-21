@@ -43,6 +43,8 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - **Run de validation concluant le 2026-08-21** : `completed` en 4 min 30 contre un run precedent jamais abouti en 28 min. `travail.tsv` rempli au fil de l'eau, cinq scores recalcules a la main et tous exacts, catalogue ecrit en regime reel.
 - Ambiguite du seuil levee : un score exactement egal au seuil passe. « Depasse le seuil » laissait le cas limite a l'interpretation du modele.
 
+- **Chaîne complète prouvée le 2026-08-22** : mail reçu. cron natif → skill → recherche → notation → catalogue → envoi → boîte aux lettres, avec le déplacement du fichier dans `envoyes/` après envoi réussi.
+
 ### Changed
 - Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
 - **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).

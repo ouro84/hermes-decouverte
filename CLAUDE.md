@@ -102,7 +102,7 @@ Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/<d
 | 1 | Bases : git, repo privé, CLAUDE.md, AGENTS.md, CONTEXT.md, ADR | fait |
 | 2 | Modèle de données : trois niveaux, identité, catalogue, gabarit d'envoi | fait |
 | 3 | Skill `decouverte` en archétype `flux`, puis graphify | fait — trois essais, format et arithmétique validés le 2026-08-21 |
-| 4 | `decouverte-setup`, déployeur, mise à la poste : **en service depuis le 2026-08-21**. Reste `decouverte-bilan` | en cours |
+| 4 | `decouverte-setup`, déployeur, mise à la poste : **en service, chaîne mail prouvée le 2026-08-22**. `decouverte-bilan` écrite mais jamais exécutée — elle exige huit statuts posés, il y en a zéro | en cours |
 | 5 | Tableau de bord : conteneur NAS, une vue par domaine, édition des statuts | à faire |
 
 L'archétype `quete` n'est pas implémenté : il n'existe qu'en clé de YAML et en glossaire (ADR 0007).
