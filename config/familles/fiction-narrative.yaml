@@ -21,10 +21,10 @@ archetype_par_defaut: flux
 # penalisee. La position DANS la borne se note, elle, par l'axe
 # `confort_de_tonalite` du domaine.
 tonalite:
-  noirceur_max: 4
-  violence_max: 4
-  sexualisation_max: 2
-  humour: apprecie                # recherche | apprecie | indifferent | evite
+  noirceur_max: 5
+  violence_max: 5
+  sexualisation_max: 4
+  humour: indifferent                # recherche | apprecie | indifferent | evite
 
 # --- Narration --------------------------------------------------------------
 narration:

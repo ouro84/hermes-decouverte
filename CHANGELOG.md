@@ -28,6 +28,8 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - L'interview ne réutilise plus une famille en silence : elle la montre en entier et demande si elle tient toujours. Elle porte les bornes et l'affinité libre, donc une bonne part de la note.
 - `profil.yaml` réduit à ce qui est réellement lu : `budget` et `decision` retirés, aucun filtre ni axe ne les consultait.
 
+- `scripts/poster-decouverte.py` : poste par mail tout envoi nouveau dans `out/decouverte/`, puis le déplace dans `envoyes/`. Générique — il ne connaît aucun domaine, en ajouter un ne demande pas d'y toucher. N'appelle pas l'agent : job `--no-agent --script` du cron natif, sortie vide quand il n'y a rien à poster. Conventions SMTP et garde-fou de cloisonnement repris tels quels de `hermes-mail-recap.py`.
+
 ### Changed
 - Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
 - **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).

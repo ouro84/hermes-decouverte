@@ -30,6 +30,13 @@ import yaml
 DOMAINES = Path("/opt/data/decouverte/domaines")
 PREFIXE_NOM = "decouverte"
 
+# Le posteur : un seul job pour tous les domaines. `--no-agent` fait tourner le
+# script seul, sans modele -- il n'y a rien a rediger, la skill l'a deja fait.
+# Sortie vide = silence, donc un passage sans envoi ne notifie rien.
+NOM_POSTEUR = "decouverte mise a la poste"
+CRONTAB_POSTEUR = "0 8 * * *"
+SCRIPT_POSTEUR = "poster-decouverte.py"
+
 
 def jobs_existants() -> str:
     """Sortie brute de `hermes cron list`, ou une chaine vide si l'appel echoue."""
@@ -80,6 +87,28 @@ def creer(domaine: str, execution: dict) -> bool:
     return True
 
 
+def creer_posteur(deja: str) -> bool:
+    """Cree le job unique qui poste les envois. Rend True s'il a ete cree."""
+    if NOM_POSTEUR in deja:
+        print(f"  = posteur : job deja present, inchange")
+        return False
+
+    argv = [
+        "hermes", "cron", "create", CRONTAB_POSTEUR,
+        "--name", NOM_POSTEUR,
+        "--script", SCRIPT_POSTEUR,
+        "--no-agent",
+        "--deliver", "local",
+    ]
+    issue = subprocess.run(argv, capture_output=True, text=True)
+    if issue.returncode != 0:
+        print(f"  ! posteur : creation echouee -- {issue.stderr.strip()}")
+        return False
+
+    print(f"  + posteur : job cree, horaire {CRONTAB_POSTEUR}")
+    return True
+
+
 def main() -> int:
     if not DOMAINES.is_dir():
         print(f"Repertoire introuvable : {DOMAINES}")
@@ -108,7 +137,10 @@ def main() -> int:
         if creer(domaine, config.get("execution") or {}):
             crees += 1
 
-    print(f"{crees} job(s) cree(s) sur {len(fichiers)} domaine(s).")
+    if creer_posteur(deja):
+        crees += 1
+
+    print(f"{crees} job(s) cree(s) sur {len(fichiers)} domaine(s), posteur compris.")
     return 0
 
 

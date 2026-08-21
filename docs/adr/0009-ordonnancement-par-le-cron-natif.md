@@ -24,6 +24,16 @@ Coût accepté : à une exécution mensuelle par domaine, un mois manqué se rat
 
 ## L'envoi du mail
 
-La skill écrit un fichier, elle n'envoie rien. Un **unique script shell générique** poste par mail tout fichier nouveau dans `out/decouverte/`, quel que soit le domaine — écrit une fois, jamais retouché, et il vit dans le projet *Hermes NAS* avec le reste de la machine.
+La skill écrit un fichier, elle n'envoie rien. Un **unique script générique** poste par mail tout fichier nouveau dans `out/decouverte/`, quel que soit le domaine — écrit une fois, jamais retouché.
 
-Réserve : `deliver`, champ du job non exploré, sait peut-être livrer le résultat lui-même. Si c'est le cas, le script générique devient inutile et disparaît.
+Il est lui-même un job du cron natif, en mode `--no-agent --script` : le script est le job, aucun modèle n'est appelé. C'est cohérent avec la décision ci-dessus, et ça évite de faire relire par un modèle gratuit un texte que la skill vient d'écrire.
+
+Réserve : `deliver`, champ du job non exploré, sait peut-être livrer le résultat lui-même. Si c'est le cas, le script devient inutile et disparaît.
+
+## Révision du 2026-08-21 — le script de mise à la poste reste dans ce dépôt
+
+Cet ADR annonçait qu'il vivrait dans le projet *Hermes NAS*, « avec le reste de la machine ». Il vit finalement ici, dans `scripts/`.
+
+La raison est apparue en le construisant : `deployer.ps1` avait entre-temps gagné un troisième saut, qui dépose déjà des fichiers sur le NAS. Y ajouter `scripts/*.py` ne coûte rien, alors que placer le script dans l'autre dépôt imposerait d'éditer deux projets pour une seule fonctionnalité, avec deux chemins de déploiement à tenir. Et ce script ne sert qu'à la découverte : il n'a rien de la plomberie générique du NAS.
+
+La frontière de l'ADR 0001 tient toujours : *Hermes NAS* garde le conteneur, la sauvegarde et la surveillance. Ce qui n'existe que pour la découverte vit ici.

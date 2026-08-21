@@ -1,9 +1,9 @@
 <#
     Deploiement de Hermes Decouverte.
 
-    Deux sauts, volontairement dans le meme script : un deploiement en deux
-    commandes dont une manuelle est un deploiement fait a moitie un soir sur
-    deux (ADR 0004).
+    Trois sauts, volontairement dans le meme script : un deploiement en
+    plusieurs commandes dont une manuelle est un deploiement fait a moitie un
+    soir sur deux (ADR 0004).
 
       Saut 1  depot -> profil Hermes du poste  (%LOCALAPPDATA%\hermes\skills)
               C'est ce profil que hermes-sync publie vers le NAS. La tache
@@ -14,9 +14,10 @@
               La configuration seulement. L'etat (catalogue, envois) reste
               sur le NAS et ne redescend jamais.
 
-      Saut 3  jobs du cron natif               (un par domaine, ADR 0009)
-              Le bloc `execution` du YAML devient un job. Idempotent : un
-              job deja present n'est pas recree.
+      Saut 3  scripts d'execution + jobs du cron natif        (ADR 0009)
+              scripts/*.py -> data/scripts/, puis le bloc `execution` de
+              chaque domaine devient un job, plus le job unique qui poste
+              les envois. Idempotent : un job deja present n'est pas recree.
 
     L'utilisateur SSH `arnaud` est uid 1000 / gid 100, ce qui coincide avec
     l'uid du conteneur : les fichiers deposes sont directement lisibles par
@@ -26,7 +27,7 @@
     de l'ANSI et les abimerait.
 
     Usage :
-      .\deployer.ps1                  les deux sauts
+      .\deployer.ps1                  les trois sauts
       .\deployer.ps1 -SkillsSeulement
       .\deployer.ps1 -ConfigSeulement
       .\deployer.ps1 -Simulation      montre sans rien ecrire
@@ -56,6 +57,7 @@ $SshOpts     = @('-i', $NasKey, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10'
 $NasData     = '/share/CACHEDEV1_DATA/Container/hermes/data'
 $NasDecouv   = "$NasData/decouverte"
 $NasLocalBin = "$NasData/local/bin"     # user-owned, jamais distribue
+$NasScripts  = "$NasData/scripts"       # la ou le cron natif resout un --script
 # `docker` n'est pas dans le PATH du shell SSH de QTS.
 $NasDocker   = '/share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker'
 
@@ -98,7 +100,7 @@ function Deployer-Skills {
 
 # --- Saut 1 bis : la meme configuration, cote poste ---------------------------
 # La skill resout sa racine a l'execution (ADR 0010) : sur le poste elle
-# travaille sous %LOCALAPPDATA%\hermes, en REGIME ESSAI — elle produit un envoi
+# travaille sous %LOCALAPPDATA%\hermes, en REGIME ESSAI - elle produit un envoi
 # mais n'ecrit pas dans le catalogue. Sans cette copie, un appel depuis le poste
 # ne trouverait aucune configuration et s'arreterait.
 function Deployer-ConfigLocale {
@@ -185,14 +187,22 @@ function Deployer-Jobs {
     $script = Join-Path $Depot 'deploiement\creer-jobs.py'
     if (-not (Test-Path $script)) { throw "Script introuvable : $script" }
 
+    # Les scripts d'execution vont dans data/scripts/ : c'est la que le cron
+    # natif resout un `--script`.
+    $runtime = Join-Path $Depot 'scripts\*.py'
+
     if ($Simulation) {
+        Info "scp : scripts/*.py -> $NasScripts/"
         Info "scp : creer-jobs.py -> $NasLocalBin/"
         Info "docker exec : python3 $NasLocalBin/creer-jobs.py"
         return
     }
 
-    & ssh @SshOpts -p $NasPort $NasAlias "mkdir -p '$NasLocalBin'"
-    if ($LASTEXITCODE -ne 0) { throw "Creation de $NasLocalBin echouee." }
+    & ssh @SshOpts -p $NasPort $NasAlias "mkdir -p '$NasLocalBin' '$NasScripts'"
+    if ($LASTEXITCODE -ne 0) { throw "Creation des repertoires echouee." }
+
+    & scp @SshOpts -P $NasPort $runtime "${NasAlias}:$NasScripts/"
+    if ($LASTEXITCODE -ne 0) { throw "Envoi des scripts d'execution echoue." }
 
     & scp @SshOpts -P $NasPort $script "${NasAlias}:$NasLocalBin/"
     if ($LASTEXITCODE -ne 0) { throw "Envoi de creer-jobs.py echoue." }

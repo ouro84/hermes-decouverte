@@ -81,8 +81,10 @@ config/
   domaines/<domaine>.yaml      niveau 3 — axes, sources, identité, disponibilité
 gabarits/
   catalogue.tsv                format de la mémoire d'un domaine (documentation)
+scripts/
+  poster-decouverte.py         poste les envois par mail, tourne sur le NAS
 deploiement/
-  deployer.ps1                 trois sauts : poste, NAS, jobs du cron
+  deployer.ps1                 trois sauts : poste, NAS, scripts et jobs
   creer-jobs.py                cree les jobs, execute dans le conteneur
 tableau-de-bord/               jalon 5
 docs/adr/
@@ -99,7 +101,7 @@ Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/<d
 | 1 | Bases : git, repo privé, CLAUDE.md, AGENTS.md, CONTEXT.md, ADR | fait |
 | 2 | Modèle de données : trois niveaux, identité, catalogue, gabarit d'envoi | fait |
 | 3 | Skill `decouverte` en archétype `flux`, puis graphify | fait — trois essais, format et arithmétique validés le 2026-08-21 |
-| 4 | `decouverte-setup` (écrit) · saut 3 du déployeur (écrit) · script générique de mise à la poste · puis `decouverte-bilan` | en cours |
+| 4 | `decouverte-setup`, saut 3 du déployeur et mise à la poste : écrits, **jamais mis en service**. Reste `decouverte-bilan` | en cours |
 | 5 | Tableau de bord : conteneur NAS, une vue par domaine, édition des statuts | à faire |
 
 L'archétype `quete` n'est pas implémenté : il n'existe qu'en clé de YAML et en glossaire (ADR 0007).
