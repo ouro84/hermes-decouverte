@@ -63,7 +63,11 @@ Quatre questions, une par une :
 
 Liste ce que contient `config/familles/`. Puis :
 
-- **S'il existe une famille qui convient** — demande confirmation et **saute l'etape 4**. C'est ce qui rend le deuxieme domaine d'une famille beaucoup plus court que le premier.
+- **S'il existe une famille qui convient** — **montre-la en entier** avant de la reutiliser : bornes de tonalite, narration, paragraphe d'affinite libre, rejets. Demande si elle est toujours juste.
+  - Elle convient : **saute l'etape 4**. C'est ce qui rend le deuxieme domaine d'une famille beaucoup plus court que le premier.
+  - Elle doit changer : reprends l'etape 4 sur les seuls points a corriger.
+
+  **Ne reutilise jamais une famille en silence.** Elle porte les bornes et l'affinite libre, donc une bonne part de la note finale — la reprendre sans la montrer, c'est faire noter Arnaud sur des criteres qu'il n'a jamais vus.
 - **Sinon** — propose un nom de famille et passe a l'etape 4.
 
 ### 4. Construire la famille (seulement si elle n'existe pas)

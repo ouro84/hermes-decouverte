@@ -25,6 +25,7 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - `deploiement/creer-jobs.py` et saut 3 du déployeur : le bloc `execution` d'un domaine devient un job du cron natif. Script exécuté dans le conteneur, pour que les apostrophes du prompt maître ne traversent pas trois étages d'échappement shell.
 
 - Première interview réelle, trois défauts corrigés : le dépôt se détecte au lieu d'être demandé, chaque question dit ce qu'elle change en aval, et l'interview refuse un crontab restreignant à la fois le jour du mois et le jour de la semaine — `0 7 1-7 * 6` annonçait « premier samedi du mois » et serait parti une dizaine de fois par mois.
+- L'interview ne réutilise plus une famille en silence : elle la montre en entier et demande si elle tient toujours. Elle porte les bornes et l'affinité libre, donc une bonne part de la note.
 - `profil.yaml` réduit à ce qui est réellement lu : `budget` et `decision` retirés, aucun filtre ni axe ne les consultait.
 
 ### Changed
