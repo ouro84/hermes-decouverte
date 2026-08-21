@@ -21,8 +21,11 @@ libelle_candidat: manga        # ce que le mot "candidat" designe en fiche
 execution:
   libelle_frequence: mensuel-le-1er   # documentaire : rend le crontab lisible
   crontab: "0 7 1 * *"
-  modele: null
-  fournisseur: null
+  # Gemini Flash plutot que le modele global du NAS. Le run du 2026-08-21 a
+  # montre que poolside/laguna-s-2.1:free ne tient pas : passe 130 000 tokens
+  # de contexte, chaque appel expirait a 240 s et le run tournait a vide.
+  modele: gemini-3.6-flash
+  fournisseur: gemini
   # `hermes cron create` n'a pas de --toolsets : le job herite de ceux du
   # profil. Il a en revanche --reasoning-effort, applique ci-dessous.
   effort: null                   # low | medium | high, ou null pour le defaut

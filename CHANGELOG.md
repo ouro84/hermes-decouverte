@@ -37,6 +37,9 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 
 - Audit des clés de configuration : chaque clé doit avoir un lecteur. `toolsets` retiré (`hermes cron create` n'en accepte pas — remplacé par `effort`, qui lui est appliqué via `--reasoning-effort`), `objet` retiré (le sujet du mail vient du titre de l'envoi), `identite.affichage` désormais nommé par la skill de run, `archetype_par_defaut` exploité par l'interview.
 
+- Premier run réel sur le NAS : échec par saturation de contexte, pas par défaut de logique. La skill accumulait résultats de recherche et pages extraites jusqu'à 132 k tokens. Elle pose désormais tout dans un `travail.tsv` au fil de l'eau — écriture après chaque recherche, notation par lots de cinq, pitch écrit et page oubliée — et le domaine `mangas` porte son propre modèle, `gemini-3.6-flash`.
+- Cascade Gemini rétablie dans le `config.yaml` du NAS : son retrait du 17 août reposait sur un quota jugé mort, qui est en fait une limite de débit par modèle.
+
 ### Changed
 - Modèle refondu en **trois niveaux** (profil, famille, domaine) : le premier modèle ne tenait que pour la fiction narrative. Nouveau `config/familles/fiction-narrative.yaml`, règle d'héritage `_ajoutes` / `_retires` (ADR 0006).
 - **« Candidat »** remplace « œuvre » comme terme du modèle ; chaque domaine déclare son libellé d'affichage (ADR 0007).

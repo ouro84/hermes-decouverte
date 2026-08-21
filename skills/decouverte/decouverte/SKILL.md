@@ -16,6 +16,23 @@ Tu cherches des candidats dans un domaine et tu ecris un envoi avec ceux qui pas
 
 Si le prompt contient `mode=repropose`, tu rouvres les candidats en sommeil au lieu d'en chercher de nouveaux — voir la section dediee, tout en bas.
 
+## Ton contexte est ta ressource la plus rare
+
+Ce run a echoue une fois pour cette seule raison. Il gardait en memoire de conversation tous ses resultats de recherche et toutes ses pages extraites : 67 000 tokens apres huit minutes, 132 000 apres vingt, puis chaque appel au modele expirait et le run tournait a vide sans rien produire.
+
+**La regle qui en decoule, et qui prime sur le confort d'ecriture :**
+
+> Des qu'une information est acquise, **ecris-la dans le fichier de travail et oublie la source**. Ne recopie jamais un resultat de recherche, ne reproduis jamais le texte d'une page extraite, ne redis jamais dans une reponse ce qui est deja dans un fichier.
+
+Le fichier de travail `travail.tsv` est ton brouillon. Contrairement au catalogue, tu le reecris librement — il t'appartient, il est efface au debut de chaque run.
+
+```
+etat	titre	titre_original	auteur	annee	editeur	url	notes_axes	score
+neuf	Pluto	PLUTO	Naoki Urasawa	2003	Kana	https://...
+```
+
+`etat` vaut successivement `neuf`, puis `indisponible`, `doublon` ou `garde`, puis `note`. Les colonnes d'identite sont celles que le domaine declare.
+
 ## Contrainte d'execution — a lire avant tout
 
 Tu tournes **sans personne devant l'ecran**, declenche par un cronjob. Aucune demande d'approbation ne peut etre satisfaite : elle bloquerait le run pendant cinq minutes puis echouerait.
@@ -35,6 +52,7 @@ Tous les chemins sont relatifs a une **racine**, que tu determines a l'etape 0. 
 | Famille, niveau 2 | `<racine>/decouverte/familles/<famille>.yaml` |
 | Domaine, niveau 3 | `<racine>/decouverte/domaines/<domaine>.yaml` |
 | Catalogue du domaine | `<racine>/decouverte/<domaine>/catalogue.tsv` |
+| Fichier de travail du run | `<racine>/decouverte/<domaine>/travail.tsv` |
 | Envoi produit | `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md` |
 | Gabarit de l'envoi | `<racine>/skills/decouverte/decouverte/envoi.md` |
 
@@ -117,9 +135,17 @@ Compte tes recherches : tu dois annoncer ce nombre a l'etape 11. **Un run qui n'
 
 Pour chaque candidat trouve, releve les champs declares par `identite.champs` du domaine, plus l'url de la page de reference. Le champ nomme par `identite.affichage` est celui qui titrera la fiche — pour des mangas le titre, pour des telephones le modele. Arrete-toi a `recherche.max_candidats`.
 
-Un candidat dont tu ne peux pas remplir les champs discriminants est inexploitable : ecarte-le et compte-le dans ton compte rendu.
+**Ecris apres chaque recherche, pas a la fin.** Commence par vider `travail.tsv` et y poser la ligne d'en-tete. Puis, une recherche a la fois :
+
+1. lance la recherche ;
+2. ajoute aussitot une ligne par candidat trouve, en `etat: neuf` ;
+3. **passe a la suivante sans rien resumer.** Ne redis pas ce que tu viens de trouver : c'est ecrit.
+
+Un candidat dont tu ne peux pas remplir les champs discriminants est inexploitable : ne l'ecris pas, et compte-le dans ton compte rendu.
 
 ### 5. Filtrer
+
+Relis `travail.tsv`, applique les filtres ci-dessous, et **reecris le fichier** avec l'`etat` mis a jour : `indisponible` pour ce qui est ecarte, `garde` pour le reste. Une seule reecriture, a la fin de l'etape.
 
 Dans l'ordre, et **avant toute notation** :
 
@@ -128,6 +154,8 @@ Dans l'ordre, et **avant toute notation** :
 3. **Bornes de tonalite** — ecarte ce qui depasse une borne heritee. Depasser une borne n'est pas une mauvaise note, c'est une elimination.
 
 ### 6. Dedoublonner en deux passes
+
+Travaille sur les lignes en `etat: garde`, et reecris le fichier a la fin de l'etape en passant les doublons en `etat: doublon`.
 
 **Passe 1, mecanique, sans appel au modele.** Ecarte un candidat si :
 - son `url` figure au catalogue, ou
@@ -140,6 +168,8 @@ Deux bornes strictes :
 - **en cas d'hesitation, tu proposes.** Rater une decouverte coute plus cher que reproposer quelque chose de deja vu.
 
 ### 7. Noter
+
+**Note par lots de cinq.** Prends cinq lignes en `etat: garde`, note-les, ecris leurs `notes_axes` et leur `score` dans `travail.tsv` en les passant en `etat: note`, puis prends les cinq suivantes. Ne garde pas quinze notations en tete avant d'ecrire.
 
 **Tu notes TOUS les candidats survivants, pas une selection.** Si l'etape 6 t'en laisse quinze, tu en notes quinze. Choisir d'avance lesquels valent la peine d'etre notes, c'est refaire au jugement le tri que les axes doivent faire — et c'est invisible dans le compte rendu. Le quota de l'etape 3 s'applique **apres** la notation, pas avant.
 
@@ -192,7 +222,11 @@ Lis le gabarit `<racine>/skills/decouverte/decouverte/envoi.md` et suis-le exact
 
 En regime essai, ajoute `-essai` au nom du fichier : `decouverte-<domaine>-AAAA-MM-JJ-essai.md`. On doit pouvoir distinguer d'un coup d'oeil un envoi produit sur le poste d'un envoi produit par le NAS.
 
-Avant d'ecrire une fiche, verifie ce que tu affirmes. Si le resume de recherche ne suffit pas, ouvre la page. **Ne rapporte jamais un fait que tu n'as pas lu.**
+Compose l'envoi en relisant `travail.tsv`, en ne prenant que les lignes retenues. Tu n'as pas besoin du reste.
+
+Avant d'ecrire une fiche, verifie ce que tu affirmes. Si le resume de recherche ne suffit pas, ouvre la page — puis **ecris immediatement le pitch de deux phrases dans la fiche et oublie le texte de la page**. Une page extraite pese plusieurs milliers de tokens ; la garder apres en avoir tire deux phrases est ce qui a fait echouer le run du 2026-08-21.
+
+**Ne rapporte jamais un fait que tu n'as pas lu.**
 
 Si la regulation a joue, dis-le en une ligne sous le titre.
 
@@ -248,4 +282,5 @@ Si le prompt contient `mode=repropose`, tu ne cherches rien de neuf. Tu prends l
 - **Tu n'ecris jamais un score que tu n'as pas calcule.** Le score est la somme des points d'axe, jamais une impression d'ensemble mise en chiffres.
 - **Tu ne rapportes jamais une suite quand le catalogue est vide.**
 - Tu ne produis pas d'envoi si tu n'as lance aucune recherche.
+- **Tu ne gardes rien en tete que tu pourrais ecrire.** Resultats de recherche, pages extraites, notations en attente : tout va dans `travail.tsv` au fil de l'eau. C'est la seule regle dont le non-respect fait echouer le run entier plutot que d'en degrader le resultat.
 - Tu ne combles pas un envoi vide. « Rien n'a passe le seuil » est un resultat, et il s'envoie.
