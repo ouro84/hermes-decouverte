@@ -1,0 +1,122 @@
+{
+  "AGENTS.md": {
+    "mtime": 1787260256.6758711,
+    "ast_hash": "2b9266a90db95bd3c19dadf5bf93c59e",
+    "semantic_hash": ""
+  },
+  "CHANGELOG.md": {
+    "mtime": 1787347282.1779263,
+    "ast_hash": "2e1628d053424f050580d1e86278acce",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1787347282.1779263,
+    "ast_hash": "5ce514113d76ced4f6ff3361554f7848",
+    "semantic_hash": ""
+  },
+  "CONTEXT.md": {
+    "mtime": 1787259927.012701,
+    "ast_hash": "a3decb00f893b305e26d8aa3c1192e8c",
+    "semantic_hash": ""
+  },
+  "config/domaines/mangas.yaml": {
+    "mtime": 1787347240.323463,
+    "ast_hash": "b1e5ade57ed95a5c50668fa1351e7bdf",
+    "semantic_hash": ""
+  },
+  "config/familles/fiction-narrative.yaml": {
+    "mtime": 1787345476.860908,
+    "ast_hash": "5bfdaa214653fa2e2bdf66ff6c37f8cc",
+    "semantic_hash": ""
+  },
+  "config/profil.yaml": {
+    "mtime": 1787345060.2318957,
+    "ast_hash": "47d27e875028fd4081b7bc0f5010257e",
+    "semantic_hash": ""
+  },
+  "docs/adr/0001-decouverte-separee-de-la-veille.md": {
+    "mtime": 1787260260.1442335,
+    "ast_hash": "d8b24734c5983c5c3a2f19137f01e46a",
+    "semantic_hash": ""
+  },
+  "docs/adr/0002-modele-gratuit-assume-pour-le-profil-de-gouts.md": {
+    "mtime": 1787256650.638347,
+    "ast_hash": "495aff0caee9c83f6c73e2d06036dfff",
+    "semantic_hash": ""
+  },
+  "docs/adr/0003-correspondance-par-axes-ponderes.md": {
+    "mtime": 1787260268.803884,
+    "ast_hash": "c71a383f49d849a1dd5f870f7a0e41df",
+    "semantic_hash": ""
+  },
+  "docs/adr/0004-configuration-versionnee-etat-sur-le-nas.md": {
+    "mtime": 1787259939.14122,
+    "ast_hash": "fbaa668facc6e9fb47bc90a76ed7a185",
+    "semantic_hash": ""
+  },
+  "docs/adr/0005-domaines-etanches.md": {
+    "mtime": 1787260277.8368075,
+    "ast_hash": "8e5e0da5691a26eab5a76d1031b22034",
+    "semantic_hash": ""
+  },
+  "docs/adr/0006-profil-a-trois-niveaux.md": {
+    "mtime": 1787259953.5031729,
+    "ast_hash": "35d7288b2b46b59d45ccbea7fb0d465d",
+    "semantic_hash": ""
+  },
+  "docs/adr/0007-deux-archetypes-de-domaine.md": {
+    "mtime": 1787259962.699213,
+    "ast_hash": "0d8712d223edbeb6200e4eab025e6db5",
+    "semantic_hash": ""
+  },
+  "docs/adr/0008-fichier-plat-et-tableau-de-bord-local.md": {
+    "mtime": 1787259976.316013,
+    "ast_hash": "797f3ac70ca79fd8c772139f3e519e6b",
+    "semantic_hash": ""
+  },
+  "skills/decouverte/decouverte/SKILL.md": {
+    "mtime": 1787347248.0112722,
+    "ast_hash": "7d43c60518a7f739dc6a9ea48585c452",
+    "semantic_hash": ""
+  },
+  "skills/decouverte/decouverte/envoi.md": {
+    "mtime": 1787263052.4452362,
+    "ast_hash": "a825a93c3f3414a03b5e0ce87192f5a0",
+    "semantic_hash": ""
+  },
+  "deploiement/creer-jobs.py": {
+    "mtime": 1787347240.323463,
+    "ast_hash": "019a35e5d4f333a5118176e3dd6829e0",
+    "semantic_hash": ""
+  },
+  "deploiement/deployer.ps1": {
+    "mtime": 1787346601.7230635,
+    "ast_hash": "ab57c26eca705f1272401f79dcc41f29",
+    "semantic_hash": ""
+  },
+  "scripts/poster-decouverte.py": {
+    "mtime": 1787345513.188519,
+    "ast_hash": "cba6bd48f56eb467eaf7e44fc6925111",
+    "semantic_hash": ""
+  },
+  "docs/adr/0009-ordonnancement-par-le-cron-natif.md": {
+    "mtime": 1787345592.7954707,
+    "ast_hash": "648fe8a41a9ce398a1f652121846c9a2",
+    "semantic_hash": ""
+  },
+  "docs/adr/0010-racine-portable-et-regime-essai.md": {
+    "mtime": 1787262044.7096803,
+    "ast_hash": "596079ecb4ee5a7a1d34130eb09a1af3",
+    "semantic_hash": ""
+  },
+  "skills/decouverte/decouverte-bilan/SKILL.md": {
+    "mtime": 1787346508.467177,
+    "ast_hash": "4bd1f00b53046fa49452cc947d3a821d",
+    "semantic_hash": ""
+  },
+  "skills/decouverte/decouverte-setup/SKILL.md": {
+    "mtime": 1787347263.1122515,
+    "ast_hash": "6ff923fac42d1a20558eb22023e019f3",
+    "semantic_hash": ""
+  }
+}
