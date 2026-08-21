@@ -9,6 +9,8 @@ env.local
 catalogue.tsv
 !gabarits/catalogue.tsv
 out/
+# Copie de lecture des catalogues du NAS, pour decouverte-bilan
+etat-nas/
 
 # Graphify — le cache et les artefacts se régénèrent
 graphify-out/cache/

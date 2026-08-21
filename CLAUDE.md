@@ -75,6 +75,7 @@ skills/decouverte/
   decouverte/envoi.md          gabarit du mail, lu à l'exécution
   decouverte-setup/SKILL.md    l'interview de mise en place
   decouverte-bilan/SKILL.md    l'ajustement des poids, à la demande
+etat-nas/                      copie de lecture des catalogues (hors dépôt)
 config/
   profil.yaml                  niveau 1 — l'universel
   familles/<famille>.yaml      niveau 2 — fiction-narrative, achat-materiel...

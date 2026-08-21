@@ -31,13 +31,15 @@
       .\deployer.ps1 -SkillsSeulement
       .\deployer.ps1 -ConfigSeulement
       .\deployer.ps1 -Simulation      montre sans rien ecrire
+      .\deployer.ps1 -Rapatrier       descend les catalogues du NAS, pour le bilan
 #>
 
 [CmdletBinding()]
 param(
     [switch]$SkillsSeulement,
     [switch]$ConfigSeulement,
-    [switch]$Simulation
+    [switch]$Simulation,
+    [switch]$Rapatrier
 )
 
 $ErrorActionPreference = 'Stop'
@@ -218,6 +220,55 @@ function Deployer-Jobs {
     if ($LASTEXITCODE -ne 0) { throw "Creation des jobs echouee (code $LASTEXITCODE)." }
 }
 
+# --- Rapatriement : NAS -> depot, en LECTURE SEULE ----------------------------
+# `decouverte-bilan` doit lire les catalogues, qui vivent sur le NAS, alors
+# qu'il ecrit la configuration, qui vit ici. Cette copie de travail comble
+# l'ecart. Elle ne remonte JAMAIS : la seule vraie version est celle du NAS,
+# editee par Arnaud (ADR 0004). etat-nas/ est hors depot.
+function Rapatrier-Catalogues {
+    Etape 'Rapatriement des catalogues du NAS (lecture seule)'
+
+    $dst = Join-Path $Depot 'etat-nas'
+
+    $domaines = Get-ChildItem (Join-Path $Depot 'config\domaines') -Filter '*.yaml' |
+                ForEach-Object { $_.BaseName }
+    if (-not $domaines) { throw 'Aucun domaine dans config/domaines/.' }
+
+    if ($Simulation) {
+        Info ("scp : " + ($domaines -join ', ') + " -> etat-nas/ (simule)")
+        return
+    }
+
+    $trouves = 0
+    foreach ($d in $domaines) {
+        $cible = Join-Path $dst $d
+        if (-not (Test-Path $cible)) { New-Item -ItemType Directory -Path $cible -Force | Out-Null }
+
+        # Un domaine encore sans catalogue est normal : aucun run n'a tourne.
+        # ErrorActionPreference vaut 'Stop' en tete de script, et PowerShell 5.1
+        # transforme alors le moindre message sur stderr d'un exe natif en
+        # exception -- ici, l'absence attendue du fichier ferait echouer tout le
+        # rapatriement. On repasse en 'Continue' le temps de l'appel.
+        $avant = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        & scp @SshOpts -P $NasPort "${NasAlias}:$NasDecouv/$d/catalogue.tsv" "$cible\" 2>$null
+        $code = $LASTEXITCODE
+        $ErrorActionPreference = $avant
+
+        if ($code -eq 0) {
+            $lignes = (Get-Content (Join-Path $cible 'catalogue.tsv') |
+                       Where-Object { $_ -and -not $_.StartsWith('#') }).Count - 1
+            Info "$d : $lignes ligne(s)"
+            $trouves++
+        } else {
+            Souci "$d : pas encore de catalogue sur le NAS"
+        }
+    }
+
+    Info "-> $dst"
+    if ($trouves -eq 0) { Souci 'Rien a rapatrier : aucun run n''a encore ecrit.' }
+}
+
 # --- Controle ----------------------------------------------------------------
 function Controler {
     Etape 'Controle'
@@ -226,7 +277,16 @@ function Controler {
 }
 
 # --- Deroule ------------------------------------------------------------------
-if (-not $ConfigSeulement) { Deployer-Skills }
-if (-not $SkillsSeulement) { Deployer-ConfigLocale; Deployer-Config; Deployer-Jobs; Controler }
+if ($Rapatrier) {
+    Rapatrier-Catalogues
+} else {
+    if (-not $ConfigSeulement) { Deployer-Skills }
+    if (-not $SkillsSeulement) { Deployer-ConfigLocale; Deployer-Config; Deployer-Jobs; Controler }
+}
 
 Etape 'Termine'
+
+# Sortie explicite : sans elle, le script rend le dernier $LASTEXITCODE, qui
+# peut valoir 1 apres un scp volontairement tolere. Une erreur reelle passe par
+# `throw`, qui sort en non-zero de toute facon.
+exit 0
