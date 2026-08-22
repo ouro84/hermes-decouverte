@@ -1,0 +1,75 @@
+version: 1
+domaine: jeux-video
+libelle: Jeux Vidéo
+famille: jeux-video
+archetype: flux
+libelle_candidat: jeu vidéo
+execution:
+  libelle_frequence: trimestriel-le-15
+  crontab: "0 7 15 */3 *"
+  modele: null
+  fournisseur: null
+  effort: null
+  prompt: >-
+    Execute la skill decouverte avec domaine=jeux-video. Lis d'abord son SKILL.md
+    en entier et respecte sa contrainte d'execution : aucun execute_code,
+    uniquement les outils de fichier et de recherche web.
+identite:
+  affichage: titre - annee
+  champs:
+    - { nom: titre,         discriminant: true }
+    - { nom: editeur,       discriminant: true }
+    - { nom: annee,         discriminant: true }
+    - { nom: plateforme,    discriminant: true }
+    - { nom: developpeur,   discriminant: false }
+dedoublonnage:
+  max_comparaisons_holistiques: 10
+recherche:
+  requetes:
+    - "jeux narratifs avec univers riche et lore profond"
+    - "meilleurs jeux solo avec narration complexe et choix impactants"
+    - "jeux avec gameplay stratégique et monde immersif"
+    - "RPG avec écriture mature et world-building solide"
+    - "jeux d'action-aventure avec histoire marquante"
+    - "JRPG avec gameplay innovant et histoire prenante"
+    - "TRPG avec histoire inoubliable"
+  sites_privilegies:
+    - metacritic.com
+    - ign.com
+    - gamespot.com
+    - eurogamer.net
+    - jeuxvideo.com
+  max_recherches: 12
+  max_candidats: 25
+disponibilite:
+  langues: [fr, en]
+  exiger_licence_officielle: false
+  supports: [console, pc]
+rejets_ajoutes: []
+axes:
+  - nom: genres_et_themes
+    poids: 20
+    note: Adéquation avec les préférences (lore, solo).
+  - nom: qualite_narrative
+    poids: 20
+    note: Profondeur du récit et écriture du monde (lore fouillé).
+  - nom: gameplay
+    poids: 20
+    note: Fluidité, engagement, plaisir des mécaniques.
+  - nom: investissement
+    poids: 15
+    note: Dimension intellectuelle ou stratégique.
+  - nom: format_et_longueur
+    poids: 10
+    note: Ampleur de l'expérience au regard de mon temps (10h/semaine).
+  - nom: affinite_libre
+    poids: 15
+    note: Jugement d'ensemble à partir du paragraphe affinité libre hérité.
+envoi:
+  seuil: 60
+  max_candidats_envoyes: 6
+  regulation: reduit
+  stock_plafond: 10
+suivi:
+  statuts_surveilles: [en-cours, terminee]
+  max_candidats_reverifies: 20

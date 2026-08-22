@@ -1,0 +1,26 @@
+version: 1
+famille: sorties-plein-air
+libelle: Sorties en plein air
+archetype_par_defaut: flux
+
+# --- Bornes de tonalite / contraintes physiques -------------------------------
+tonalite:
+  denivele_max: 1
+  distance_max: 1
+  duree_max: 2
+
+# --- Format -----------------------------------------------------------------
+narration:
+  balisage_clair: recherche          # recherche | accepte | evite
+  route_goudronnee: evite
+  distance_courte: recherche
+
+# --- Affinite libre ---------------------------------------------------------
+affinite_libre: |
+  Je cherche a faire des randonnees en region toulousaine avec 2 enfants en bas age (un qui marche, l'autre porte). Il faut donc que la rando soit courte, securisee et accessible.
+
+# --- Rejets ajoutes par la famille ------------------------------------------
+rejets_ajoutes:
+  - passages_vertigineux
+  - chasse_en_cours
+  - route_goudronnee_importante
