@@ -1,5 +1,6 @@
 # Famille — niveau 2 sur 3 : ce qui est vrai d'Arnaud face a de la fiction,
-# quel que soit le support. Partage par mangas, series, livres, jeux narratifs.
+# quel que soit le support. Partage par mangas, webtoons, jeux video, series,
+# livres.
 #
 # Herite de `profil.yaml`, surcharge par les domaines (ADR 0006).
 # Regle d'heritage : pour une valeur simple, le plus specifique l'emporte.
@@ -8,29 +9,36 @@
 #
 # Les AXES n'appartiennent pas a ce niveau : leurs poids doivent sommer a 100
 # dans chaque domaine, une somme heritee puis surchargee ne tiendrait pas.
-# `decouverte-setup` propose les axes typiques de la famille a l'interview,
-# mais c'est le domaine qui les porte.
+#
+# Forme de reference : `gabarits/famille.yaml`.
 
 version: 1
 famille: fiction-narrative
 libelle: Fiction narrative
 archetype_par_defaut: flux
 
-# --- Bornes de tonalite -----------------------------------------------------
-# Echelle 0-5. Ce sont des BORNES : une oeuvre qui depasse est ecartee, pas
-# penalisee. La position DANS la borne se note, elle, par l'axe
+# --- Bornes -----------------------------------------------------------------
+# Contraintes eliminatoires, lues a l'etape 5 du run. Ce qui depasse est
+# ECARTE, pas penalise. La position DANS la borne se note, elle, par l'axe
 # `confort_de_tonalite` du domaine.
-tonalite:
-  noirceur_max: 5
-  violence_max: 5
-  sexualisation_max: 4
-  humour: indifferent                # recherche | apprecie | indifferent | evite
+#
+# `echelle: "0-5"` : la mesure est un jugement porte sur le candidat.
+bornes:
+  - { mesure: noirceur,      max: 5, echelle: "0-5" }
+  - { mesure: violence,      max: 5, echelle: "0-5" }
+  - { mesure: sexualisation, max: 4, echelle: "0-5" }
 
-# --- Narration --------------------------------------------------------------
-narration:
-  fins_ouvertes: evite            # recherche | accepte | evite
+# --- Preferences de forme ---------------------------------------------------
+# Matiere de la notation, pas un filtre. Une valeur parmi :
+#   recherche | accepte | evite | indifferent
+preferences:
+  fins_ouvertes: evite
   rythme_lent: accepte
-  priorite: personnages           # personnages | intrigue | univers
+  humour: indifferent
+  # Priorite narrative : ce qui porte le recit, par ordre d'attachement.
+  personnages: recherche
+  intrigue: accepte
+  univers: accepte
 
 # --- Affinite libre ---------------------------------------------------------
 # Le paragraphe que l'agent lit pour juger l'axe `affinite_libre`. Ecrit a la
@@ -40,7 +48,9 @@ affinite_libre: |
   J'aime les recits qui prennent le temps d'installer un monde coherent et qui
   font confiance au lecteur. Je decroche des oeuvres qui expliquent leurs
   propres themes. Un personnage qui change vraiment au fil du recit me tient
-  plus qu'une intrigue habile.
+  plus qu'une intrigue habile. J'ai un faible pour les univers riches qui
+  demandent un investissement intellectuel ou strategique, tout en restant
+  accessibles.
 
 # --- Rejets ajoutes par la famille ------------------------------------------
 # S'ajoutent a `rejets_absolus` du profil. Le domaine `livres` en retire

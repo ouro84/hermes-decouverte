@@ -1,23 +1,41 @@
+# Famille — niveau 2 sur 3 : ce qui est vrai d'Arnaud face a une sortie en
+# plein air, quel qu'en soit le support. Vaut pour la randonnee comme, un
+# jour, pour une balade a velo ou une sortie nature.
+#
+# Forme de reference : `gabarits/famille.yaml`.
+
 version: 1
 famille: sorties-plein-air
 libelle: Sorties en plein air
 archetype_par_defaut: flux
 
-# --- Bornes de tonalite / contraintes physiques -------------------------------
-tonalite:
-  denivele_max: 1
-  distance_max: 1
-  duree_max: 2
+# --- Bornes -----------------------------------------------------------------
+# Contraintes eliminatoires, lues a l'etape 5 du run. Ici ce sont des mesures
+# reelles : chacune porte son unite, jamais une echelle de 0 a 5.
+#
+# Elles decoulent de la sortie a deux enfants en bas age : un qui marche,
+# l'autre porte.
+bornes:
+  - { mesure: denivele, max: 100, unite: m }
+  - { mesure: distance, max: 10,  unite: km }
+  - { mesure: duree,    max: 2,   unite: h }
 
-# --- Format -----------------------------------------------------------------
-narration:
-  balisage_clair: recherche          # recherche | accepte | evite
+# --- Preferences de forme ---------------------------------------------------
+# Matiere de la notation, pas un filtre. Une valeur parmi :
+#   recherche | accepte | evite | indifferent
+preferences:
+  balisage_clair: recherche
+  chemin_ombrage: recherche
   route_goudronnee: evite
-  distance_courte: recherche
+  curiosites_en_chemin: recherche
 
 # --- Affinite libre ---------------------------------------------------------
 affinite_libre: |
-  Je cherche a faire des randonnees en region toulousaine avec 2 enfants en bas age (un qui marche, l'autre porte). Il faut donc que la rando soit courte, securisee et accessible.
+  Je cherche a sortir en region toulousaine avec deux enfants en bas age, un
+  qui marche et un qui se porte. Il faut donc du court, du securise et de
+  l'accessible, avec de quoi occuper les yeux en chemin — un ruisseau, un lac,
+  une ruine. Je prefere un chemin ombrage et propre a un panorama merite au
+  prix d'une heure de montee.
 
 # --- Rejets ajoutes par la famille ------------------------------------------
 rejets_ajoutes:

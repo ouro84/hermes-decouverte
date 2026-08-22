@@ -5,6 +5,26 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 ## [Unreleased]
 
 ### Added
+- **Cinq nouveaux domaines** : `voitures` et `carriere` (archétype `quete`), `randonnee`, `jeux-video` et `webtoons` (archétype `flux`), rattachés à quatre familles — `voitures-familiales`, `opportunites-professionnelles`, `sorties-plein-air` et `fiction-narrative`.
+- **Archétype `quete` implémenté** (ADR 0007, révision) : détection du statut `retenue`, témoin `dormant` déposé dans l'état du domaine, envoi de clôture, run neutralisé en deux lectures ensuite. Le cron n'est pas éteint — une skill de cron ne peut pas appeler `hermes cron delete`.
+- **Péremption** : `peremption_jours` au domaine. Un candidat périmé sort du stock en attente et cesse d'être rappelé, sans que sa ligne au catalogue soit modifiée. `carriere` à 45 jours, `voitures` à 30.
+- **Gabarits de configuration** : `gabarits/domaine.yaml` et `gabarits/famille.yaml`, toutes clés présentes, commentées, avec la mention de l'étape qui les lit. `decouverte-setup` les copie désormais au lieu de s'inspirer d'un domaine existant.
+- `identite.affichage` accepte un gabarit — `"{intitule} — {entreprise}"` — en plus d'un nom de champ nu.
+- ADR 0011 (données identifiantes contre modèle non entraînant) et ADR 0012 (grammaire unique des bornes).
+
+### Changed
+- **Le déployeur passe de PowerShell à Python** : `deploiement/deployer.py` remplace `deployer.ps1`, retiré. Le script PowerShell était correct mais inlançable en pratique — aucun modèle n'a su l'appeler seul, et ses paramètres à tirets ne survivent pas à un shell autre que PowerShell. Mêmes trois sauts, même simulation, même rapatriement ; les étapes qui écrivent dans le profil Hermès du poste s'auto-sautent hors Windows. Nouveau `--skills-nas`, qui porte les skills par `scp` sans attendre que le NAS tire le clone git de `hermes-sync`.
+- `carriere` tourne sur `deepseek/deepseek-v4-flash-0731`, non entraînant, comme l'exige l'ADR 0011. Le job avait été mis en pause le temps de trancher.
+- **`tonalite` devient `bornes`, `narration` devient `preferences`** (ADR 0012). Toute contrainte éliminatoire s'écrit `{ mesure, max ou min, unite ou echelle }`, au niveau famille comme au niveau domaine (`disponibilite.contraintes`). Le budget, cité par le filtre depuis le jalon 2 sans qu'aucun domaine ne le porte, est enfin exercé par `voitures`.
+- La famille `jeux-video` est supprimée : le domaine rejoint `fiction-narrative`, son gameplay redevient un axe. Une famille homonyme de son unique domaine ne factorise rien.
+- En archétype `quete`, `regulation` vaut toujours `absorbe` : on accumule pour comparer avant de décider.
+- `suivi.statuts_surveilles: []` neutralise la détection des suites, pour un domaine dont les candidats n'ont pas de continuation — un sentier de randonnée n'a pas de saison 2.
+
+### Fixed
+- **L'interview produisait des domaines non exécutables.** `voitures` et `webtoons`, écrits par deux runs indépendants de `decouverte-setup`, divergeaient du schéma sur les six mêmes points : `axes` en mapping plat, `seuil`/`frequence`/`modele` à la racine au lieu de `envoi`/`execution`, `identite.champs` sans `discriminant`, `en_tete` au lieu de `affichage`, `famille` absente, clés de disponibilité inventées. Cause : le seul format montré par la skill était l'affichage d'écran des axes, le bloc `execution` n'était jamais nommé, et la référence de forme arrivait en une phrase à la dernière étape. Corrigé par les gabarits, une liste de contrôle avant écriture, et l'avertissement explicite « ce tableau est un affichage d'écran, pas le format du fichier ».
+- L'interview écrivait la configuration hors du dépôt quand elle ne le trouvait pas — c'est ainsi que `webtoons`, créé depuis Telegram, a vécu une journée sur le NAS sans être versionné, déployé, ni doté d'un job. Elle s'arrête désormais et le dit.
+- Deuxième piège du crontab documenté : `0 10 * * 1/2` n'est pas « un lundi sur deux » mais lundi, mercredi, vendredi, dimanche. `webtoons` le portait, commentaire faux à l'appui.
+- Un champ d'identité nommé `statut` entrait en collision avec la colonne `statut` du catalogue, qui appartient à Arnaud. Renommé `statut_publication` dans `webtoons`.
 - Bases du dépôt : `git`, repo GitHub privé, `.gitattributes` imposant LF pour le NAS QTS.
 - `CLAUDE.md` réécrit pour le projet Découverte (l'ancien décrivait l'agent de recherche d'emploi).
 - `AGENTS.md` : contraintes d'exécution applicables à toute skill du dépôt.

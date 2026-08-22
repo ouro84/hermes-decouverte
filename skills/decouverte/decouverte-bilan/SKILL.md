@@ -29,7 +29,7 @@ Cherche `config/domaines/` depuis ton repertoire courant en remontant de quelque
 
 Les catalogues vivent sur le NAS, pas ici. Le deployeur en depose une **copie de lecture** dans `etat-nas/<domaine>/catalogue.tsv`. Si ce repertoire est absent ou vide, arrete-toi et dis :
 
-> Aucun catalogue rapatrie. Lance d'abord :  `.\deploiement\deployer.ps1 -Rapatrier`
+> Aucun catalogue rapatrie. Lance d'abord :  `python deploiement/deployer.py --rapatrier`
 
 Cette copie est en **lecture seule**. Tu n'y ecris jamais : la seule vraie version est celle du NAS, editee par Arnaud depuis le tableau de bord.
 
@@ -132,7 +132,7 @@ Apres accord, modifie les seules valeurs acceptees. Ne reecris pas les fichiers 
 Ecrit. Pour mettre en service :
 
   1. git add config/ && git commit
-  2. .\deploiement\deployer.ps1
+  2. python deploiement/deployer.py
 
 Les prochains runs noteront avec les nouveaux poids. Les scores deja au
 catalogue ne changent pas -- ils datent des anciens.

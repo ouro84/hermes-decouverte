@@ -1,16 +1,16 @@
 # Graph Report - Agent Hermes recherche matching  (2026-08-22)
 
 ## Corpus Check
-- 21 files · ~18,458 words
+- 23 files · ~27,971 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 169 nodes · 172 edges · 22 communities (19 shown, 3 thin omitted)
+- 186 nodes · 187 edges · 25 communities (22 shown, 3 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `73110e4e`
+- Built from commit: `c7b72486`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,18 +37,21 @@
 - creer-jobs.py
 - L'ordonnancement passe par le cron natif d'Hermès, pas par un script shell
 - Racine résolue à l'exécution, et régime d'essai sur le poste
+- Decouverte
+- Des données identifiantes sont admises, contre un modèle non entraînant
+- Une grammaire unique pour toute contrainte éliminatoire
 
 ## God Nodes (most connected - your core abstractions)
-1. `Contexte projet — Hermès Découverte` - 14 edges
-2. `Deroule` - 13 edges
-3. `Deroule` - 13 edges
+1. `Deroule` - 15 edges
+2. `Contexte projet — Hermès Découverte` - 14 edges
+3. `Deroule` - 14 edges
 4. `Contraintes d'exécution des skills de ce dépôt` - 8 edges
 5. `Deroule` - 8 edges
 6. `Etape()` - 7 edges
 7. `Info()` - 7 edges
 8. `Conventions — non négociables` - 7 edges
 9. `Decouverte` - 7 edges
-10. `Language` - 6 edges
+10. `[Unreleased]` - 6 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -56,15 +59,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (22 total, 3 thin omitted)
+## Communities (25 total, 3 thin omitted)
 
 ### Community 0 - "Contexte projet — Hermès Découverte"
 Cohesion: 0.12
 Nodes (15): Ce projet en une phrase, Contexte projet — Hermès Découverte, Dettes assumées, Documents de référence — à lire avant tout code, Feuille de route, graphify, Objectifs du projet, Options écartées (+7 more)
 
 ### Community 1 - "Deroule"
-Cohesion: 0.10
-Nodes (19): 0. Trouver ta racine, et ton regime, 10. Ajouter au catalogue, 11. Rendre compte, 1. Lire la configuration et composer le profil effectif, 2. Lire le catalogue, 3. Appliquer la regulation du debit, 4. Chercher, 5. Filtrer (+11 more)
+Cohesion: 0.13
+Nodes (15): 0 bis. Verifier que le domaine n'est pas dormant, 0. Trouver ta racine, et ton regime, 10. Ajouter au catalogue, 11. Rendre compte, 1. Lire la configuration et composer le profil effectif, 2 bis. La quete est-elle gagnee ?, 2. Lire le catalogue, 3. Appliquer la regulation du debit (+7 more)
 
 ### Community 2 - "Contraintes d'exécution des skills de ce dépôt"
 Cohesion: 0.22
@@ -79,12 +82,12 @@ Cohesion: 0.29
 Nodes (7): Changelog (`CHANGELOG.md`), Clés YAML, Commits (Conventional Commits), Conventions — non négociables, Langue d'échange, Vocabulaire du domaine, Workflow Git
 
 ### Community 5 - "Decouverte"
-Cohesion: 0.12
-Nodes (16): 10. L'envoi et le rythme, 11. Recapituler, puis ecrire, 12. Dire la suite, 1. Trouver le depot — sans le demander, 2. Le domaine, 3. La famille, 4. Construire la famille (seulement si elle n'existe pas), 5. Le profil, s'il n'existe pas encore (+8 more)
+Cohesion: 0.11
+Nodes (18): 10. La recherche, 11. L'envoi et le rythme, 12. Recapituler, puis ecrire, 13. Dire la suite, 1. Trouver le depot — sans le demander, 2. Le domaine, 3. La famille, 4. Construire la famille (seulement si elle n'existe pas) (+10 more)
 
 ### Community 6 - "[Unreleased]"
-Cohesion: 0.33
-Nodes (5): Added, Changed, Changelog, Fixed, [Unreleased]
+Cohesion: 0.25
+Nodes (7): Added, Changed, Changed, Changelog, Fixed, Fixed, [Unreleased]
 
 ### Community 7 - "Le profil a trois niveaux : profil, famille, domaine"
 Cohesion: 0.40
@@ -107,8 +110,8 @@ Cohesion: 0.50
 Nodes (3): Ce que la suite a confirmé, Conséquences, Les domaines sont étanches : pas d'identité de candidat transverse
 
 ### Community 12 - "Deux archétypes de domaine : flux et quête"
-Cohesion: 0.50
-Nodes (3): Ce que nous construisons maintenant, Conséquence de vocabulaire, Deux archétypes de domaine : flux et quête
+Cohesion: 0.40
+Nodes (4): Ce que nous construisons maintenant, Conséquence de vocabulaire, Deux archétypes de domaine : flux et quête, Révision du 2026-08-22 — la clôture n'éteint pas le cron, elle neutralise le run
 
 ### Community 16 - "Deroule"
 Cohesion: 0.18
@@ -134,8 +137,20 @@ Nodes (6): Ce que la vérification a montré, Ce que nous perdons, et ce qu'on m
 Cohesion: 0.50
 Nodes (3): La racine se cherche, elle ne se devine pas, Le régime d'essai, prix de la portabilité, Racine résolue à l'exécution, et régime d'essai sur le poste
 
+### Community 22 - "Decouverte"
+Cohesion: 0.29
+Nodes (6): Ce que tu ne fais jamais, Contrainte d'execution — a lire avant tout, Decouverte, Fichiers, Mode re-proposition, Ton contexte est ta ressource la plus rare
+
+### Community 23 - "Des données identifiantes sont admises, contre un modèle non entraînant"
+Cohesion: 0.40
+Nodes (4): Ce qui est décidé, Ce qui reste à trancher, Conséquences, Des données identifiantes sont admises, contre un modèle non entraînant
+
+### Community 24 - "Une grammaire unique pour toute contrainte éliminatoire"
+Cohesion: 0.40
+Nodes (4): Ce que la règle de lecture devient, Ce qui est décidé, Conséquences, Une grammaire unique pour toute contrainte éliminatoire
+
 ## Knowledge Gaps
-- **99 isolated node(s):** `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi`, `Le catalogue s'écrit en ajout seul`, `Écrire pour un modèle faible` (+94 more)
+- **112 isolated node(s):** `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi`, `Le catalogue s'écrit en ajout seul`, `Écrire pour un modèle faible` (+107 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -143,12 +158,14 @@ Nodes (3): La racine se cherche, elle ne se devine pas, Le régime d'essai, prix
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Contexte projet — Hermès Découverte` connect `Contexte projet — Hermès Découverte` to `Conventions — non négociables`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `Deroule` connect `Deroule` to `Decouverte`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **What connects `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi` to the rest of the system?**
-  _99 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _112 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Contexte projet — Hermès Découverte` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Deroule` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `Decouverte` be split into smaller, more focused modules?**
-  _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._

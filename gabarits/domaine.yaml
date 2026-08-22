@@ -1,0 +1,165 @@
+# Gabarit d'un DOMAINE — niveau 3 sur 3.
+#
+# CE FICHIER SE COPIE. `decouverte-setup` en fait une copie sous
+# config/domaines/<domaine>.yaml et remplit les valeurs.
+#
+# TROIS REGLES, sans exception :
+#   1. Aucune cle ajoutee. Si une reponse d'Arnaud n'entre dans aucune cle
+#      d'ici, c'est qu'elle n'est lue par rien : ne l'ecris pas, dis-le.
+#   2. Aucune cle retiree. Sans valeur, elle vaut null ou [].
+#   3. Aucune cle deplacee. `crontab` vit sous `execution`, `seuil` sous
+#      `envoi`. Une cle a la racine qui devrait etre dans un bloc n'est lue
+#      par personne.
+#
+# La colonne « LU PAR » de chaque bloc dit quelle etape s'en sert. Une cle
+# dont tu ne saurais pas dire qui la lit n'a rien a faire dans ce fichier.
+
+version: 1
+domaine: <nom-technique-sans-accent-ni-espace>
+libelle: <Nom lisible>
+famille: <famille>              # OBLIGATOIRE. Sans elle, le niveau 2 n'est
+                                # jamais charge et la moitie des criteres
+                                # disparait en silence.
+
+# --- Archetype ---------------------------------------------------------------
+# flux  : decouverte perpetuelle, on consomme, il y a des suites
+# quete : decision unique et bornee, la quete se clot d'elle-meme (ADR 0007)
+archetype: flux
+libelle_candidat: <oeuvre, modele, poste — ce que le mot "candidat" designe>
+
+# --- Ordonnancement et execution ---------------------------------------------
+# LU PAR : `deploiement/creer-jobs.py`, qui en fait un job du cron natif.
+#
+# Un job par domaine, decales d'au moins 30 min : palier gratuit OpenRouter,
+# 20 requetes/minute par compte.
+#
+# PIEGE DU CRONTAB, deux fois plutot qu'une :
+#   - jour du mois ET jour de semaine tous deux restreints => cron declenche
+#     sur l'UNION. L'un des deux doit valoir `*`.
+#   - la syntaxe a pas ne veut pas dire ce qu'on croit sur le jour de semaine :
+#     `* * * * 1/2` n'est pas « un lundi sur deux », c'est lundi, mercredi,
+#     vendredi, dimanche. Cron ne sait pas dire « une semaine sur deux ».
+execution:
+  libelle_frequence: <mensuel-le-1er>   # documentaire, rend le crontab lisible
+  crontab: "0 7 1 * *"
+  modele: null                   # null = modele global du profil
+  fournisseur: null
+  effort: null                   # low | medium | high, ou null
+  prompt: >-
+    Execute la skill decouverte avec domaine=<domaine>. Lis d'abord son
+    SKILL.md en entier et respecte sa contrainte d'execution : aucun
+    execute_code, uniquement les outils de fichier et de recherche web.
+
+# --- Identite ----------------------------------------------------------------
+# LU PAR : etape 4 (relever les champs), etape 6 (dedoublonnage), etape 9
+# (titre de la fiche), et l'en-tete du catalogue.
+#
+# `affichage` prend soit un nom de champ nu, soit un gabarit entre accolades :
+#   affichage: titre
+#   affichage: "{intitule} — {entreprise}"
+# Tout nom entre accolades doit exister dans `champs`.
+#
+# `discriminant: true` = ce champ sert au rapprochement mecanique. Deux
+# candidats dont TOUS les discriminants coincident sont le meme candidat.
+# Un champ qui varie d'une annonce a l'autre n'est pas discriminant.
+identite:
+  affichage: <champ ou gabarit>
+  champs:
+    - { nom: <champ>, discriminant: true }
+    - { nom: <champ>, discriminant: false }
+
+# --- Dedoublonnage -----------------------------------------------------------
+# LU PAR : etape 6, passe 2.
+dedoublonnage:
+  max_comparaisons_holistiques: 10
+
+# --- Recherche ---------------------------------------------------------------
+# LU PAR : etape 4.
+#
+# Quatre a six requetes en langage naturel. Une requete qui demande « les
+# meilleurs » ne ramene que des classiques deja connus.
+recherche:
+  requetes:
+    - "<requete>"
+  sites_privilegies:
+    - <site>
+  max_recherches: 12
+  max_candidats: 25
+
+# --- Filtre de disponibilite -------------------------------------------------
+# LU PAR : etape 5, AVANT toute notation. Un score eleve sur un candidat
+# inaccessible est du bruit.
+#
+# `contraintes` suit exactement la grammaire des `bornes` de la famille :
+#   { mesure: <quoi>, max: <valeur>, unite: <unite> }
+# C'est ici que vit un budget, une distance maximale, une annee minimale.
+disponibilite:
+  langues: [fr, en]
+  contraintes:
+    - { mesure: prix, max: 20000, unite: EUR }
+
+# --- Peremption --------------------------------------------------------------
+# LU PAR : etape 2.
+#
+# Nombre de jours au-dela desquels une proposition ne veut plus rien dire :
+# une annonce est retiree, un prix a bouge. Un candidat perime sort du stock
+# en attente et n'est plus rappele — sa ligne au catalogue n'est PAS modifiee.
+# `null` pour un domaine dont les candidats ne perissent pas : un manga de
+# 2005 est toujours lisible.
+peremption_jours: null
+
+# --- Rejets ------------------------------------------------------------------
+# LU PAR : etape 5. S'ajoutent a ceux du profil et de la famille.
+# Liste plate de chaines. Pour en retirer un herite : `rejets_retires`.
+rejets_ajoutes: []
+
+# --- Axes --------------------------------------------------------------------
+# LU PAR : etape 7.
+#
+# LISTE d'objets, jamais un mapping `nom: poids`. Chaque axe porte les trois
+# cles `nom`, `poids`, `note`. Cinq axes au moins, huit au plus.
+#
+# Les poids somment a 100. `affinite_libre` est plafonne a 25 (ADR 0003).
+#
+#   score = somme( poids x note / 5 )
+#
+# Regle de non-decision de l'affinite libre — calculer aussi :
+#   score_hors_affinite = points hors affinite x 100 / (100 - poids_affinite)
+# Si `score_hors_affinite` est inferieur au seuil, le candidat est ecarte,
+# quel que soit le score total.
+axes:
+  - nom: <axe>
+    poids: 25
+    note: <ce que cet axe juge, en une phrase>
+
+  - nom: affinite_libre
+    poids: 15
+    note: Jugement d'ensemble a partir du paragraphe `affinite_libre` herite.
+
+# --- Envoi et regulation du debit --------------------------------------------
+# LU PAR : etapes 3 et 9.
+#
+# `regulation` decide quoi faire quand des candidats `proposee` s'accumulent :
+#   absorbe : ne rien changer, le stock grossit
+#   reduit  : max_candidats_envoyes moins le stock en attente, plancher a 0
+#   saute   : au-dela de `stock_plafond`, ne rien chercher
+#
+# EN ARCHETYPE `quete`, `regulation` vaut TOUJOURS `absorbe` : on accumule
+# pour comparer avant de decider. Etouffer le stock etoufferait la quete.
+envoi:
+  seuil: 60                      # note la plus basse acceptee, 60 passe
+  max_candidats_envoyes: 6
+  regulation: absorbe
+  stock_plafond: 10
+
+# --- Suivi des suites --------------------------------------------------------
+# LU PAR : etape 8.
+#
+# ARCHETYPE `flux` UNIQUEMENT — en quete, supprimer ce bloc en entier.
+#
+# Et seulement pour un domaine dont les candidats ont des CONTINUATIONS : un
+# tome, une saison, un arc. Un sentier de randonnee n'en a pas, une recette
+# non plus. Dans ce cas : `statuts_surveilles: []`, l'etape 8 ne fait rien.
+suivi:
+  statuts_surveilles: [en-cours, terminee]
+  max_candidats_reverifies: 20

@@ -59,7 +59,7 @@ Un deuxième domaine ne doit coûter qu'une interview. Toute la mécanique — r
 | Exécution des skills | Hermes Agent (conteneur Docker sur NAS QNAP) | voir `../Hermes NAS/env.local` |
 | Modèles | OpenRouter, paliers gratuits, chaîne de repli | voir `config.yaml` du profil Hermès |
 | Configuration | YAML, clés en français | — |
-| Déploiement | PowerShell (`deploiement/deployer.ps1`), `scp` vers `nas-hermes` | — |
+| Déploiement | Python (`deploiement/deployer.py`), `scp` vers `nas-hermes` | — |
 | Tableau de bord (jalon 5) | conteneur Docker sur le NAS, servi en LAN et par Tailscale | stack à décider |
 | Graphe de connaissance | graphify | 0.9.16 |
 
@@ -78,14 +78,16 @@ skills/decouverte/
 etat-nas/                      copie de lecture des catalogues (hors dépôt)
 config/
   profil.yaml                  niveau 1 — l'universel
-  familles/<famille>.yaml      niveau 2 — fiction-narrative, achat-materiel...
+  familles/<famille>.yaml      niveau 2 — fiction-narrative, sorties-plein-air...
   domaines/<domaine>.yaml      niveau 3 — axes, sources, identité, disponibilité
 gabarits/
+  domaine.yaml                 forme de référence d'un domaine, copiée par l'interview
+  famille.yaml                 forme de référence d'une famille, copiée par l'interview
   catalogue.tsv                format de la mémoire d'un domaine (documentation)
 scripts/
   poster-decouverte.py         poste les envois par mail, tourne sur le NAS
 deploiement/
-  deployer.ps1                 trois sauts : poste, NAS, scripts et jobs
+  deployer.py                  trois sauts : poste, NAS, scripts et jobs
   creer-jobs.py                cree les jobs, execute dans le conteneur
 tableau-de-bord/               jalon 5
 docs/adr/
@@ -105,7 +107,9 @@ Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/<d
 | 4 | `decouverte-setup`, déployeur, mise à la poste : **en service, chaîne mail prouvée le 2026-08-22**. `decouverte-bilan` écrite mais jamais exécutée — elle exige huit statuts posés, il y en a zéro | en cours |
 | 5 | Tableau de bord : conteneur NAS, une vue par domaine, édition des statuts | à faire |
 
-L'archétype `quete` n'est pas implémenté : il n'existe qu'en clé de YAML et en glossaire (ADR 0007).
+L'archétype `quete` **est implémenté** depuis le 2026-08-22 : témoin `dormant`, étape 2 bis du run, envoi de clôture, régulation forcée à `absorbe`, pas de bloc `suivi` (ADR 0007, révision). Le cron n'est pas éteint — une skill de cron ne peut pas appeler `hermes cron delete` — c'est le run qui se neutralise en deux lectures.
+
+Six domaines en service : `mangas`, `webtoons`, `jeux-video`, `randonnee` (flux), `voitures`, `carriere` (quête). Quatre familles.
 
 ---
 
@@ -153,6 +157,9 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 - **L'agent n'écrit dans le catalogue qu'en ajout**, en fin de fichier, et ne modifie jamais une ligne existante. Il ne pose que le statut `proposee`. Tous les autres statuts appartiennent à Arnaud (ADR 0004, révision).
 - **Aucun chemin absolu en dur dans une skill.** Elle résout sa racine à l'exécution sur une liste de candidats, et le régime en découle : `/opt/data` = réel, ailleurs = essai, sans écriture au catalogue (ADR 0010).
 - Tout format de fichier d'état doit être manipulable **sans code** : lire, ajouter, rien de plus.
+- **Les gabarits font foi pour la forme.** `gabarits/domaine.yaml` et `gabarits/famille.yaml` portent toutes les clés, commentées, avec la mention de l'étape qui les lit. `decouverte-setup` les **copie** ; elle ne s'inspire pas d'un domaine existant. Deux domaines ont été perdus par cette nuance : ce que la skill montrait à l'écran — un tableau d'axes aligné en trois colonnes — est ce que le modèle a écrit dans le YAML.
+- **Toute contrainte éliminatoire s'écrit `{ mesure, max ou min, unite ou echelle }`** (ADR 0012), en `bornes` au niveau famille et en `disponibilite.contraintes` au niveau domaine. Ne jamais nommer une clé d'après le premier cas d'usage : `tonalite` a fini par dire quatre choses différentes dans quatre familles, dont `kilometrage_max: 5`.
+- **Une famille identifiante impose un modèle non entraînant à tous ses domaines** (ADR 0011). `opportunites-professionnelles` décrit un parcours réel ; `carriere` doit donc porter un `execution.modele` qui n'entraîne pas. `profil.yaml`, lu par tous les domaines, reste hors de cette exception.
 
 ---
 
@@ -167,7 +174,10 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 - **`hermes-sync` ne fait circuler que `SOUL.md` et les skills.** Les données ne montent ni ne descendent. D'où la séparation configuration/état de l'ADR 0004, et le `scp` explicite du déploiement.
 - **Le `sed` de QTS ne connaît pas le retour chariot** et supprime les `r` de fin de ligne des fichiers CRLF, silencieusement. `.gitattributes` impose LF. Ne jamais « corriger » un fichier par un `sed -i` de conversion sur le NAS : contrôler par `md5sum`.
 - **Un crontab qui restreint le jour du mois ET le jour de la semaine déclenche sur l'union, pas l'intersection.** `0 7 1-7 * 6` part les 1 à 7 *et* tous les samedis. L'un des deux champs doit valoir `*`. Cron ne sait pas dire « premier samedi du mois ».
-- **Aucune clé de configuration que rien ne lise, à aucun niveau.** Audit du 2026-08-21 : `toolsets` (aucun `--toolsets` sur `hermes cron create`), `objet` (le sujet du mail vient du titre de niveau 1 de l'envoi), `archetype_par_defaut` et `identite.affichage` étaient déclarés sans lecteur. Refaire l'audit après chaque changement de modèle — une clé morte ment sur ce que le système fait.
+- **Le pas d'un champ crontab ne compte pas les semaines.** `0 10 * * 1/2` n'est pas « un lundi sur deux » : le pas s'applique aux valeurs du champ, soit lundi, mercredi, vendredi, dimanche. Le domaine `webtoons` le portait, avec un commentaire qui affirmait le contraire. Cron ne sait dire ni « premier samedi du mois », ni « une semaine sur deux ».
+- **Une interview qui ne trouve pas le dépôt ne doit rien écrire ailleurs.** `decouverte-setup` lancée depuis Telegram a écrit `webtoons.yaml` sous `/opt/data/decouverte/domaines/` : hors dépôt, donc jamais versionné, jamais déployé, jamais doté d'un job. Il a vécu une journée sans que rien ne le signale — la configuration hors dépôt ne produit aucune erreur, seulement du silence.
+- **Un champ d'identité ne peut pas s'appeler `statut`.** Le catalogue porte déjà une colonne `statut`, qui appartient à Arnaud. `webtoons` déclarait un `statut` de parution : renommé `statut_publication`.
+- **Aucune clé de configuration que rien ne lise, à aucun niveau.** Audit du 2026-08-21 : `toolsets` (aucun `--toolsets` sur `hermes cron create`), `objet` (le sujet du mail vient du titre de niveau 1 de l'envoi), `archetype_par_defaut` et `identite.affichage` étaient déclarés sans lecteur — les deux en ont un depuis (l'interview pour le premier, l'étape 4 du run pour le second). Refaire l'audit après chaque changement de modèle — une clé morte ment sur ce que le système fait. Audit du 2026-08-22 : `voitures` portait onze clés mortes, dont le seul budget du dispositif.
 - **Rien n'entre dans `profil.yaml` que la mécanique ne lise.** `budget` et `decision` y ont séjourné sans lecteur (retirés le 2026-08-21). Il ne reste que `langues`, lu par le filtre de disponibilité, et `temps`, lu par l'axe `format_et_longueur`.
 - **Pas d'accent dans les noms de fichiers et de chemins** destinés au NAS. `decouverte`, jamais `découverte`.
 - **Lancer `hermes` depuis un shell d'agent exige la racine d'Avast.** Avast intercepte le TLS du poste (`aswMonFltProxy`) et signe avec une racine présente dans le magasin Windows, mais absente de certifi. `curl` passe — il utilise Schannel, donc le magasin Windows — pendant que Python échoue en `CERTIFICATE_VERIFY_FAILED`. L'IHM d'Hermès, elle, fonctionne normalement : le problème n'est ni Hermès ni le modèle. Remède, un faisceau concaténé :
@@ -190,6 +200,7 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 ### Dettes assumées
 
 - **Sources par recherche web uniquement.** Les API structurées (AniList en GraphQL POST, MangaDex en REST) sont hors de portée sans `execute_code`. Si la qualité des candidats déçoit sur un domaine, on lui ajoute un collecteur Python sous `data/local/bin/`, sur le modèle de `hermes-mail-recap.py` — domaine par domaine, sans toucher aux autres.
+- **On ne peut pas créer ni déployer un domaine depuis Telegram.** À reprendre, c'est un vrai trou. `decouverte-setup` lancée depuis le NAS ne trouve pas `config/domaines/` et s'arrête ; le déployeur, même passé en Python le 2026-08-22, a besoin du dépôt. La cause n'est pas le langage du script : la source de vérité est un dépôt git qui n'existe que sur le poste. Le débloquer suppose un clone du dépôt sur le NAS — le mécanisme existe déjà pour le profil (`data/local/dist`) — et une skill de déploiement qui s'en serve. Tant que ce n'est pas fait, la création d'un domaine est un geste de poste.
 - **Retour utilisateur par conversation, pas par réponse au mail.** Le parsing IMAP est l'évolution naturelle, à ne construire que si le geste conversationnel ne se fait jamais.
 
 ---

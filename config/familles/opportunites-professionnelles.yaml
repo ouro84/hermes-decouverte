@@ -1,26 +1,55 @@
+# Famille — niveau 2 sur 3 : ce qui est vrai d'Arnaud face a une opportunite
+# professionnelle. Vaut pour un poste salarie comme, un jour, pour une mission
+# ou un mandat.
+#
+# Forme de reference : `gabarits/famille.yaml`.
+#
+# EXCEPTION ASSUMEE — cette famille porte des informations identifiantes.
+# `affinite_libre` decrit un parcours reel : formation, anciennete, metier. La
+# regle generale l'interdit (ADR 0002 : le modele global est gratuit donc
+# entrainant), mais depersonnaliser ce paragraphe rendrait la notation
+# inoperante. La contrepartie est l'ADR 0011 : tout domaine rattache a cette
+# famille DOIT porter un `execution.modele` non entrainant.
+
 version: 1
 famille: opportunites-professionnelles
-libelle: Opportunités Professionnelles
+libelle: Opportunites professionnelles
 archetype_par_defaut: quete
 
-tonalite:
-  maturite_entreprise_min: 2
-  taille_structure_min: 2
-  exigence_deplacement_max: 2
-  reputation_entreprise_min: 3
+# --- Bornes -----------------------------------------------------------------
+# Contraintes eliminatoires, lues a l'etape 5 du run. Ce sont des jugements
+# portes sur l'annonce et sur l'entreprise, d'ou l'echelle de 0 a 5.
+bornes:
+  - { mesure: maturite_entreprise,   min: 2, echelle: "0-5" }
+  - { mesure: taille_structure,      min: 2, echelle: "0-5" }
+  - { mesure: reputation_entreprise, min: 3, echelle: "0-5" }
+  - { mesure: exigence_deplacement,  max: 2, echelle: "0-5" }
 
-narration:
-  clarite_perimetre_et_moyens: recherche
+# --- Preferences de forme ---------------------------------------------------
+# Matiere de la notation, pas un filtre. Une valeur parmi :
+#   recherche | accepte | evite | indifferent
+preferences:
+  clarte_perimetre_et_moyens: recherche
+  maturite_agile: recherche
+  respect_salarie: recherche
   orientation_impact_et_delivery: accepte
   acculturation_ia_et_outils: accepte
-  ambiguite_role: evite
-  maturite_agile: recherche
   culture_entreprise: accepte
-  respect_salarie: recherche
+  ambiguite_role: evite
 
+# --- Affinite libre ---------------------------------------------------------
+# Identifiant par construction — voir l'avertissement en tete de fichier.
 affinite_libre: |
-  Ingénieur ENSAM & Master VR/AR avec 10 ans d'expérience en Product Management et QA (notamment SaaS B2B et environnement complexe/industriel), mon superpouvoir est de structurer le flou organisationnel et la complexité technique pour en faire des produits fiables, scalables et orientés impact. Je m'épanouis dans un environnement responsabilisant avec une maturité produit et agile réelle, où je peux apporter de la structure, aligner les équipes et exploiter les outils modernes (IA/vibe-coding/agents) pour accélérer la livraison.
+  Ingenieur ENSAM & Master VR/AR avec 10 ans d'experience en Product Management
+  et QA (notamment SaaS B2B et environnement complexe/industriel), mon
+  superpouvoir est de structurer le flou organisationnel et la complexite
+  technique pour en faire des produits fiables, scalables et orientes impact.
+  Je m'epanouis dans un environnement responsabilisant avec une maturite
+  produit et agile reelle, ou je peux apporter de la structure, aligner les
+  equipes et exploiter les outils modernes (IA, agents) pour accelerer la
+  livraison.
 
+# --- Rejets ajoutes par la famille ------------------------------------------
 rejets_ajoutes:
   - startup_early_stage
   - stage
