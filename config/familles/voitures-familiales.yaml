@@ -1,0 +1,31 @@
+version: 1
+famille: voitures-familiales
+libelle: Voitures Familiales
+archetype_par_defaut: quete
+
+tonalite:
+  age_max: 5
+  kilometrage_max: 5
+  gabarit_et_coffre: 5
+  gamme_sportive: 5
+
+narration:
+  fiabilite_eprouvee: recherche
+  documentation_technique: recherche
+  contenu_annonce_entretien_transparence_photos: recherche
+
+affinite_libre: |
+  Je cherche une voiture familiale type break, suv ou monospace, très fiable 
+  avec un grand coffre et bien équipée pour partir en vacances à 5 avec 3 
+  enfants, avec un budget inférieur à 20 000€.
+
+rejets_ajoutes:
+  - peugeot
+  - renault
+  - citroen
+  - diesel
+  - electrique
+  - citadine
+  - compact
+  - pick-up
+  - van
