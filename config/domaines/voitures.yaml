@@ -1,0 +1,59 @@
+version: 1
+domaine: voitures
+libelle: Voitures
+libelle_candidat: voiture
+archetype: quete
+
+# --- Identification et Filtres -----------------------------------------------
+identifiant:
+  champs: [marque, modele, kilometrage, prix, annee]
+  discriminants: [marque, modele, kilometrage, prix, annee]
+  en_tete: marque_modele_annee_prix
+
+filtre:
+  annee_min: 2015
+  kilometrage_max: 120000
+  portes_min: 5
+  motorisation: [essence, hybride, hev, phev]
+  android_auto_requis: true
+  distance_max_toulouse: 200
+  budget_max: 20000
+  rejets_ajoutes:
+    - diesel
+    - electrique
+    - citadine
+    - compact
+    - pick-up
+    - van
+    - peugeot
+    - renault
+    - citroen
+
+# --- Axes de notation --------------------------------------------------------
+axes:
+  fiabilite: 30
+  volume_coffre: 20
+  confort_et_options: 15
+  budget_et_entretien: 10
+  affinite_libre: 25
+
+# --- Recherche et Envoi ------------------------------------------------------
+recherche:
+  requetes:
+    - break hybride occasion fiable 3 enfants grand coffre
+    - monospace suv occasion essence hybride entretien suivi
+    - break essence occasion android auto fiabilité
+    - voiture hybride occasion toyota honda hyundai 5 places
+    - break suv occasion essence fiable 2016 2020
+    - monospace familial occasion hybride fiable coffre volumineux
+  sites: [leboncoin.fr, lacentrale.fr, automobile.fr, caradisiac.com, autoplus.fr]
+  max_recherches: 5
+  max_candidats: 20
+
+envoi:
+  seuil: 70
+  max_candidats_par_envoi: 5
+  regulation: saute
+  frequence: "0 14 * * 5"
+  modele: gemini-flash-lite-3.5
+  effort: high
