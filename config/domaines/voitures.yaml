@@ -1,59 +1,123 @@
+# Domaine — niveau 3 sur 3 : la recherche d'un vehicule familial d'occasion.
+#
+# Forme de reference : `gabarits/domaine.yaml`.
+
 version: 1
 domaine: voitures
 libelle: Voitures
+famille: voitures-familiales
 libelle_candidat: voiture
+
+# --- Archetype --------------------------------------------------------------
+# quete : decision unique et bornee (ADR 0007). Des qu'une ligne du catalogue
+# passe au statut `retenue`, le run suivant depose un temoin `dormant` et
+# cesse de chercher. Le catalogue est conserve.
 archetype: quete
 
-# --- Identification et Filtres -----------------------------------------------
-identifiant:
-  champs: [marque, modele, kilometrage, prix, annee]
-  discriminants: [marque, modele, kilometrage, prix, annee]
-  en_tete: marque_modele_annee_prix
+# --- Ordonnancement et execution --------------------------------------------
+# Vendredi 14h : aucun autre domaine ne tourne ce jour-la a cette heure.
+execution:
+  libelle_frequence: hebdomadaire-le-vendredi
+  crontab: "0 14 * * 5"
+  modele: gemini-flash-lite-3.5
+  fournisseur: gemini
+  effort: high
+  prompt: >-
+    Execute la skill decouverte avec domaine=voitures. Lis d'abord son SKILL.md
+    en entier et respecte sa contrainte d'execution : aucun execute_code,
+    uniquement les outils de fichier et de recherche web.
 
-filtre:
-  annee_min: 2015
-  kilometrage_max: 120000
-  portes_min: 5
-  motorisation: [essence, hybride, hev, phev]
-  android_auto_requis: true
-  distance_max_toulouse: 200
-  budget_max: 20000
-  rejets_ajoutes:
-    - diesel
-    - electrique
-    - citadine
-    - compact
-    - pick-up
-    - van
-    - peugeot
-    - renault
-    - citroen
+# --- Identite ---------------------------------------------------------------
+# Ce qui identifie L'EXEMPLAIRE, pas le modele : deux annonces du meme break de
+# 2017 a 118 000 km sont la meme voiture. Le prix, lui, baisse au fil des
+# semaines sur une annonce inchangee — il n'est donc pas discriminant.
+identite:
+  affichage: "{marque} {modele} {annee}"
+  champs:
+    - { nom: marque,       discriminant: true }
+    - { nom: modele,       discriminant: true }
+    - { nom: annee,        discriminant: true }
+    - { nom: kilometrage,  discriminant: true }
+    - { nom: prix,         discriminant: false }
+    - { nom: motorisation, discriminant: false }
 
-# --- Axes de notation --------------------------------------------------------
-axes:
-  fiabilite: 30
-  volume_coffre: 20
-  confort_et_options: 15
-  budget_et_entretien: 10
-  affinite_libre: 25
+# --- Dedoublonnage ----------------------------------------------------------
+dedoublonnage:
+  max_comparaisons_holistiques: 10
 
-# --- Recherche et Envoi ------------------------------------------------------
+# --- Recherche --------------------------------------------------------------
 recherche:
   requetes:
-    - break hybride occasion fiable 3 enfants grand coffre
-    - monospace suv occasion essence hybride entretien suivi
-    - break essence occasion android auto fiabilité
-    - voiture hybride occasion toyota honda hyundai 5 places
-    - break suv occasion essence fiable 2016 2020
-    - monospace familial occasion hybride fiable coffre volumineux
-  sites: [leboncoin.fr, lacentrale.fr, automobile.fr, caradisiac.com, autoplus.fr]
+    - "break hybride occasion fiable 3 enfants grand coffre"
+    - "monospace SUV occasion essence hybride entretien suivi"
+    - "break essence occasion Android Auto fiabilite"
+    - "voiture hybride occasion Toyota Honda Hyundai 5 places"
+    - "break SUV occasion essence fiable 2016 2020"
+    - "monospace familial occasion hybride fiable coffre volumineux"
+  sites_privilegies:
+    - leboncoin.fr
+    - lacentrale.fr
+    - autoscout24.fr
+    - caradisiac.com
+    - autoplus.fr
   max_recherches: 5
   max_candidats: 20
 
+# --- Filtre de disponibilite ------------------------------------------------
+# Applique AVANT le scoring. Meme grammaire que les bornes de la famille.
+disponibilite:
+  langues: [fr, en]
+  contraintes:
+    - { mesure: prix,                     max: 20000,  unite: EUR }
+    - { mesure: kilometrage,              max: 120000, unite: km }
+    - { mesure: annee,                    min: 2015 }
+    - { mesure: portes,                   min: 5 }
+    - { mesure: distance_depuis_toulouse, max: 200,    unite: km }
+
+# --- Peremption -------------------------------------------------------------
+# Une annonce d'occasion part vite et son prix bouge : au-dela d'un mois, une
+# proposition ne veut plus rien dire.
+peremption_jours: 30
+
+# --- Rejets -----------------------------------------------------------------
+# Les marques, motorisations et gabarits ecartes sont herites de la famille.
+rejets_ajoutes:
+  - voiture sans Android Auto
+
+# --- Axes -------------------------------------------------------------------
+axes:
+  - nom: fiabilite
+    poids: 30
+    note: Reputation mecanique du modele et de sa motorisation, historique
+          d'entretien documente, absence de pannes connues sur la serie.
+
+  - nom: volume_coffre
+    poids: 20
+    note: Capacite reelle du coffre et modularite de la banquette, pour partir
+          a cinq en vacances.
+
+  - nom: confort_et_options
+    poids: 15
+    note: Equipement utile au quotidien familial — Android Auto, climatisation
+          arriere, aides a la conduite, isolation phonique.
+
+  - nom: budget_et_entretien
+    poids: 10
+    note: Prix demande au regard de la cote, et cout d'usage previsible —
+          consommation, assurance, pieces, revisions.
+
+  - nom: affinite_libre
+    poids: 25
+    note: Jugement d'ensemble a partir du paragraphe `affinite_libre` herite,
+          y compris la qualite et la franchise de l'annonce.
+
+# --- Envoi et regulation du debit -------------------------------------------
+# `absorbe` est impose par l'archetype `quete` : on accumule justement pour
+# comparer avant de decider. Etouffer le stock etoufferait la quete.
 envoi:
   seuil: 70
-  max_candidats_par_envoi: 5
-  regulation: saute
-  frequence: "0 14 * * 5"
-  modele: gemini-flash-lite-3.5
-  effort: high
+  max_candidats_envoyes: 5
+  regulation: absorbe
+  stock_plafond: 10
+
+# Pas de bloc `suivi` : une voiture n'a pas de suite.

@@ -1,0 +1,124 @@
+# Domaine — niveau 3 sur 3 : les webtoons.
+#
+# Origine : interview `decouverte-setup` du 2026-08-22, conduite depuis
+# Telegram. Le fichier avait alors ete ecrit directement sous
+# /opt/data/decouverte/domaines/, hors du depot : jamais versionne, jamais
+# deploye, jamais dote d'un job. Rapatrie et remis au format le 2026-08-22.
+#
+# Forme de reference : `gabarits/domaine.yaml`.
+
+version: 1
+domaine: webtoons
+libelle: Webtoons
+famille: fiction-narrative
+libelle_candidat: webtoon
+
+archetype: flux
+
+# --- Ordonnancement et execution --------------------------------------------
+# Tous les lundis a 10h. L'interview avait ecrit "0 10 * * 1/2" en croyant dire
+# « un lundi sur deux » : le pas s'applique aux valeurs du champ, ce crontab
+# part en fait lundi, mercredi, vendredi et dimanche. Cron ne sait pas compter
+# les semaines.
+execution:
+  libelle_frequence: hebdomadaire-le-lundi
+  crontab: "0 10 * * 1"
+  modele: null
+  fournisseur: null
+  effort: medium
+  prompt: >-
+    Execute la skill decouverte avec domaine=webtoons. Lis d'abord son SKILL.md
+    en entier et respecte sa contrainte d'execution : aucun execute_code,
+    uniquement les outils de fichier et de recherche web.
+
+# --- Identite ---------------------------------------------------------------
+# Le nombre de chapitres change a chaque parution : il n'identifie pas.
+# L'etat de parution s'appelle `statut_publication` et non `statut` — le
+# catalogue porte deja une colonne `statut`, qui est celle d'Arnaud.
+identite:
+  affichage: titre
+  champs:
+    - { nom: titre,              discriminant: true }
+    - { nom: titre_original,     discriminant: true }
+    - { nom: auteur,             discriminant: true }
+    - { nom: chapitres,          discriminant: false }
+    - { nom: statut_publication, discriminant: false }
+
+# --- Dedoublonnage ----------------------------------------------------------
+dedoublonnage:
+  max_comparaisons_holistiques: 10
+
+# --- Recherche --------------------------------------------------------------
+recherche:
+  requetes:
+    - "webtoons fantasy combat scenario tendu"
+    - "webtoons psychologiques a forte tension"
+    - "webtoons coreens a l'univers original salues par la critique"
+    - "webtoons courts et termines, lecture intensive"
+  sites_privilegies:
+    - webtoons.com
+    - mangaupdates.com
+    - anime-planet.com
+    - en-thunderscans.com
+    - manga-scantrad.io
+  max_recherches: 10
+  max_candidats: 20
+
+# --- Filtre de disponibilite ------------------------------------------------
+# Aucune restriction de plateforme : creer un compte ne fait pas obstacle.
+disponibilite:
+  langues: [fr, en]
+  contraintes: []
+
+# --- Peremption -------------------------------------------------------------
+peremption_jours: null
+
+# --- Rejets -----------------------------------------------------------------
+rejets_ajoutes: []
+
+# --- Axes -------------------------------------------------------------------
+axes:
+  - nom: format_et_longueur
+    poids: 20
+    note: Ampleur de la serie au regard du temps disponible — dix heures de
+          loisirs par semaine — et rythme de parution.
+
+  - nom: qualite_narrative
+    poids: 20
+    note: Construction du recit, ecriture des personnages, tenue sur la duree.
+
+  - nom: confort_de_tonalite
+    poids: 15
+    note: Position DANS les bornes heritees, pas conformite a celles-ci — une
+          oeuvre a la limite vaut moins qu'une oeuvre confortablement dedans.
+
+  - nom: originalite
+    poids: 12
+    note: Fraicheur de l'univers et de l'intrigue par rapport aux classiques
+          du genre.
+
+  - nom: dessin
+    poids: 10
+    note: Lisibilite et caractere du trait, qualite de la mise en page en
+          defilement vertical.
+
+  - nom: reception
+    poids: 8
+    note: Accueil critique et lecteurs, en signalant une reception clivee
+          plutot qu'en la moyennant.
+
+  - nom: affinite_libre
+    poids: 15
+    note: Jugement d'ensemble a partir du paragraphe `affinite_libre` herite.
+
+# --- Envoi et regulation du debit -------------------------------------------
+envoi:
+  seuil: 70
+  max_candidats_envoyes: 2
+  regulation: absorbe
+  stock_plafond: 10
+
+# --- Suivi des suites -------------------------------------------------------
+suivi:
+  statuts_surveilles: [en-cours, terminee]
+  max_candidats_reverifies: 20

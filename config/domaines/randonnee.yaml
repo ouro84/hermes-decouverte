@@ -1,14 +1,21 @@
+# Domaine — niveau 3 sur 3 : les randonnees courtes en region toulousaine.
+#
+# Forme de reference : `gabarits/domaine.yaml`.
+
 version: 1
 domaine: randonnee
-libelle: Randonnées
+libelle: Randonnees
 famille: sorties-plein-air
-
-archetype: flux
 libelle_candidat: rando
 
+archetype: flux
+
+# --- Ordonnancement et execution --------------------------------------------
+# Le 2 du mois a 11h. 10h etait pris par `webtoons` un lundi sur quatre : les
+# jobs se decalent d'au moins 30 minutes, budget de requetes oblige.
 execution:
   libelle_frequence: mensuel-le-2
-  crontab: "0 10 2 * *"
+  crontab: "0 11 2 * *"
   modele: null
   fournisseur: null
   effort: null
@@ -17,74 +24,97 @@ execution:
     en entier et respecte sa contrainte d'execution : aucun execute_code,
     uniquement les outils de fichier et de recherche web.
 
+# --- Identite ---------------------------------------------------------------
+# La distance releve du GPS et varie d'une trace a l'autre : elle n'identifie
+# pas. Le nom du sentier et la commune de depart, si.
 identite:
-  affichage: nom
+  affichage: "{nom} — {commune}"
   champs:
-    - { nom: nom,               discriminant: true }
-    - { nom: commune,           discriminant: true }
-    - { nom: distance_exacte,   discriminant: true }
-    - { nom: denivele,          discriminant: false }
-    - { nom: zone,              discriminant: false }
+    - { nom: nom,      discriminant: true }
+    - { nom: commune,  discriminant: true }
+    - { nom: distance, discriminant: false }
+    - { nom: denivele, discriminant: false }
+    - { nom: zone,     discriminant: false }
 
+# --- Dedoublonnage ----------------------------------------------------------
 dedoublonnage:
   max_comparaisons_holistiques: 10
 
+# --- Recherche --------------------------------------------------------------
 recherche:
   requetes:
-    - "randonnée facile enfants forêt toulouse"
-    - "balade boucle ombragée lac toulouse moins d'une heure"
-    - "chemin de randonnée plat balisé haute garonne"
-    - "promenade nature poussette ou portage toulouse"
-    - "petite randonnée ruisseau et prairie près de toulouse"
+    - "randonnee facile enfants foret Toulouse"
+    - "balade boucle ombragee lac Toulouse moins d'une heure"
+    - "chemin de randonnee plat balise Haute-Garonne"
+    - "promenade nature poussette ou portage Toulouse"
+    - "petite randonnee ruisseau et prairie pres de Toulouse"
   sites_privilegies:
     - visorando.com
     - komoot.com
     - randoxygene.org
-    - strava.com
-    - garmin.com
+    - altituderando.com
+    - cirkwi.com
   max_recherches: 15
-  max_candidats: 5
+  max_candidats: 20
 
+# --- Filtre de disponibilite ------------------------------------------------
+# Le denivele, la distance et la duree sont des BORNES de la famille : elles
+# valent pour toute sortie en plein air. Ici ne vit que ce qui est propre a la
+# randonnee — le temps de trajet pour atteindre le depart.
 disponibilite:
   langues: [fr, en]
-  temps_trajet_max_minutes: 60
-  distance_max_km: 10
-  denivele_max_m: 100
+  contraintes:
+    - { mesure: temps_trajet, max: 60, unite: minutes }
 
+# --- Peremption -------------------------------------------------------------
+# Un sentier reste un sentier.
+peremption_jours: null
+
+# --- Rejets -----------------------------------------------------------------
 rejets_ajoutes:
-  - zones_de_chasse_risquee
+  - zone_de_chasse_risquee
 
+# --- Axes -------------------------------------------------------------------
 axes:
   - nom: interet_paysager
     poids: 20
-    note: Diversité des décors (forêt, lac, ruisseau, vues) et beauté du site.
+    note: Diversite des decors — foret, lac, ruisseau, points de vue — et
+          beaute du site.
 
   - nom: securite_et_balisage
     poids: 20
-    note: Sentier propre, balisage clair, absence de passages risqués.
+    note: Sentier propre, balisage clair, absence de passages risques pour un
+          enfant qui marche seul.
 
   - nom: interet_enfants
     poids: 10
-    note: Aspect ludique, curiosités sur le parcours, motivation pour les petits.
+    note: Aspect ludique, curiosites sur le parcours, de quoi motiver les
+          petits jusqu'au bout.
 
   - nom: effort_et_format
     poids: 15
-    note: Durée inférieure à 2h, distance < 10km et dénivelé adapté (<100m).
+    note: Position DANS les bornes heritees — une boucle d'une heure vaut mieux
+          qu'une boucle de deux, a interet egal.
 
   - nom: confort_de_marche
     poids: 20
-    note: Qualité du chemin, ombrage, très peu de route goudronnée.
+    note: Qualite du chemin, ombrage, part de route goudronnee, praticabilite
+          par temps humide.
 
   - nom: affinite_libre
     poids: 15
-    note: Jugement d'ensemble sur le profil familial (portage, accessibilité).
+    note: Jugement d'ensemble a partir du paragraphe `affinite_libre` herite —
+          portage, accessibilite, plaisir reel de la sortie.
 
+# --- Envoi et regulation du debit -------------------------------------------
 envoi:
   seuil: 70
   max_candidats_envoyes: 5
   regulation: absorbe
   stock_plafond: 10
 
+# --- Suivi des suites -------------------------------------------------------
+# Un sentier n'a pas de tome 2. La liste vide neutralise l'etape 8 du run.
 suivi:
-  statuts_surveilles: [en-cours, terminee]
-  max_candidats_reverifies: 20
+  statuts_surveilles: []
+  max_candidats_reverifies: 0

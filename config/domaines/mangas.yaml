@@ -81,6 +81,11 @@ disponibilite:
   langues: [fr, en]
   exiger_licence_officielle: false
   supports: [papier, numerique]
+  contraintes: []
+
+# --- Peremption -------------------------------------------------------------
+# Un manga de 2005 est toujours lisible : rien ne perime ici.
+peremption_jours: null
 
 # --- Rejets -----------------------------------------------------------------
 rejets_ajoutes: []
@@ -106,7 +111,7 @@ axes:
 
   - nom: confort_de_tonalite
     poids: 15
-    note: Position DANS les bornes de tonalite heritees, pas conformite a
+    note: Position DANS les bornes heritees, pas conformite a
           celles-ci — une oeuvre a la limite vaut moins qu'une oeuvre
           confortablement dedans. Ce qui depasse la borne a deja ete ecarte.
 

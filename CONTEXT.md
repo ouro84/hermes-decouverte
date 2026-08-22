@@ -11,7 +11,7 @@ Ce qui est vrai d'Arnaud quel que soit le domaine — langues, temps disponible,
 _Avoid_: préférences, persona
 
 **Famille** :
-Ce qui est vrai d'Arnaud face à une classe de domaines : `fiction-narrative`, `achat-materiel`, `carriere`. Porte les bornes de tonalité, la narration, l'affinité libre. Un domaine appartient à une seule famille — pas d'héritage multiple.
+Ce qui est vrai d'Arnaud face à une classe de domaines : `fiction-narrative`, `voitures-familiales`, `opportunites-professionnelles`. Porte les bornes, les préférences de forme, l'affinité libre. Un domaine appartient à une seule famille — pas d'héritage multiple. Une famille qui ne regrouperait qu'un domaine ne factorise rien : c'est le signe qu'il fallait rejoindre une famille existante.
 _Avoid_: catégorie, groupe, univers
 
 **Critères de domaine** :
@@ -58,9 +58,17 @@ _Avoid_: matching, note, rating, pertinence
 La note en dessous de laquelle un candidat n'est jamais envoyé.
 _Avoid_: barre, minimum
 
+**Borne** :
+Une contrainte éliminatoire, portée par la famille. Ce qui la dépasse est écarté, pas mal noté ; la position *dans* la borne, elle, se note. Une borne s'écrit toujours `{ mesure, max ou min, unite ou echelle }` — jamais un plafond réel déguisé en note sur 5 (ADR 0012).
+_Avoid_: tonalité, seuil, limite
+
 **Filtre de disponibilité** :
-L'élimination, avant tout scoring, des candidats inaccessibles — langue, éditeur, plateforme, budget. Un filtre, jamais un axe.
+L'élimination, avant tout scoring, des candidats inaccessibles — langue, support, licence, puis chaque `contrainte` chiffrée du domaine : budget, distance, ancienneté. Même grammaire que les bornes. Un filtre, jamais un axe. Une mesure non estimable ne fait jamais écarter.
 _Avoid_: critère de disponibilité, accessibilité
+
+**Péremption** :
+La durée au-delà de laquelle une proposition ne veut plus rien dire — une annonce est retirée, un prix a bougé. Un candidat périmé sort du stock en attente et cesse d'être rappelé, sans que sa ligne au catalogue soit modifiée. `null` pour un domaine dont les candidats ne périssent pas.
+_Avoid_: expiration, fraîcheur, TTL
 
 **Régulation** :
 Ce que fait un domaine quand les candidats proposés s'accumulent sans être consommés : `absorbe`, `reduit`, ou `saute`. Se déclare par domaine — un stock de mangas en vue des vacances n'est pas un stock de téléphones.
@@ -75,6 +83,10 @@ _Avoid_: historique, base, deja-vu, bibliothèque
 **Statut** :
 L'état d'un candidat au catalogue. En archétype `flux` : `proposee`, `en-cours`, `terminee`, `abandonnee`, `rejetee`, `jamais`. En archétype `quete` : `proposee`, `retenue`, `ecartee`, `jamais`. `rejetee`, `abandonnee` et `ecartee` sont en sommeil et rouvrent en re-proposition ; `jamais` est définitif et y résiste.
 _Avoid_: état, tag, étiquette
+
+**Témoin dormant** :
+Le fichier `<racine>/decouverte/<domaine>/dormant`, déposé par le run qui constate qu'une quête est close. Tant qu'il existe, chaque run s'arrête après deux lectures : ni recherche, ni envoi, ni requête au modèle. Le supprimer rouvre la question (ADR 0007, révision).
+_Avoid_: flag, verrou, marqueur
 
 **Re-proposition** :
 Le mode explicite qui rouvre les candidats en sommeil d'un domaine pour un run donné.

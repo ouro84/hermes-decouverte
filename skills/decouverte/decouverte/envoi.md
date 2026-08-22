@@ -4,6 +4,8 @@ Le fichier produit par un run, ecrit dans `/opt/data/out/decouverte/decouverte-<
 
 Copie la structure ci-dessous telle quelle. Ce qui est entre chevrons se remplace ; le reste ne bouge pas. `<candidat>` prend le libelle declare par le domaine : une oeuvre, un modele, un poste.
 
+`<Nom du candidat>` se compose selon `identite.affichage` du domaine — un nom de champ nu, ou un gabarit dont chaque `{champ}` est remplace par sa valeur.
+
 ---
 
 ```markdown

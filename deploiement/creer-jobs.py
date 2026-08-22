@@ -2,7 +2,7 @@
 """Cree ou met a jour les jobs du cron natif d'Hermes, un par domaine.
 
 S'execute DANS le conteneur, ou python3 et pyyaml sont disponibles et ou la
-commande `hermes` existe. Appele par deploiement/deployer.ps1 :
+commande `hermes` existe. Appele par deploiement/deployer.py :
 
     docker exec -u 1000:100 hermes python3 /opt/data/local/bin/creer-jobs.py
 

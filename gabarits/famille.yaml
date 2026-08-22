@@ -1,0 +1,67 @@
+# Gabarit d'une FAMILLE — niveau 2 sur 3.
+#
+# CE FICHIER SE COPIE. `decouverte-setup` en fait une copie sous
+# config/familles/<famille>.yaml et remplit les valeurs. Il ne s'invente pas
+# de cle et n'en retire aucune : une cle sans valeur se met a null ou a [].
+#
+# Ce niveau porte ce qui est vrai d'Arnaud face a une CLASSE de domaines.
+# Jamais ce qui est propre a un domaine — ca, c'est gabarits/domaine.yaml.
+#
+# Les AXES n'appartiennent pas a ce niveau : leurs poids doivent sommer a 100
+# dans chaque domaine, une somme heritee puis surchargee ne tiendrait pas.
+
+version: 1
+famille: <nom-technique-sans-accent-ni-espace>
+libelle: <Nom lisible>
+archetype_par_defaut: flux          # flux | quete
+
+# --- Bornes ------------------------------------------------------------------
+# LU PAR : etape 5 de la skill `decouverte`, filtre eliminatoire AVANT notation.
+#
+# Une borne n'est pas une note : ce qui la depasse est ECARTE, pas penalise.
+# La position DANS la borne, elle, se note — par un axe du domaine.
+#
+# Chaque borne s'ecrit sur une ligne, avec exactement ces cles :
+#   mesure   ce qu'on mesure, en un mot
+#   max      valeur a ne pas depasser        \ au moins l'une des deux
+#   min      valeur a atteindre              /
+#   echelle  "0-5" si c'est un jugement    \ exactement l'une des deux
+#   unite    m, km, h, EUR, ...            /
+#
+# Deux exemples, l'un en jugement, l'autre en mesure reelle :
+bornes:
+  - { mesure: noirceur, max: 5,   echelle: "0-5" }
+  - { mesure: denivele, max: 100, unite: m }
+
+# --- Preferences de forme ----------------------------------------------------
+# LU PAR : etape 7 de la skill `decouverte`, matiere de la notation par axes.
+#
+# Ce qui compte dans la FORME pour cette classe de domaines. Une cle par
+# preference, et une seule valeur parmi les quatre autorisees :
+#   recherche | accepte | evite | indifferent
+preferences:
+  <ce-qui-compte>: accepte
+
+# --- Affinite libre ----------------------------------------------------------
+# LU PAR : l'axe `affinite_libre` du domaine, plafonne a 25 points (ADR 0003).
+#
+# Un paragraphe a la premiere personne, sans liste. C'est de la matiere a
+# jugement, pas des criteres deguises.
+#
+# RIEN D'IDENTIFIANT ICI. Ni nom, ni adresse, ni diplome, ni employeur : ce
+# fichier transite par un modele gratuit donc entrainant (ADR 0002). Un
+# domaine qui ne peut pas s'en passer le declare et le justifie — voir
+# `opportunites-professionnelles` et l'ADR 0011.
+affinite_libre: |
+  <un paragraphe>
+
+# --- Rejets ------------------------------------------------------------------
+# LU PAR : etape 5 de la skill `decouverte`, avant les bornes.
+#
+# S'AJOUTENT a `rejets_absolus` du profil. Liste plate de chaines, jamais de
+# mapping. Un domaine peut en ajouter (`rejets_ajoutes`) ou en retirer
+# (`rejets_retires`) — il ne redeclare jamais la liste entiere.
+#
+# La meme mecanique vaut pour les bornes : `bornes_ajoutees` au domaine ajoute
+# des lignes, `bornes_retirees: [<mesure>]` en enleve par leur nom de mesure.
+rejets_ajoutes: []

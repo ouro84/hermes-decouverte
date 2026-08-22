@@ -20,5 +20,8 @@
   "18": "poster-decouverte.py",
   "19": "creer-jobs.py",
   "20": "L'ordonnancement passe par le cron natif d'Hermès, pas par un script shell",
-  "21": "Racine résolue à l'exécution, et régime d'essai sur le poste"
+  "21": "Racine résolue à l'exécution, et régime d'essai sur le poste",
+  "22": "Decouverte",
+  "23": "Des données identifiantes sont admises, contre un modèle non entraînant",
+  "24": "Une grammaire unique pour toute contrainte éliminatoire"
 }

@@ -1,9 +1,21 @@
+# Domaine — niveau 3 sur 3 : les jeux video solo a forte narration.
+#
+# Rattache a `fiction-narrative` : un jeu narratif est de la fiction, et la
+# famille en porte deja les bornes et l'affinite libre. Le gameplay, lui, est
+# un axe de ce domaine — il n'a rien a faire au niveau 2.
+#
+# Forme de reference : `gabarits/domaine.yaml`.
+
 version: 1
 domaine: jeux-video
-libelle: Jeux Vidéo
-famille: jeux-video
+libelle: Jeux video
+famille: fiction-narrative
+libelle_candidat: jeu
+
 archetype: flux
-libelle_candidat: jeu vidéo
+
+# --- Ordonnancement et execution --------------------------------------------
+# Trimestriel : `*/3` sur le mois donne janvier, avril, juillet, octobre.
 execution:
   libelle_frequence: trimestriel-le-15
   crontab: "0 7 15 */3 *"
@@ -11,28 +23,42 @@ execution:
   fournisseur: null
   effort: null
   prompt: >-
-    Execute la skill decouverte avec domaine=jeux-video. Lis d'abord son SKILL.md
-    en entier et respecte sa contrainte d'execution : aucun execute_code,
-    uniquement les outils de fichier et de recherche web.
+    Execute la skill decouverte avec domaine=jeux-video. Lis d'abord son
+    SKILL.md en entier et respecte sa contrainte d'execution : aucun
+    execute_code, uniquement les outils de fichier et de recherche web.
+
+# --- Identite ---------------------------------------------------------------
+# La plateforme ne discrimine pas : le meme jeu sorti sur PC et sur console
+# reste le meme candidat.
 identite:
-  affichage: titre - annee
+  affichage: "{titre} ({annee})"
   champs:
-    - { nom: titre,         discriminant: true }
-    - { nom: editeur,       discriminant: true }
-    - { nom: annee,         discriminant: true }
-    - { nom: plateforme,    discriminant: true }
-    - { nom: developpeur,   discriminant: false }
+    - { nom: titre,       discriminant: true }
+    - { nom: editeur,     discriminant: true }
+    - { nom: annee,       discriminant: true }
+    - { nom: developpeur, discriminant: false }
+    - { nom: plateforme,  discriminant: false }
+
+# --- Dedoublonnage ----------------------------------------------------------
 dedoublonnage:
   max_comparaisons_holistiques: 10
+
+# --- Bornes ajoutees --------------------------------------------------------
+# S'ajoutent aux bornes de `fiction-narrative`. Un jeu trop simple n'accroche
+# pas, un jeu trop exigeant ne se termine jamais avec dix heures par semaine.
+bornes_ajoutees:
+  - { mesure: complexite,          min: 1, max: 4, echelle: "0-5" }
+  - { mesure: intensite_narrative, min: 1, max: 4, echelle: "0-5" }
+
+# --- Recherche --------------------------------------------------------------
 recherche:
   requetes:
     - "jeux narratifs avec univers riche et lore profond"
     - "meilleurs jeux solo avec narration complexe et choix impactants"
-    - "jeux avec gameplay stratégique et monde immersif"
-    - "RPG avec écriture mature et world-building solide"
+    - "jeux avec gameplay strategique et monde immersif"
+    - "RPG avec ecriture mature et world-building solide"
     - "jeux d'action-aventure avec histoire marquante"
     - "JRPG avec gameplay innovant et histoire prenante"
-    - "TRPG avec histoire inoubliable"
   sites_privilegies:
     - metacritic.com
     - ign.com
@@ -41,35 +67,70 @@ recherche:
     - jeuxvideo.com
   max_recherches: 12
   max_candidats: 25
+
+# --- Filtre de disponibilite ------------------------------------------------
 disponibilite:
   langues: [fr, en]
-  exiger_licence_officielle: false
-  supports: [console, pc]
-rejets_ajoutes: []
+  supports: [pc, console]
+  contraintes: []
+
+# --- Peremption -------------------------------------------------------------
+# Un bon jeu de 2016 est toujours jouable.
+peremption_jours: null
+
+# --- Rejets -----------------------------------------------------------------
+# `horreur` vient deja de la famille. Les exclusivites ecartees sont celles des
+# machines qu'Arnaud n'a pas.
+rejets_ajoutes:
+  - survival
+  - guerre
+  - sport
+  - mmorpg
+  - exclusivite PlayStation
+  - exclusivite Xbox
+  - exclusivite Switch 2
+
+# --- Axes -------------------------------------------------------------------
 axes:
   - nom: genres_et_themes
     poids: 20
-    note: Adéquation avec les préférences (lore, solo).
+    note: Correspondance des genres et des themes avec les gouts declares —
+          lore fouille, experience solo structuree.
+
   - nom: qualite_narrative
     poids: 20
-    note: Profondeur du récit et écriture du monde (lore fouillé).
+    note: Profondeur du recit, ecriture du monde, tenue sur la duree.
+
   - nom: gameplay
     poids: 20
-    note: Fluidité, engagement, plaisir des mécaniques.
+    note: Fluidite, engagement, plaisir des mecaniques, et facon dont elles
+          servent l'histoire plutot que de la contredire.
+
   - nom: investissement
     poids: 15
-    note: Dimension intellectuelle ou stratégique.
+    note: Dimension intellectuelle ou strategique reelle, sans exiger un
+          apprentissage decourageant.
+
   - nom: format_et_longueur
     poids: 10
-    note: Ampleur de l'expérience au regard de mon temps (10h/semaine).
+    note: Ampleur de l'experience au regard du temps disponible — dix heures
+          de loisirs par semaine.
+
   - nom: affinite_libre
     poids: 15
-    note: Jugement d'ensemble à partir du paragraphe affinité libre hérité.
+    note: Jugement d'ensemble a partir du paragraphe `affinite_libre` herite.
+
+# --- Envoi et regulation du debit -------------------------------------------
+# `reduit` : un jeu non commence bloque le suivant. Le quota baisse d'autant
+# que le stock en attente.
 envoi:
   seuil: 60
   max_candidats_envoyes: 6
   regulation: reduit
   stock_plafond: 10
+
+# --- Suivi des suites -------------------------------------------------------
+# Un jeu a des suites : episode suivant, extension, edition augmentee.
 suivi:
   statuts_surveilles: [en-cours, terminee]
   max_candidats_reverifies: 20

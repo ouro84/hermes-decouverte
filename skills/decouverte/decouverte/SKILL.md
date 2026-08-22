@@ -53,6 +53,7 @@ Tous les chemins sont relatifs a une **racine**, que tu determines a l'etape 0. 
 | Domaine, niveau 3 | `<racine>/decouverte/domaines/<domaine>.yaml` |
 | Catalogue du domaine | `<racine>/decouverte/<domaine>/catalogue.tsv` |
 | Fichier de travail du run | `<racine>/decouverte/<domaine>/travail.tsv` |
+| Temoin de quete close | `<racine>/decouverte/<domaine>/dormant` |
 | Envoi produit | `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md` |
 | Gabarit de l'envoi | `<racine>/skills/decouverte/decouverte/envoi.md` |
 
@@ -77,6 +78,23 @@ Si le tilde n'est pas resolu par l'outil de fichier, remplace-le par ton reperto
 Si aucun des trois ne repond, **arrete-toi** : dis dans ton compte rendu que la configuration n'est pas deployee, et n'invente pas de valeurs.
 
 Les deux regimes ne different que sur un point, a l'etape 10 : **en regime essai, tu n'ecris rien dans le catalogue.** Le catalogue de reference vit sur le NAS ; un run du poste qui y ajouterait des lignes creerait une seconde verite que le tableau de bord ne verrait jamais. Tout le reste — recherche, notation, envoi — est identique.
+
+### 0 bis. Verifier que le domaine n'est pas dormant
+
+Essaie de lire `<racine>/decouverte/<domaine>/dormant`.
+
+**S'il existe, le run est fini.** Ce domaine etait une quete, elle est close. Tu ne lis aucune configuration, tu ne cherches rien, tu n'ecris aucun envoi. Deux lectures de fichier auront suffi, et le job du cron ne coute plus rien.
+
+Ecris ceci dans ton compte rendu, et rien d'autre :
+
+```
+domaine · quete close, domaine dormant
+temoin : <racine>/decouverte/<domaine>/dormant
+<le contenu du temoin, une ligne>
+Aucune recherche lancee, aucun envoi ecrit.
+```
+
+S'il n'existe pas, continue normalement. Un fichier absent est le cas ordinaire.
 
 ### 1. Lire la configuration et composer le profil effectif
 
@@ -103,6 +121,21 @@ domaine        rejets_retires: [horreur]
 ->  rejets effectifs : aucun
 ```
 
+Trois blocs comptent pour la suite, en plus des rejets :
+
+- **`bornes`**, declarees par la famille. Chaque borne est une contrainte eliminatoire, lue a l'etape 5 :
+
+  ```yaml
+  - { mesure: noirceur, max: 5,   echelle: "0-5" }   # un jugement, de 0 a 5
+  - { mesure: denivele, max: 100, unite: m }         # une mesure reelle
+  ```
+
+  Un domaine peut en ajouter par `bornes_ajoutees`, ou en retirer par `bornes_retirees: [<mesure>]`, qui cite la mesure par son nom.
+
+- **`preferences`**, declarees par la famille : une cle, une valeur parmi `recherche`, `accepte`, `evite`, `indifferent`. Ce n'est pas un filtre — c'est de la matiere pour la notation de l'etape 7.
+
+- **`disponibilite.contraintes`**, declarees par le domaine. Meme grammaire que les bornes, meme traitement eliminatoire.
+
 Verifie une chose avant de continuer : **la somme des poids des axes du domaine vaut 100**. Si ce n'est pas le cas, arrete-toi et dis-le dans ton compte rendu — ne corrige pas toi-meme.
 
 ### 2. Lire le catalogue
@@ -111,9 +144,32 @@ Lis `<racine>/decouverte/<domaine>/catalogue.tsv`. Les lignes commencant par `#`
 
 Retiens pour la suite : toutes les valeurs d'`url`, tous les champs d'identite de chaque ligne, et le nombre de lignes au statut `proposee`.
 
+**Les candidats perimes ne comptent pas.** Si le domaine declare un `peremption_jours` non nul, une ligne au statut `proposee` dont la `date_ajout` remonte a plus de `peremption_jours` est **perimee** : elle ne compte pas dans le stock en attente, et elle ne sera pas rappelee dans l'envoi. Sa ligne au catalogue **n'est pas modifiee** — tu n'y touches pas, tu l'ignores. Note leur nombre pour le compte rendu.
+
+Un `peremption_jours: null` veut dire que rien ne perime : c'est le cas ordinaire.
+
+### 2 bis. La quete est-elle gagnee ?
+
+Cette etape ne concerne que les domaines en `archetype: quete`. En `flux`, passe directement a l'etape 3.
+
+Cherche au catalogue une ligne au statut **`retenue`**. S'il n'y en a aucune, continue normalement : la quete est ouverte.
+
+S'il y en a une, **la quete est close** et ce run est le dernier. Dans l'ordre :
+
+1. Ecris le temoin `<racine>/decouverte/<domaine>/dormant`, une seule ligne :
+
+   ```
+   2026-09-14	quete close	<le champ d'affichage de la ligne retenue>
+   ```
+
+2. Ecris l'envoi de cloture, en suivant la section « Quand une quete se clot » du gabarit d'envoi.
+3. Arrete-toi la. **Aucune recherche, aucune notation, aucun ajout au catalogue.**
+
+**En regime essai, tu n'ecris pas le temoin** — comme pour le catalogue, le poste ne decide pas de l'etat du NAS. Tu ecris l'envoi de cloture suffixe `-essai` et tu le dis dans ton compte rendu.
+
 ### 3. Appliquer la regulation du debit
 
-Soit `attente` le nombre de candidats au statut `proposee` — proposes mais jamais consommes. Selon `envoi.regulation` du domaine :
+Soit `attente` le nombre de candidats au statut `proposee`, **perimes exclus** — proposes, jamais consommes, et encore valables. Selon `envoi.regulation` du domaine :
 
 | `regulation` | Quota du run |
 |---|---|
@@ -133,7 +189,12 @@ Lance **une recherche web par entree de `recherche.requetes`** — toutes, pas u
 
 Compte tes recherches : tu dois annoncer ce nombre a l'etape 11. **Un run qui n'a lance aucune recherche est un run rate** : ne produis pas d'envoi, et dis-le dans ton compte rendu.
 
-Pour chaque candidat trouve, releve les champs declares par `identite.champs` du domaine, plus l'url de la page de reference. Le champ nomme par `identite.affichage` est celui qui titrera la fiche — pour des mangas le titre, pour des telephones le modele. Arrete-toi a `recherche.max_candidats`.
+Pour chaque candidat trouve, releve les champs declares par `identite.champs` du domaine, plus l'url de la page de reference. Arrete-toi a `recherche.max_candidats`.
+
+`identite.affichage` dit ce qui titrera la fiche. Deux formes, pas une troisieme :
+
+- un nom de champ nu — `affichage: titre` donne « Pluto » ;
+- un gabarit entre accolades — `affichage: "{intitule} — {entreprise}"` donne « Lead PM — Sigfox ». Tu remplaces chaque `{champ}` par sa valeur, et rien d'autre.
 
 **Ecris apres chaque recherche, pas a la fin.** Commence par vider `travail.tsv` et y poser la ligne d'en-tete. Puis, une recherche a la fois :
 
@@ -150,8 +211,17 @@ Relis `travail.tsv`, applique les filtres ci-dessous, et **reecris le fichier** 
 Dans l'ordre, et **avant toute notation** :
 
 1. **Rejets effectifs** — ecarte tout candidat qui releve d'un rejet de la liste composee a l'etape 1.
-2. **Disponibilite** — ecarte tout candidat qui ne satisfait pas le bloc `disponibilite` du domaine : langue, support, licence, budget. Un score eleve sur un candidat inaccessible est du bruit.
-3. **Bornes de tonalite** — ecarte ce qui depasse une borne heritee. Depasser une borne n'est pas une mauvaise note, c'est une elimination.
+2. **Disponibilite** — ecarte tout candidat qui ne satisfait pas le bloc `disponibilite` du domaine : langues, supports, licence, puis chaque ligne de `contraintes`. Un score eleve sur un candidat inaccessible est du bruit.
+3. **Bornes heritees** — ecarte ce qui depasse une borne de la famille.
+
+Les bornes et les contraintes se lisent de la meme facon, quelle que soit la famille :
+
+> Pour chaque ligne, estime la `mesure` du candidat **dans l'unite declaree** — metres, euros, kilometres — ou **sur l'echelle declaree** si c'est un jugement de 0 a 5. Ecarte le candidat si l'estimation depasse `max`, ou reste sous `min`.
+
+Deux points a ne pas confondre :
+
+- **Depasser une borne n'est pas une mauvaise note, c'est une elimination.** La position DANS la borne, elle, se note a l'etape 7.
+- **Une estimation impossible n'est pas un depassement.** Si la source ne dit rien de la mesure et que tu ne peux pas l'estimer, garde le candidat et signale l'incertitude dans sa fiche. Ecarter sur une inconnue, c'est ecarter au hasard.
 
 ### 6. Dedoublonner en deux passes
 
@@ -207,7 +277,9 @@ Garde les meilleurs, dans la limite du quota calcule a l'etape 3.
 
 ### 8. Detecter les suites
 
-Archetype `flux` uniquement. Prends les lignes du catalogue dont le statut figure dans `suivi.statuts_surveilles`, au plus `suivi.max_candidats_reverifies`, les plus recemment mises a jour d'abord. Cherche si une continuation est parue — tome, saison, arc.
+Archetype `flux` uniquement, et **seulement si `suivi.statuts_surveilles` n'est pas vide**. Une liste vide veut dire que les candidats de ce domaine n'ont pas de continuation — un sentier de randonnee n'a pas de saison 2. Dans ce cas tu sautes l'etape, sans chercher et sans le signaler comme une anomalie.
+
+Prends les lignes du catalogue dont le statut figure dans `suivi.statuts_surveilles`, au plus `suivi.max_candidats_reverifies`, les plus recemment mises a jour d'abord. Cherche si une continuation est parue — tome, saison, arc.
 
 Les suites ne sont **pas notees** et ne comptent **pas** dans le quota.
 
@@ -257,6 +329,7 @@ recherches lancees : N sur N requetes
 candidats trouves : 15 = 2 ecartes (indisponibles) + 1 doublon + 12 notes
 notes : 12 = 4 retenus + 8 sous le seuil (seuil 70, quota 5 apres regulation)
 scores retenus : 78, 74, 72, 71
+stock en attente : N valables + N perimes (peremption : N jours, ou aucune)
 suites detectees : N (catalogue : N lignes surveillees)
 envoi ecrit : <chemin>
 catalogue : N lignes ajoutees   (ou : regime essai, catalogue non modifie)
@@ -275,8 +348,8 @@ Si le prompt contient `mode=repropose`, tu ne cherches rien de neuf. Tu prends l
 ## Ce que tu ne fais jamais
 
 - Tu ne modifies aucun fichier de configuration, ni pour corriger une somme de poids, ni pour ajouter une source.
-- Tu ne modifies aucune ligne existante du catalogue.
-- Tu ne poses aucun statut autre que `proposee`.
+- Tu ne modifies aucune ligne existante du catalogue. Une ligne perimee reste telle quelle : tu l'ignores, tu ne la barres pas.
+- Tu ne poses aucun statut autre que `proposee`. `retenue` en particulier appartient a Arnaud : c'est lui qui clot une quete, tu ne fais qu'en tirer les consequences.
 - Tu ne depasses aucun plafond : recherches, candidats, comparaisons holistiques, candidats reverifies.
 - Tu n'ecris pas de fiche sans son point faible. Une fiche sans point faible est une fiche qui n'a pas ete evaluee.
 - **Tu n'ecris jamais un score que tu n'as pas calcule.** Le score est la somme des points d'axe, jamais une impression d'ensemble mise en chiffres.

@@ -1,24 +1,45 @@
+# Famille — niveau 2 sur 3 : ce qui est vrai d'Arnaud face a l'achat d'un
+# vehicule familial. Vaut pour la voiture d'aujourd'hui comme, un jour, pour
+# un utilitaire de loisir ou une remorque.
+#
+# Forme de reference : `gabarits/famille.yaml`.
+
 version: 1
 famille: voitures-familiales
-libelle: Voitures Familiales
+libelle: Voitures familiales
 archetype_par_defaut: quete
 
-tonalite:
-  age_max: 5
-  kilometrage_max: 5
-  gabarit_et_coffre: 5
-  gamme_sportive: 5
+# --- Bornes -----------------------------------------------------------------
+# Contraintes eliminatoires, lues a l'etape 5 du run.
+#
+# Cinq places est une contrainte de foyer, pas une preference : elle vaut pour
+# tout vehicule familial, d'ou sa presence a ce niveau. Les plafonds de prix,
+# de kilometrage et d'anciennete appartiennent au domaine — ils changent d'un
+# achat a l'autre.
+bornes:
+  - { mesure: places_assises, min: 5, unite: places }
 
-narration:
+# --- Preferences de forme ---------------------------------------------------
+# Matiere de la notation, pas un filtre. Une valeur parmi :
+#   recherche | accepte | evite | indifferent
+preferences:
   fiabilite_eprouvee: recherche
-  documentation_technique: recherche
-  contenu_annonce_entretien_transparence_photos: recherche
+  grand_coffre: recherche
+  historique_entretien_documente: recherche
+  transparence_de_l_annonce: recherche
+  gamme_sportive: evite
 
+# --- Affinite libre ---------------------------------------------------------
 affinite_libre: |
-  Je cherche une voiture familiale type break, suv ou monospace, très fiable 
-  avec un grand coffre et bien équipée pour partir en vacances à 5 avec 3 
-  enfants, avec un budget inférieur à 20 000€.
+  Je cherche un vehicule familial — break, SUV ou monospace — tres fiable,
+  avec un grand coffre et bien equipe pour partir en vacances a cinq avec trois
+  enfants. Je prefere une mecanique eprouvee et un entretien documente a une
+  finition haut de gamme, et je me mefie d'une annonce qui montre peu et dit
+  moins.
 
+# --- Rejets ajoutes par la famille ------------------------------------------
+# Marques ecartees par experience, motorisations ecartees par usage, gabarits
+# ecartes parce qu'ils ne prennent pas la famille.
 rejets_ajoutes:
   - peugeot
   - renault

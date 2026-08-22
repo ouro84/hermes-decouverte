@@ -1,16 +1,16 @@
-# Graph Report - Agent Hermes recherche matching  (2026-08-21)
+# Graph Report - Agent Hermes recherche matching  (2026-08-22)
 
 ## Corpus Check
-- 21 files · ~17,542 words
+- 21 files · ~18,458 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 168 nodes · 171 edges · 22 communities (19 shown, 3 thin omitted)
+- 169 nodes · 172 edges · 22 communities (19 shown, 3 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1dfedb27`
+- Built from commit: `73110e4e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -47,8 +47,8 @@
 6. `Etape()` - 7 edges
 7. `Info()` - 7 edges
 8. `Conventions — non négociables` - 7 edges
-9. `Language` - 6 edges
-10. `L'ordonnancement passe par le cron natif d'Hermès, pas par un script shell` - 6 edges
+9. `Decouverte` - 7 edges
+10. `Language` - 6 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -63,8 +63,8 @@ Cohesion: 0.12
 Nodes (15): Ce projet en une phrase, Contexte projet — Hermès Découverte, Dettes assumées, Documents de référence — à lire avant tout code, Feuille de route, graphify, Objectifs du projet, Options écartées (+7 more)
 
 ### Community 1 - "Deroule"
-Cohesion: 0.11
-Nodes (18): 0. Trouver ta racine, et ton regime, 10. Ajouter au catalogue, 11. Rendre compte, 1. Lire la configuration et composer le profil effectif, 2. Lire le catalogue, 3. Appliquer la regulation du debit, 4. Chercher, 5. Filtrer (+10 more)
+Cohesion: 0.10
+Nodes (19): 0. Trouver ta racine, et ton regime, 10. Ajouter au catalogue, 11. Rendre compte, 1. Lire la configuration et composer le profil effectif, 2. Lire le catalogue, 3. Appliquer la regulation du debit, 4. Chercher, 5. Filtrer (+11 more)
 
 ### Community 2 - "Contraintes d'exécution des skills de ce dépôt"
 Cohesion: 0.22
@@ -135,7 +135,7 @@ Cohesion: 0.50
 Nodes (3): La racine se cherche, elle ne se devine pas, Le régime d'essai, prix de la portabilité, Racine résolue à l'exécution, et régime d'essai sur le poste
 
 ## Knowledge Gaps
-- **98 isolated node(s):** `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi`, `Le catalogue s'écrit en ajout seul`, `Écrire pour un modèle faible` (+93 more)
+- **99 isolated node(s):** `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi`, `Le catalogue s'écrit en ajout seul`, `Écrire pour un modèle faible` (+94 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -145,10 +145,10 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `Contexte projet — Hermès Découverte` connect `Contexte projet — Hermès Découverte` to `Conventions — non négociables`?**
   _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **What connects `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi` to the rest of the system?**
-  _98 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _99 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Contexte projet — Hermès Découverte` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Deroule` be split into smaller, more focused modules?**
-  _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Should `Decouverte` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
