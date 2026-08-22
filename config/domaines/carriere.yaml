@@ -1,0 +1,82 @@
+version: 1
+domaine: carriere
+libelle: Carrière
+famille: opportunites-professionnelles
+archetype: quete
+libelle_candidat: poste
+
+execution:
+  libelle_frequence: tous-les-2-jours-a-9h
+  crontab: "0 9 */2 * *"
+  modele: openrouter/nvidia/glm-5.2
+  fournisseur: openrouter
+  effort: high
+  prompt: >-
+    Execute la skill decouverte avec domaine=carriere. Lis d'abord son SKILL.md
+    en entier et respecte sa contrainte d'execution : aucun execute_code,
+    uniquement les outils de fichier et de recherche web.
+
+identite:
+  affichage: intitule - entreprise - localisation - type_contrat - remuneration
+  champs:
+    - { nom: intitule,          discriminant: true }
+    - { nom: entreprise,        discriminant: true }
+    - { nom: localisation,      discriminant: true }
+    - { nom: type_contrat,      discriminant: false }
+    - { nom: remuneration,      discriminant: false }
+    - { nom: reference_annonce, discriminant: false }
+
+dedoublonnage:
+  max_comparaisons_holistiques: 10
+
+recherche:
+  requetes:
+    - '"Head of Product" OR "Lead Product Manager" Toulouse OR "Full Remote" CDI'
+    - '"Principal Product Manager" OR "Staff PM" France remote OR Toulouse CDI'
+    - '"Product Manager IA" OR "Lead PM" IA SaaS B2B Toulouse OR Remote'
+    - '"Head of Product" OR "Lead PM" Airbus aeronautique Toulouse OR Remote'
+    - '"Lead Product Manager" OR "Product Manager" Orange telecom Remote France OR Toulouse'
+    - '"Lead Product Manager" OR "Head of Product" Healthtech OR Spatiale OR Deeptech OR Foodtech Remote France'
+  sites_privilegies:
+    - welcometothejungle.com
+    - linkedin.com
+    - apec.fr
+    - fr.indeed.com
+  max_recherches: 20
+  max_candidats: 40
+
+disponibilite:
+  langues: [fr, en]
+
+rejets_ajoutes: []
+
+axes:
+  - nom: adequation_role_et_seniorite
+    poids: 25
+    note: Correspondance avec les rôles cibles (Head of Product, Lead PM, Principal PM, PM IA/Innovation) et niveau d'expérience/séniorité (10+ ans).
+
+  - nom: localisation_et_modalites
+    poids: 20
+    note: Positionnement par rapport à la localisation (Toulouse/Hybride ou Full Remote France/Europe) et pertinence des modalités de travail.
+
+  - nom: maturite_produit_et_orga
+    poids: 15
+    note: Clarté du périmètre, maturité agile, culture produit et autonomie des équipes.
+
+  - nom: secteur_et_technologie
+    poids: 15
+    note: Adéquation avec les secteurs cibles (SaaS B2B, Aéro/Spatial, Santé/Healthtech, Jeux vidéo, Sport/Sporttech, Food/Foodtech, Telecom) et ouverture IA.
+
+  - nom: package_et_remuneration
+    poids: 10
+    note: Alignement avec la fourchette budgétaire cible (60k€ - 80k€) si renseigné ou estimable (sans rejet bloquant si absent).
+
+  - nom: affinite_libre
+    poids: 15
+    note: Jugement d'ensemble à partir du paragraphe affinité libre hérité (profil, superpouvoir de structuration).
+
+envoi:
+  seuil: 70
+  max_candidats_envoyes: 5
+  regulation: absorbe
+  stock_plafond: 10
