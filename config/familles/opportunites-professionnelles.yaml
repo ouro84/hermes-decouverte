@@ -1,0 +1,32 @@
+version: 1
+famille: opportunites-professionnelles
+libelle: Opportunités Professionnelles
+archetype_par_defaut: quete
+
+tonalite:
+  maturite_entreprise_min: 2
+  taille_structure_min: 2
+  exigence_deplacement_max: 2
+  reputation_entreprise_min: 3
+
+narration:
+  clarite_perimetre_et_moyens: recherche
+  orientation_impact_et_delivery: accepte
+  acculturation_ia_et_outils: accepte
+  ambiguite_role: evite
+  maturite_agile: recherche
+  culture_entreprise: accepte
+  respect_salarie: recherche
+
+affinite_libre: |
+  Ingénieur ENSAM & Master VR/AR avec 10 ans d'expérience en Product Management et QA (notamment SaaS B2B et environnement complexe/industriel), mon superpouvoir est de structurer le flou organisationnel et la complexité technique pour en faire des produits fiables, scalables et orientés impact. Je m'épanouis dans un environnement responsabilisant avec une maturité produit et agile réelle, où je peux apporter de la structure, aligner les équipes et exploiter les outils modernes (IA/vibe-coding/agents) pour accélérer la livraison.
+
+rejets_ajoutes:
+  - startup_early_stage
+  - stage
+  - alternance
+  - benevolat
+  - esn_prestation
+  - ssii
+  - freelance
+  - cdd
