@@ -30,7 +30,7 @@ langues:
 # Sert a calibrer l'ampleur de ce qui est propose : un recit de 40 tomes, une
 # formation de six mois, un chantier de week-end.
 temps:
-  heures_loisirs_par_semaine: 6
+  heures_loisirs_par_semaine: 10
 
 # --- Rejets absolus universels ----------------------------------------------
 # Elimination avant scoring, TOUS domaines confondus. A garder quasi vide :

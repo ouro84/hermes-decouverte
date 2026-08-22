@@ -1,0 +1,90 @@
+version: 1
+domaine: randonnee
+libelle: Randonnées
+famille: sorties-plein-air
+
+archetype: flux
+libelle_candidat: rando
+
+execution:
+  libelle_frequence: mensuel-le-2
+  crontab: "0 10 2 * *"
+  modele: null
+  fournisseur: null
+  effort: null
+  prompt: >-
+    Execute la skill decouverte avec domaine=randonnee. Lis d'abord son SKILL.md
+    en entier et respecte sa contrainte d'execution : aucun execute_code,
+    uniquement les outils de fichier et de recherche web.
+
+identite:
+  affichage: nom
+  champs:
+    - { nom: nom,               discriminant: true }
+    - { nom: commune,           discriminant: true }
+    - { nom: distance_exacte,   discriminant: true }
+    - { nom: denivele,          discriminant: false }
+    - { nom: zone,              discriminant: false }
+
+dedoublonnage:
+  max_comparaisons_holistiques: 10
+
+recherche:
+  requetes:
+    - "randonnée facile enfants forêt toulouse"
+    - "balade boucle ombragée lac toulouse moins d'une heure"
+    - "chemin de randonnée plat balisé haute garonne"
+    - "promenade nature poussette ou portage toulouse"
+    - "petite randonnée ruisseau et prairie près de toulouse"
+  sites_privilegies:
+    - visorando.com
+    - komoot.com
+    - randoxygene.org
+    - strava.com
+    - garmin.com
+  max_recherches: 15
+  max_candidats: 5
+
+disponibilite:
+  langues: [fr, en]
+  temps_trajet_max_minutes: 60
+  distance_max_km: 10
+  denivele_max_m: 100
+
+rejets_ajoutes:
+  - zones_de_chasse_risquee
+
+axes:
+  - nom: interet_paysager
+    poids: 20
+    note: Diversité des décors (forêt, lac, ruisseau, vues) et beauté du site.
+
+  - nom: securite_et_balisage
+    poids: 20
+    note: Sentier propre, balisage clair, absence de passages risqués.
+
+  - nom: interet_enfants
+    poids: 10
+    note: Aspect ludique, curiosités sur le parcours, motivation pour les petits.
+
+  - nom: effort_et_format
+    poids: 15
+    note: Durée inférieure à 2h, distance < 10km et dénivelé adapté (<100m).
+
+  - nom: confort_de_marche
+    poids: 20
+    note: Qualité du chemin, ombrage, très peu de route goudronnée.
+
+  - nom: affinite_libre
+    poids: 15
+    note: Jugement d'ensemble sur le profil familial (portage, accessibilité).
+
+envoi:
+  seuil: 70
+  max_candidats_envoyes: 5
+  regulation: absorbe
+  stock_plafond: 10
+
+suivi:
+  statuts_surveilles: [en-cours, terminee]
+  max_candidats_reverifies: 20
