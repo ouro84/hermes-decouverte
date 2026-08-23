@@ -14,6 +14,11 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
   - Verrou par fichier, relecture **juste avant** d'écrire, `rename` atomique, et copie `.bak` avant chaque écriture. La fenêtre de collision avec un ajout de l'agent a été mesurée : une ligne perdue sur dix ajouts avant la relecture tardive, **zéro sur soixante** après.
   - `retenue` exige une confirmation qui énonce la conséquence. C'est le seul statut dont l'effet est irréversible sans geste.
   - Nouveau contrôle de santé : **quête gagnée** — un `retenue` posé mais pas encore constaté par le run. Sans lui, la page affichait « en service » alors que la décision était prise.
+- **Les actions du tableau de bord**, par une file de fichiers : chercher maintenant, re-proposer les candidats en sommeil, reprendre un job en pause, réveiller une quête close. Le tableau de bord tourne dans un autre conteneur — ni `hermes`, ni socket Docker, et il n'en aura pas.
+  - `scripts/executer-demandes.py`, job `--no-agent` chaque minute, ramasse les demandes et appelle `cron.jobs.trigger_job`. **Il ne lance aucun run lui-même** : `trigger_job` ne fait que poser `next_run_at`, c'est l'ordonnanceur qui déclenche. Un run dure de dix à quarante minutes ; un script d'une minute qui l'attendrait bloquerait la file.
+  - Un second job par domaine porte la re-proposition, avec le modèle du domaine — ce qui compte pour `carriere` et son modèle non entraînant (ADR 0011).
+  - Le réveil d'une quête retire le témoin **et** repasse le candidat retenu en `proposee`. L'un sans l'autre ne sert à rien : le run suivant reconstaterait le statut et redéposerait le témoin.
+  - Déclencher une recherche sur un job en pause le remet en service — `trigger_job` efface `paused_at`. Le bouton le dit avant de l'envoyer.
 - `deploiement/deployer.py --tableau` : saut 4, porte le tableau de bord et reconstruit son conteneur. Hors du déroulé par défaut — reconstruire une image à chaque déploiement de configuration coûterait des minutes pour rien.
 
 ### Fixed

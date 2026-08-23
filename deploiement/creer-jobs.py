@@ -34,8 +34,25 @@ PREFIXE_NOM = "decouverte"
 # script seul, sans modele -- il n'y a rien a rediger, la skill l'a deja fait.
 # Sortie vide = silence, donc un passage sans envoi ne notifie rien.
 NOM_POSTEUR = "decouverte mise a la poste"
-CRONTAB_POSTEUR = "0 8 * * *"
+CRONTAB_POSTEUR = "0 * * * *"
 SCRIPT_POSTEUR = "poster-decouverte.py"
+
+# Le ramasseur des demandes du tableau de bord. Chaque minute, sans modele :
+# il ne fait que poser `next_run_at`, l'ordonnanceur declenche.
+NOM_DEMANDES = "decouverte demandes"
+CRONTAB_DEMANDES = "* * * * *"
+SCRIPT_DEMANDES = "executer-demandes.py"
+
+# Un second job par domaine, pour la re-proposition.
+#
+# Son horaire est le 29 fevrier a 3 h : une date valide que croniter accepte,
+# et qui ne revient qu'une annee sur quatre. Le job n'existe donc en pratique
+# que pour etre declenche a la main, tout en portant le modele du domaine —
+# ce qui compte pour `carriere`, dont l'ADR 0011 exige un modele non
+# entrainant. Les deux alternatives ont ete ecartees : `hermes -z` ignore
+# `-m` et serait reparti sur le modele global gratuit, et un job en pause ne
+# reste pas en pause puisque `trigger_job` le reveille au passage.
+CRONTAB_REPROPOSE = "0 3 29 2 *"
 
 
 def jobs_existants() -> str:
@@ -91,6 +108,64 @@ def creer(domaine: str, execution: dict) -> bool:
     return True
 
 
+def creer_repropose(domaine: str, execution: dict) -> bool:
+    """Cree le job de re-proposition d'un domaine. Rend True s'il a ete cree."""
+    prompt = (execution.get("prompt") or "").strip()
+    if not prompt:
+        return False
+
+    # Meme prompt que le run normal, plus le mode. La skill lit `mode=repropose`
+    # et rouvre les candidats en sommeil au lieu d'en chercher de nouveaux.
+    prompt = prompt.replace(f"domaine={domaine}", f"domaine={domaine} mode=repropose", 1)
+
+    argv = [
+        "hermes", "cron", "create", CRONTAB_REPROPOSE, prompt,
+        "--name", f"{PREFIXE_NOM} {domaine} repropose",
+        "--skill", "decouverte",
+        "--deliver", "local",
+    ]
+
+    modele = execution.get("modele")
+    if modele:
+        argv += ["--model", modele]
+    fournisseur = execution.get("fournisseur")
+    if fournisseur:
+        argv += ["--provider", fournisseur]
+    effort = execution.get("effort")
+    if effort:
+        argv += ["--reasoning-effort", effort]
+
+    issue = subprocess.run(argv, capture_output=True, text=True)
+    if issue.returncode != 0:
+        print(f"  ! {domaine} : re-proposition non creee -- {issue.stderr.strip()}")
+        return False
+
+    print(f"  + {domaine} : job de re-proposition cree, declenchable a la main")
+    return True
+
+
+def creer_ramasseur(deja: str) -> bool:
+    """Cree le job qui ramasse les demandes du tableau de bord."""
+    if NOM_DEMANDES in deja:
+        print("  = demandes : job deja present, inchange")
+        return False
+
+    argv = [
+        "hermes", "cron", "create", CRONTAB_DEMANDES,
+        "--name", NOM_DEMANDES,
+        "--script", SCRIPT_DEMANDES,
+        "--no-agent",
+        "--deliver", "local",
+    ]
+    issue = subprocess.run(argv, capture_output=True, text=True)
+    if issue.returncode != 0:
+        print(f"  ! demandes : creation echouee -- {issue.stderr.strip()}")
+        return False
+
+    print(f"  + demandes : job cree, horaire {CRONTAB_DEMANDES}")
+    return True
+
+
 def creer_posteur(deja: str) -> bool:
     """Cree le job unique qui poste les envois. Rend True s'il a ete cree."""
     if NOM_POSTEUR in deja:
@@ -134,12 +209,20 @@ def main() -> int:
             print(f"  ! {domaine} : YAML illisible -- {erreur}")
             continue
 
+        execution = config.get("execution") or {}
+
         if f"{PREFIXE_NOM} {domaine}" in deja:
             print(f"  = {domaine} : job deja present, inchange")
-            continue
-
-        if creer(domaine, config.get("execution") or {}):
+        elif creer(domaine, execution):
             crees += 1
+
+        if f"{PREFIXE_NOM} {domaine} repropose" in deja:
+            print(f"  = {domaine} : re-proposition deja presente, inchangee")
+        elif creer_repropose(domaine, execution):
+            crees += 1
+
+    if creer_ramasseur(deja):
+        crees += 1
 
     if creer_posteur(deja):
         crees += 1

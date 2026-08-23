@@ -468,6 +468,19 @@ select.statut:hover { border-color: var(--accent); }
 
 .sortant { opacity: .25; transition: opacity .5s ease; }
 
+.etat-action {
+  margin: 0;
+  min-height: 16px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--encre-douce);
+}
+
+.etat-action.bon { color: var(--calme); }
+.etat-action.mauvais { color: var(--critique); }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+
 .lien-fiche {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 11px;
