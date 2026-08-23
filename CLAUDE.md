@@ -60,7 +60,7 @@ Un deuxième domaine ne doit coûter qu'une interview. Toute la mécanique — r
 | Modèles | OpenRouter, paliers gratuits, chaîne de repli | voir `config.yaml` du profil Hermès |
 | Configuration | YAML, clés en français | — |
 | Déploiement | Python (`deploiement/deployer.py`), `scp` vers `nas-hermes` | — |
-| Tableau de bord (jalon 5) | conteneur Docker sur le NAS, servi en LAN et par Tailscale | stack à décider |
+| Tableau de bord (jalon 5) | conteneur Docker sur le NAS, Python + FastAPI + Jinja2, port 50009 | LAN et Tailscale |
 | Graphe de connaissance | graphify | 0.9.16 |
 
 NAS : QNAP TS-X53D, Celeron J4125 x86_64, ~11 Go utilisables dont 4 pris par Hermès. Docker 27.1.2, Compose v2 par Container Station.
@@ -89,7 +89,12 @@ scripts/
 deploiement/
   deployer.py                  trois sauts : poste, NAS, scripts et jobs
   creer-jobs.py                cree les jobs, execute dans le conteneur
-tableau-de-bord/               jalon 5
+tableau-de-bord/
+  Dockerfile, compose.yaml     conteneur, port 50009, user 1000:100
+  app/lecture.py               YAML, catalogues, jobs.json, temoins, fiches
+  app/sante.py                 les controles de sante, un par regle
+  app/principal.py             les routes
+  app/gabarits/, app/statique/ rendu
 docs/adr/
 ```
 
@@ -105,7 +110,7 @@ Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/<d
 | 2 | Modèle de données : trois niveaux, identité, catalogue, gabarit d'envoi | fait |
 | 3 | Skill `decouverte` en archétype `flux`, puis graphify | fait — trois essais, format et arithmétique validés le 2026-08-21 |
 | 4 | `decouverte-setup`, déployeur, mise à la poste : **en service, chaîne mail prouvée le 2026-08-22**. `decouverte-bilan` écrite mais jamais exécutée — elle exige huit statuts posés, il y en a zéro | en cours |
-| 5 | Tableau de bord : conteneur NAS, une vue par domaine, édition des statuts | à faire |
+| 5 | Tableau de bord : accueil en état de santé et vue par domaine **en service le 2026-08-23, en lecture seule**. Reste l'écriture des statuts, les actions, et la file de demandes | en cours |
 
 L'archétype `quete` **est implémenté** depuis le 2026-08-22 : témoin `dormant`, étape 2 bis du run, envoi de clôture, régulation forcée à `absorbe`, pas de bloc `suivi` (ADR 0007, révision). Le cron n'est pas éteint — une skill de cron ne peut pas appeler `hermes cron delete` — c'est le run qui se neutralise en deux lectures.
 
@@ -190,6 +195,9 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
   ```
 - **`-m` et `--provider` sont ignorés en mode `-z`.** Testé en nom nu, en alias et en forme `openrouter/...` : le run part toujours sur le modèle par défaut du profil. Pour essayer un autre modèle depuis le poste, il faut changer ce défaut.
 - **L'alias SSH `nas-hermes` ne déclare pas d'`IdentityFile`.** Sans `-i ~/.ssh/id_ed25519_qnap`, `ssh` essaie les clés par défaut, échoue, bascule sur le mot de passe et **reste bloqué** à attendre une saisie. Tout appel automatisé passe `-i` et `-o BatchMode=yes`.
+- **`python:3.12-slim` n'embarque pas la base des fuseaux.** `ZoneInfo("Europe/Paris")` lève au démarrage, et Windows fait pareil. Le paquet `tzdata` la fournit — il est dans `requirements.txt` du tableau de bord, et le code retombe sur le fuseau système plutôt que de refuser de démarrer.
+- **`docker compose` par SSH sur QTS a besoin d'un `HOME` accessible.** Le shell SSH pointe `HOME` sur `/share/homes/arnaud`, que la CLI docker ne peut pas créer : elle échoue en `mkdir … permission denied` avant même de parler au démon. Préfixer `HOME=/tmp DOCKER_CONFIG=/tmp/.docker`.
+- **`subprocess.run(text=True)` décode avec le codec de la console Windows.** La sortie d'un `docker build` le fait tomber en `UnicodeDecodeError` avant qu'on ait lu le résultat. Toujours passer `encoding="utf-8", errors="replace"`.
 - **PowerShell 5.1 lit l'UTF-8 sans BOM comme de l'ANSI.** Aucun caractère non-ASCII dans un `.ps1` — pas même un tiret cadratin, qui ressort en `â€”`.
 - **Le cron natif d'Hermès tourne sur le NAS** et sait exécuter une skill : c'est lui qui ordonnance la découverte (ADR 0009). Le `PLAN.md:2151` du projet *Hermes NAS*, qui l'écarte comme « non documenté », est périmé — la veille elle-même y a migré.
 - **Le partage SMB du NAS n'est pas monté sur le poste.** `\\KNAS\Container` répond mais refuse l'accès (erreur système 5). Le tableau de bord du jalon 5 contourne le problème en servant le fichier depuis le NAS plutôt qu'en le partageant.

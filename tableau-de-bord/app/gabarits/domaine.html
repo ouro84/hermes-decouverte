@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block titre %}{{ domaine.nom }} — Panneau Découverte{% endblock %}
+
+{% macro fiche_depliee(candidat) %}
+  {% set fiche = fiches.get(candidat.url) %}
+  <details class="depli">
+    <summary>Fiche</summary>
+    <div class="depli-corps">
+      {% if candidat.notes_axes %}
+        <div class="axes">
+          {% for axe, note in candidat.notes_axes %}<b>{{ axe }}</b> {{ note }}{% if not loop.last %} · {% endif %}{% endfor %}
+          {% if candidat.score is not none %} — <b>{{ candidat.score }}/100</b>{% endif %}
+        </div>
+      {% endif %}
+      {% if fiche %}
+        {{ fiche.corps_html | safe }}
+        <div class="pied">
+          <span class="frequence">Envoi du {{ fiche.date_envoi }}</span>
+          {% if candidat.url %}<a class="lien-fiche" href="{{ candidat.url }}" rel="noreferrer">Source</a>{% endif %}
+        </div>
+      {% else %}
+        <p>
+          Aucune fiche retrouvée pour ce candidat. L'envoi qui l'a proposé a été supprimé,
+          ou il date d'avant le nommage horodaté.
+          {% if candidat.url %}<a class="lien-fiche" href="{{ candidat.url }}" rel="noreferrer">Ouvrir la source</a>{% endif %}
+        </p>
+      {% endif %}
+    </div>
+  </details>
+{% endmacro %}
+
+{% block contenu %}
+<header class="bandeau">
+  <div class="fil"><a href="/">Panneau</a> / {{ domaine.nom }}</div>
+  <h1>{{ domaine.libelle }}</h1>
+  <div class="resume">
+    <span>{{ catalogue.candidats | length }} au catalogue</span>
+    <span><b>{{ catalogue.en_attente | length }}</b> en attente</span>
+    {% if catalogue.perimes %}<span class="moyen">{{ catalogue.perimes | length }} périmés</span>{% endif %}
+    {% if catalogue.meilleur_en_attente is not none %}<span>meilleur <b>{{ catalogue.meilleur_en_attente }}</b></span>{% endif %}
+    {% if catalogue.lignes_ignorees %}<span class="moyen">{{ catalogue.lignes_ignorees }} ligne(s) illisible(s)</span>{% endif %}
+  </div>
+</header>
+
+<div class="fiche-domaine">
+
+  <div class="barre-domaine">
+    <div class="nom">
+      <h3>{{ domaine.nom }}</h3>
+      <span class="archetype">{{ "quête" if domaine.archetype == "quete" else "flux" }} · {{ domaine.libelle_candidat }}</span>
+      <span class="temoin {{ vue.classe_temoin }}">{{ vue.temoin }}</span>
+    </div>
+  </div>
+
+  {% if vue.diagnostic %}
+    <p class="diagnostic">{{ vue.diagnostic }}</p>
+  {% endif %}
+
+  <div class="reglages">
+    <span>Seuil <b>{{ domaine.seuil }}</b></span>
+    <span>Envoi <b>{{ domaine.max_envoyes }} max</b></span>
+    <span>Régulation <b>{{ domaine.regulation }}</b></span>
+    <span>Quota du prochain run <b {% if vue.quota == 0 %}class="attention"{% endif %}>{{ vue.quota }}</b></span>
+    <span>Péremption <b>{{ domaine.peremption_jours ~ " j" if domaine.peremption_jours else "aucune" }}</b></span>
+    <span>Modèle <b>{{ domaine.modele or "global" }}</b></span>
+    <span>{{ vue.frequence }}</span>
+  </div>
+
+  <div class="tri">
+    <span class="intitule">Statut</span>
+    {% for nom_statut in domaine.statuts %}
+      <a class="puce {{ 'actif' if statut == nom_statut }}"
+         href="/d/{{ domaine.nom }}?statut={{ nom_statut }}&ordre={{ ordre }}">
+        {{ nom_statut }} <span class="nombre">{{ comptes[nom_statut] }}</span>
+      </a>
+    {% endfor %}
+    {% if comptes.perimes %}
+      <a class="puce {{ 'actif' if statut == 'perimes' }}"
+         href="/d/{{ domaine.nom }}?statut=perimes&ordre={{ ordre }}">
+        périmés <span class="nombre">{{ comptes.perimes }}</span>
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="tri">
+    <span class="intitule">Ordre</span>
+    {% for cle, libelle in ordres.items() %}
+      <a class="puce {{ 'actif' if ordre == cle }}"
+         href="/d/{{ domaine.nom }}?statut={{ statut }}&ordre={{ cle }}">{{ libelle }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="liste-candidats">
+    {% if not candidats %}
+      <p class="absent">Aucun candidat dans « {{ statut }} ».</p>
+    {% else %}
+
+      <div class="table-enveloppe">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ domaine.libelle_candidat | capitalize }}</th>
+              <th>Score</th>
+              <th>Proposé</th>
+              <th>Statut</th>
+              <th>Commentaire</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for candidat in candidats %}
+              <tr class="{{ 'perime' if candidat.perime }}">
+                <td>
+                  <div class="candidat-nom">{{ afficher(domaine, candidat) }}</div>
+                  {% if candidat.perime %}<div class="candidat-meta">périmée</div>{% endif %}
+                  {{ fiche_depliee(candidat) }}
+                </td>
+                <td>
+                  <span class="score {{ 'haut' if candidat.score is not none and candidat.score >= 80 }}">
+                    {{ candidat.score if candidat.score is not none else "—" }}<span class="sur">/100</span>
+                  </span>
+                </td>
+                <td class="date-cell">{{ candidat.date_ajout }}</td>
+                <td><span class="statut-fige">{{ candidat.statut }}</span></td>
+                <td class="date-cell">{{ candidat.commentaire or "—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="candidats-tel">
+        {% for candidat in candidats %}
+          <article class="candidat-carte {{ 'perime' if candidat.perime }}">
+            <div class="haut">
+              <div>
+                <div class="candidat-nom">{{ afficher(domaine, candidat) }}</div>
+                <div class="candidat-meta">{{ candidat.date_ajout }}{% if candidat.perime %} · périmée{% endif %}</div>
+              </div>
+              <span class="score {{ 'haut' if candidat.score is not none and candidat.score >= 80 }}">
+                {{ candidat.score if candidat.score is not none else "—" }}<span class="sur">/100</span>
+              </span>
+            </div>
+            {% if candidat.commentaire %}<p class="diagnostic">{{ candidat.commentaire }}</p>{% endif %}
+            {{ fiche_depliee(candidat) }}
+            <div class="bas">
+              <span class="statut-fige">{{ candidat.statut }}</span>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+    {% endif %}
+  </div>
+
+</div>
+
+<p class="note">
+  <b>Lecture seule pour l'instant.</b> Poser un statut, écrire un commentaire et déclencher un run
+  arrivent aux étapes suivantes. Rien de ce qui s'affiche ici n'a été écrit par le tableau de bord.
+</p>
+{% endblock %}

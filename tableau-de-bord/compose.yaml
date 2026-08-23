@@ -1,0 +1,25 @@
+# Deploye par le saut 4 de `deploiement/deployer.py`.
+#
+# Le volume est le MEME repertoire que celui monte par Hermes : une seule
+# source de verite, aucune synchronisation (ADR 0008). Chemin hote ici,
+# `/opt/data` dans le conteneur — confondre les deux donne un
+# "No such file or directory" sur un fichier pourtant depose.
+#
+# Port 50009 : verifie libre le 2026-08-23, rien n'ecoute entre 50000 et 50100.
+# Tailscale tourne en reseau `host` sur ce NAS, donc un port lie sur l'hote est
+# joignable par le tailnet sans rien de plus.
+
+services:
+  tableau-de-bord:
+    build: .
+    image: decouverte-tableau-de-bord:latest
+    container_name: decouverte-tableau-de-bord
+    restart: unless-stopped
+    user: "1000:100"
+    environment:
+      TZ: Europe/Paris
+      RACINE_DECOUVERTE: /opt/data
+    volumes:
+      - /share/CACHEDEV1_DATA/Container/hermes/data:/opt/data
+    ports:
+      - "50009:8000"

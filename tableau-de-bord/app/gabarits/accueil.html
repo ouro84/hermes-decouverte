@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block contenu %}
+<header class="bandeau">
+  <h1>Panneau Découverte</h1>
+  <div class="resume">
+    <span><b>{{ resume.total }}</b> domaine{{ "s" if resume.total > 1 }}</span>
+    {% if resume.critiques %}<span class="mauvais">{{ resume.critiques }} en défaut</span>{% endif %}
+    {% if resume.alertes %}<span class="moyen">{{ resume.alertes }} à surveiller</span>{% endif %}
+    {% if resume.dormants %}<span><b>{{ resume.dormants }}</b> quête{{ "s" if resume.dormants > 1 }} close{{ "s" if resume.dormants > 1 }}</span>{% endif %}
+    {% if not resume.critiques and not resume.alertes %}<span>rien à signaler</span>{% endif %}
+    {% if resume.prochain_domaine %}
+      <span>prochain run <b>{{ resume.prochain_domaine }}</b>, {{ resume.prochain_moment }}</span>
+    {% endif %}
+  </div>
+</header>
+
+<div class="tri">
+  <span class="intitule">Ordre</span>
+  {% for cle, libelle in ordres.items() %}
+    <a class="puce {{ 'actif' if ordre == cle }}" href="/?ordre={{ cle }}">{{ libelle }}</a>
+  {% endfor %}
+</div>
+
+{% if vues %}
+  <div class="grille">
+    <ul>
+      {% for vue in vues %}
+        <li>{% include "_carte_domaine.html" %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% else %}
+  <p class="note">
+    <b>Aucun domaine déployé.</b> Le tableau de bord liste <code>decouverte/domaines/*.yaml</code>
+    à chaque affichage — il n'y a rien à y trouver pour l'instant. Un domaine déployé apparaît
+    au chargement suivant, sans redémarrage.
+  </p>
+{% endif %}
+{% endblock %}
