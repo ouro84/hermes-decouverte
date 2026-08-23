@@ -57,6 +57,7 @@ vide : pas de section. Hors quota, sans score.>
 
 - Le titre d'une fiche dit **ce qu'est le candidat**, pas ce qu'il promet. Aucun superlatif, aucun enthousiasme de facade.
 - Toujours le lien de la source. Une affirmation sans lien n'a rien a faire la.
+- **Le lien mene a une version lisible.** Une des langues du profil, jamais l'edition d'origine dans un alphabet qu'Arnaud ne lit pas. La version d'origine se cite dans « Ou le trouver », si elle apporte quelque chose.
 - **Ne jamais rapporter un fait non lu.** Si le resume de recherche ne suffit pas, ouvrir la page.
 - **Ce qui coince** n'est pas facultatif. Une fiche sans point faible est une fiche qui n'a pas ete evaluee.
 - **La ligne de notes doit expliquer le score.** Le lecteur doit pouvoir refaire l'addition. Une fiche qui affiche 95 avec un axe a 3/5 est fausse — c'est le score qu'il faut corriger, pas la note.
