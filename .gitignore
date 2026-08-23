@@ -19,3 +19,5 @@ graphify-out/.graphify_python
 # Système
 Thumbs.db
 desktop.ini
+__pycache__/
+*.pyc

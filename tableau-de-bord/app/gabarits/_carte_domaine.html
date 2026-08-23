@@ -1,0 +1,27 @@
+<article class="domaine {{ vue.niveau }}">
+  <div class="entete">
+    <div class="nom">
+      <h2>{{ vue.domaine.nom }}</h2>
+      <span class="archetype">{{ "quête" if vue.domaine.archetype == "quete" else "flux" }}</span>
+    </div>
+    <span class="temoin {{ vue.classe_temoin }}">{{ vue.temoin }}</span>
+  </div>
+
+  {% if vue.diagnostic %}
+    <p class="diagnostic">{{ vue.diagnostic }}</p>
+  {% endif %}
+
+  <dl class="mesures">
+    {% for mesure in vue.mesures %}
+      <div>
+        <dt>{{ mesure.intitule }}</dt>
+        <dd class="{{ mesure.classe }}">{{ mesure.valeur }}</dd>
+      </div>
+    {% endfor %}
+  </dl>
+
+  <div class="pied">
+    <span class="frequence">{{ vue.frequence }}</span>
+    <a class="ouvrir" href="/d/{{ vue.domaine.nom }}">Ouvrir</a>
+  </div>
+</article>

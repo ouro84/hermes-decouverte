@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}{{ code }} — Panneau Découverte{% endblock %}
+
+{% block contenu %}
+<header class="bandeau">
+  <div class="fil"><a href="/">Panneau</a></div>
+  <h1>{{ code }}</h1>
+</header>
+
+<p class="note">{{ detail }}</p>
+{% endblock %}

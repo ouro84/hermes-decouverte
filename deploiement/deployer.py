@@ -72,6 +72,7 @@ NAS_DECOUV = f"{NAS_DATA}/decouverte"
 NAS_SKILLS = f"{NAS_DATA}/skills/decouverte"
 NAS_LOCAL_BIN = f"{NAS_DATA}/local/bin"   # user-owned, jamais distribue
 NAS_SCRIPTS = f"{NAS_DATA}/scripts"       # la ou le cron natif resout --script
+NAS_TABLEAU = f"{NAS_DATA}/local/tableau-de-bord"
 
 # Chemins vus DEPUIS LE CONTENEUR : /opt/data y est le montage de NAS_DATA.
 # Les chemins hotes ci-dessus servent a scp ; celui-ci a docker exec. Confondre
@@ -102,8 +103,14 @@ class Echec(Exception):
 
 
 def lancer(argv, quoi, tolerant=False):
-    """Execute une commande sans passer par un shell : aucun echappement."""
-    issue = subprocess.run(argv, capture_output=True, text=True)
+    """Execute une commande sans passer par un shell : aucun echappement.
+
+    `encoding` explicite : sans lui, Python decode avec le codec de la console
+    Windows (cp1252) et la sortie d'un `docker build` le fait tomber en
+    UnicodeDecodeError avant meme qu'on ait pu lire le resultat.
+    """
+    issue = subprocess.run(argv, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
     if issue.returncode != 0 and not tolerant:
         detail = (issue.stderr or issue.stdout).strip()
         raise Echec(f"{quoi} : code {issue.returncode}\n   {detail}")
@@ -114,10 +121,11 @@ def ssh(commande, quoi, tolerant=False):
     return lancer(["ssh", *SSH_OPTS, "-p", NAS_PORT, NAS_ALIAS, commande], quoi, tolerant)
 
 
-def scp(sources, cible, quoi, tolerant=False):
+def scp(sources, cible, quoi, tolerant=False, recursif=False):
     sources = [str(s) for s in sources]
-    return lancer(["scp", *SSH_OPTS, "-P", NAS_PORT, *sources, f"{NAS_ALIAS}:{cible}"],
-                  quoi, tolerant)
+    recursion = ["-r"] if recursif else []
+    return lancer(["scp", *SSH_OPTS, *recursion, "-P", NAS_PORT, *sources,
+                   f"{NAS_ALIAS}:{cible}"], quoi, tolerant)
 
 
 def domaines():
@@ -299,6 +307,52 @@ def deployer_jobs(simulation):
         info(ligne)
 
 
+# --- Saut 4 : le tableau de bord ----------------------------------------------
+# Volontairement HORS du deroule par defaut : reconstruire une image a chaque
+# deploiement de configuration couterait des minutes sur un Celeron pour rien.
+# Il se demande : `--tableau`.
+#
+# Le code va sous `local/`, user-owned, jamais emporte par la distribution de
+# profil — meme regle que `creer-jobs.py`.
+def deployer_tableau(simulation):
+    etape("Saut 4 - tableau de bord sur le NAS")
+
+    source = DEPOT / "tableau-de-bord"
+    if not source.is_dir():
+        raise Echec(f"Source introuvable : {source}")
+
+    # HOME et DOCKER_CONFIG forces : le shell SSH de QTS pointe HOME sur un
+    # repertoire que la CLI docker ne peut pas creer, et elle echoue avant meme
+    # de parler au demon — « mkdir .../homes/arnaud: permission denied ».
+    compose = (f"HOME=/tmp DOCKER_CONFIG=/tmp/.docker "
+               f"{NAS_DOCKER} compose --project-directory '{NAS_TABLEAU}' "
+               f"-f '{NAS_TABLEAU}/compose.yaml' up -d --build")
+
+    if simulation:
+        info(f"scp -r : tableau-de-bord/ -> {NAS_TABLEAU}/")
+        info(f"ssh : {compose}")
+        return
+
+    # rm -rf avant copie : un fichier retire du depot doit disparaitre de
+    # l'image, sinon un ancien gabarit continue de servir.
+    ssh(f"rm -rf '{NAS_TABLEAU}' && mkdir -p '{NAS_TABLEAU}'", "Preparation du repertoire")
+
+    a_porter = [source / "Dockerfile", source / "compose.yaml",
+                source / "requirements.txt", source / "app"]
+    scp(a_porter, f"{NAS_TABLEAU}/", "Envoi du tableau de bord", recursif=True)
+    info(f"-> {NAS_TABLEAU}/")
+
+    issue = ssh(compose, "Construction et demarrage du conteneur")
+    for ligne in (issue.stdout + issue.stderr).splitlines()[-6:]:
+        info(ligne)
+
+    controle = ssh(f"{NAS_DOCKER} ps --filter name=decouverte-tableau-de-bord "
+                   f"--format '{{{{.Status}}}} — {{{{.Ports}}}}'", "Controle du conteneur",
+                   tolerant=True)
+    for ligne in controle.stdout.splitlines():
+        info(ligne)
+
+
 # --- Rapatriement : NAS -> depot, en LECTURE SEULE ----------------------------
 # `decouverte-bilan` doit lire les catalogues, qui vivent sur le NAS, alors
 # qu'il ecrit la configuration, qui vit ici. Cette copie de travail comble
@@ -353,6 +407,8 @@ def main():
     analyseur.add_argument("--config-seulement", action="store_true")
     analyseur.add_argument("--skills-nas", action="store_true",
                            help="porte les skills sur le NAS par scp, sans attendre la synchro")
+    analyseur.add_argument("--tableau", action="store_true",
+                           help="porte le tableau de bord et reconstruit son conteneur")
     analyseur.add_argument("--simulation", action="store_true",
                            help="montre sans rien ecrire")
     analyseur.add_argument("--rapatrier", action="store_true",
@@ -365,6 +421,8 @@ def main():
     try:
         if args.rapatrier:
             rapatrier_catalogues(args.simulation)
+        elif args.tableau:
+            deployer_tableau(args.simulation)
         elif args.skills_nas:
             deployer_skills(args.simulation)
             deployer_skills_nas(args.simulation)

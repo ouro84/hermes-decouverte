@@ -4,6 +4,14 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 
 ## [Unreleased]
 
+### Added
+- **Tableau de bord, jalon 5 — première tranche, en lecture seule.** Conteneur sur le NAS, port 50009, joignable en LAN et par le tailnet. Deux écrans : une page d'accueil qui est un **état de santé** du dispositif, et une vue par domaine. Python, FastAPI, Jinja2, aucun framework JS, aucun build.
+  - La page d'accueil croise trois sources que rien ne croisait : la configuration, les catalogues, et `cron/jobs.json`. Neuf contrôles, vérifiés un par un sur une copie : job absent, job en pause, dernier run en échec, somme des poids ≠ 100, YAML illisible, famille introuvable, quête dormante, majorité de périmés, quota du prochain run à zéro. Un domaine sain n'affiche aucun diagnostic — le silence est l'état normal.
+  - Aucun registre de domaines : la page liste `domaines/*.yaml` à chaque affichage, un domaine déployé apparaît au chargement suivant sans redémarrage.
+  - Vue d'un domaine : filtre par statut avec compteurs, périmés à part et toujours en fin de liste, tri par score, date ou nom, et la fiche de l'envoi dépliable sous chaque candidat.
+  - Table dense au-delà de 720 px, cartes en dessous, par requête de conteneur.
+- `deploiement/deployer.py --tableau` : saut 4, porte le tableau de bord et reconstruit son conteneur. Hors du déroulé par défaut — reconstruire une image à chaque déploiement de configuration coûterait des minutes pour rien.
+
 ### Fixed
 - **Le nom du fichier d'envoi porte l'heure** : `decouverte-<domaine>-AAAA-MM-JJ-HHMM.md`. Deux runs le même jour écrasaient le premier envoi, dont les candidats étaient pourtant déjà au catalogue en `proposee` — perdus, jamais lus, jamais reproposés. Quatre postes y sont passés le 2026-08-23 sur `carriere`.
 - **Le posteur passe toutes les heures** au lieu d'une fois à 08:00. Quatre domaines sur six finissent après le passage unique et attendaient 23 h. `hermes cron` n'a pas de crochet de fin de job ; le posteur tourne en `--no-agent`, sans modèle, et reste silencieux quand il n'y a rien à envoyer.
