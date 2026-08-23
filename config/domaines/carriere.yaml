@@ -102,17 +102,23 @@ rejets_ajoutes:
 # --- Axes -------------------------------------------------------------------
 axes:
   - nom: adequation_role_et_seniorite
-    poids: 25
+    poids: 30
     note: Correspondance avec les roles cibles — Head of Product, Lead PM,
           Principal PM, PM IA — et avec un niveau de dix ans et plus.
 
+  # Descendu de 20 a 10 le 2026-08-23. Le lieu est devenu ELIMINATOIRE (voir
+  # `rejets_ajoutes`) : cet axe ne departage plus que ce qui a deja passe le
+  # filtre — Toulouse contre full remote — il n'a plus a rattraper un poste
+  # inaccessible. Des 10 points liberes, 5 vont a l'adequation du role et 5 a
+  # la maturite produit.
   - nom: localisation_et_modalites
-    poids: 20
-    note: Toulouse ou hybride, ou full remote France/Europe. Pertinence des
-          modalites de travail annoncees.
+    poids: 10
+    note: Departage ce qui a passe le filtre — full remote sans reserve,
+          Toulouse sur site, ou hybride toulousain. La qualite des modalites
+          annoncees compte autant que le lieu.
 
   - nom: maturite_produit_et_orga
-    poids: 15
+    poids: 20
     note: Clarte du perimetre, maturite agile, culture produit et autonomie
           reelle des equipes.
 

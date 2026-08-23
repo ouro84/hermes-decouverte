@@ -258,6 +258,10 @@ Chaque note s'accompagne d'une phrase de justification.
 
 **L'echelle se tient.** 5/5 est exceptionnel et se merite : il veut dire « je ne vois pas comment faire mieux sur cet axe ». 3/5 est une bonne note. **100 est interdit.**
 
+**Un axe qui ne repose sur rien ne vaut pas plus que 2/5.** Si la source est muette sur ce que l'axe juge — pas de produit decrit, pas de missions, pas de fourchette, pas d'equipe — tu notes 2/5 au plus, et la fiche le dit : « l'annonce est muette sur ce point ».
+
+Noter 4/5 sur ce qu'un candidat **promet** plutot que sur ce qu'il **dit**, c'est recompenser le vide. Une page qui annonce « scale-up » et « competitive salary » sans nommer le produit ni l'entreprise a obtenu 84/100 le 2026-08-23 — le meilleur score du run, sur le moins de faits. Avec cette regle, une annonce creuse tombe d'elle-meme sous le seuil, sans qu'il faille ecrire un filtre de plus.
+
 Puis :
 
 ```
