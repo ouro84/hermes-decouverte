@@ -12,13 +12,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import Body, FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException
 
-from . import lecture, sante
+from . import ecriture, lecture, sante
 
 ICI = Path(__file__).parent
 
@@ -150,7 +150,39 @@ def vue_domaine(requete: Request, nom: str, statut: str = "proposee",
         "ordre": ordre,
         "ordres": ORDRES_CANDIDATS,
         "afficher": lecture.afficher,
+        "cle": ecriture.cle,
     })
+
+
+@application.post("/d/{nom}/candidat")
+def modifier_candidat(nom: str, corps: dict = Body(...)):
+    """Le seul point d'ecriture de l'application. Trois champs, pas un de plus."""
+    domaine = next((d for d in lecture.charger_domaines() if d.nom == nom), None)
+    if domaine is None:
+        raise HTTPException(status_code=404, detail=f"Domaine inconnu : {nom}")
+
+    cle_visee = str(corps.get("cle") or "")
+    if not cle_visee:
+        return JSONResponse({"erreur": "Candidat non identifié."}, status_code=400)
+
+    statut = corps.get("statut")
+    commentaire = corps.get("commentaire")
+    confirme = bool(corps.get("confirme"))
+
+    try:
+        resultat = ecriture.modifier(
+            domaine=domaine,
+            cle_visee=cle_visee,
+            statut=str(statut) if statut is not None else None,
+            commentaire=str(commentaire) if commentaire is not None else None,
+            confirme=confirme,
+        )
+    except ecriture.Refus as refus:
+        # 409 : la demande est comprise, mais elle demande une confirmation ou
+        # elle est arrivee trop tard. Le message est affichable tel quel.
+        return JSONResponse({"erreur": str(refus)}, status_code=409)
+
+    return JSONResponse(resultat)
 
 
 @application.exception_handler(HTTPException)

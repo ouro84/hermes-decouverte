@@ -5,13 +5,13 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1787515766.6576762,
-    "ast_hash": "9e12f6e7e1068f134b8af6150b2a9f72",
+    "mtime": 1787517092.5536199,
+    "ast_hash": "805721ef54a2c79ab97c655831238ad4",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1787515787.5943978,
-    "ast_hash": "dc2e5517323c8dc9ebef568ea30125d8",
+    "mtime": 1787517106.9300458,
+    "ast_hash": "873e6cc80ad7f50655b86754f032ae05",
     "semantic_hash": ""
   },
   "CONTEXT.md": {
@@ -190,13 +190,13 @@
     "semantic_hash": ""
   },
   "tableau-de-bord/app/principal.py": {
-    "mtime": 1787515088.3822353,
-    "ast_hash": "78f900f6ca3e65bdbf611ef588cfaf50",
+    "mtime": 1787516540.8303528,
+    "ast_hash": "26b6312967ae7db512e70871ae933506",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/sante.py": {
-    "mtime": 1787515375.070849,
-    "ast_hash": "e7aab3971561d92822d8d83f1a513d05",
+    "mtime": 1787516707.729842,
+    "ast_hash": "bef4836f92c789817f20c883274ae0ff",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/gabarits/_carte_domaine.html": {
@@ -210,13 +210,13 @@
     "semantic_hash": ""
   },
   "tableau-de-bord/app/gabarits/base.html": {
-    "mtime": 1787515153.167712,
-    "ast_hash": "f40ae0b7db2a488f27e50c3602d6ccb3",
+    "mtime": 1787516633.482423,
+    "ast_hash": "3454f6abf35a574a912d7a5ba4ee1ca5",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/gabarits/domaine.html": {
-    "mtime": 1787515197.0554898,
-    "ast_hash": "1f2c28f19723d04d3deb3cbc468d74fd",
+    "mtime": 1787516628.824797,
+    "ast_hash": "a5bfec62705d8b1c85ff83d5a67f4dbc",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/gabarits/erreur.html": {
@@ -232,6 +232,16 @@
   "tableau-de-bord/requirements.txt": {
     "mtime": 1787515413.8203819,
     "ast_hash": "61776fd9672811aead4316b860681976",
+    "semantic_hash": ""
+  },
+  "tableau-de-bord/app/ecriture.py": {
+    "mtime": 1787516797.6906984,
+    "ast_hash": "dcf9c2323c5274684dee84e94a9ba963",
+    "semantic_hash": ""
+  },
+  "tableau-de-bord/app/statique/panneau.js": {
+    "mtime": 1787516573.3179414,
+    "ast_hash": "9373d5d6c3704b97e362baa8341579eb",
     "semantic_hash": ""
   }
 }

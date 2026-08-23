@@ -402,16 +402,71 @@ tbody tr:hover td { background: var(--surface-2); }
   font-variant-numeric: tabular-nums;
 }
 
-.statut-fige {
+/* ---- Controles d'ecriture ---- */
+.controles { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+
+select.statut, .bouton {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 11.5px;
   color: var(--encre);
   background: var(--surface-3);
   border: 1px solid var(--trait-fort);
   border-radius: 2px;
-  padding: 3px 7px;
-  display: inline-block;
+  padding: 4px 7px;
 }
+
+select.statut { cursor: pointer; }
+select.statut:hover { border-color: var(--accent); }
+
+.bouton { cursor: pointer; letter-spacing: .04em; }
+.bouton:hover { border-color: var(--accent); color: var(--accent); }
+.bouton.principal { color: var(--fond); background: var(--accent); border-color: var(--accent); font-weight: 500; }
+.bouton.principal:hover { color: var(--fond); filter: brightness(1.08); }
+
+.commentaire-champ {
+  width: 100%;
+  min-width: 0;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 12.5px;
+  color: var(--encre);
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: 1px dashed var(--trait-fort);
+  border-radius: 2px;
+  padding: 3px 4px;
+}
+
+.commentaire-champ::placeholder { color: var(--encre-douce); opacity: .6; }
+.commentaire-champ:hover, .commentaire-champ:focus { border-color: var(--trait-fort); background: var(--surface-2); }
+
+.etat-ecriture {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--encre-douce);
+  min-height: 12px;
+}
+
+.etat-ecriture.bon { color: var(--calme); }
+.etat-ecriture.mauvais { color: var(--critique); text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+
+/* La confirmation dit la consequence, pas « etes-vous sur ». */
+.confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: var(--alerte-f);
+  border: 1px solid color-mix(in oklab, var(--alerte) 34%, var(--trait));
+  border-radius: 2px;
+  padding: 10px 11px;
+  margin-top: 4px;
+}
+
+.confirmation p { margin: 0; font-size: 12.5px; max-width: 52ch; color: var(--encre); }
+.confirmation .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.sortant { opacity: .25; transition: opacity .5s ease; }
 
 .lien-fiche {
   font-family: "IBM Plex Mono", ui-monospace, monospace;

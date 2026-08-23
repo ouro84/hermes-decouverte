@@ -10,6 +10,10 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
   - Aucun registre de domaines : la page liste `domaines/*.yaml` à chaque affichage, un domaine déployé apparaît au chargement suivant sans redémarrage.
   - Vue d'un domaine : filtre par statut avec compteurs, périmés à part et toujours en fin de liste, tri par score, date ou nom, et la fiche de l'envoi dépliable sous chaque candidat.
   - Table dense au-delà de 720 px, cartes en dessous, par requête de conteneur.
+- **Le tableau de bord écrit.** Statut et commentaire modifiables depuis la vue d'un domaine, sans recharger la page. Trois champs et pas un de plus — `statut`, `commentaire`, et `date_maj` qui se pose toute seule. Aucune ligne n'est jamais ajoutée ni supprimée.
+  - Verrou par fichier, relecture **juste avant** d'écrire, `rename` atomique, et copie `.bak` avant chaque écriture. La fenêtre de collision avec un ajout de l'agent a été mesurée : une ligne perdue sur dix ajouts avant la relecture tardive, **zéro sur soixante** après.
+  - `retenue` exige une confirmation qui énonce la conséquence. C'est le seul statut dont l'effet est irréversible sans geste.
+  - Nouveau contrôle de santé : **quête gagnée** — un `retenue` posé mais pas encore constaté par le run. Sans lui, la page affichait « en service » alors que la décision était prise.
 - `deploiement/deployer.py --tableau` : saut 4, porte le tableau de bord et reconstruit son conteneur. Hors du déroulé par défaut — reconstruire une image à chaque déploiement de configuration coûterait des minutes pour rien.
 
 ### Fixed
