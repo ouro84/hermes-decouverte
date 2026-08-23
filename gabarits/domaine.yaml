@@ -119,6 +119,11 @@ rejets_ajoutes: []
 # LISTE d'objets, jamais un mapping `nom: poids`. Chaque axe porte les trois
 # cles `nom`, `poids`, `note`. Cinq axes au moins, huit au plus.
 #
+# PIEGE D'ECRITURE, valable pour toute valeur de ce fichier : pas de
+# deux-points suivi d'une espace dans un texte non quote. `note: Le prix :
+# ce qu'il coute` fait echouer la lecture du YAML entier. Utiliser un tiret
+# cadratin, ou quoter la valeur.
+#
 # Les poids somment a 100. `affinite_libre` est plafonne a 25 (ADR 0003).
 #
 #   score = somme( poids x note / 5 )
