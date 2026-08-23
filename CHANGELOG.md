@@ -4,6 +4,13 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 
 ## [Unreleased]
 
+### Fixed
+- **Le nom du fichier d'envoi porte l'heure** : `decouverte-<domaine>-AAAA-MM-JJ-HHMM.md`. Deux runs le même jour écrasaient le premier envoi, dont les candidats étaient pourtant déjà au catalogue en `proposee` — perdus, jamais lus, jamais reproposés. Quatre postes y sont passés le 2026-08-23 sur `carriere`.
+- **Le posteur passe toutes les heures** au lieu d'une fois à 08:00. Quatre domaines sur six finissent après le passage unique et attendaient 23 h. `hermes cron` n'a pas de crochet de fin de job ; le posteur tourne en `--no-agent`, sans modèle, et reste silencieux quand il n'y a rien à envoyer.
+- **L'url d'un candidat mène à une version lisible dans une langue du profil.** Le premier envoi `webtoons` renvoyait vers `comic.naver.com`, en coréen, pour une œuvre disponible en anglais et en français sur `webtoons.com`.
+- **`carriere` rejette le hors-Toulouse sans full remote explicite.** Un poste parisien muet sur le télétravail était noté 3/5 sur `localisation_et_modalites` et passait le seuil. C'est désormais éliminatoire, avec la charge de la preuve inversée : l'absence de mention vaut rejet.
+- Le garde-fou « un score au-dessus de 90 exige tous les axes à 4 ou 5 » est retiré. Il contredisait l'arithmétique qu'il devait protéger — un candidat à 91,6 avec un axe léger à 3/5 est un calcul juste. Le contrôle qui reste est le seul qui vaille : refaire l'addition.
+
 ### Added
 - **Cinq nouveaux domaines** : `voitures` et `carriere` (archétype `quete`), `randonnee`, `jeux-video` et `webtoons` (archétype `flux`), rattachés à quatre familles — `voitures-familiales`, `opportunites-professionnelles`, `sorties-plein-air` et `fiction-narrative`.
 - **Archétype `quete` implémenté** (ADR 0007, révision) : détection du statut `retenue`, témoin `dormant` déposé dans l'état du domaine, envoi de clôture, run neutralisé en deux lectures ensuite. Le cron n'est pas éteint — une skill de cron ne peut pas appeler `hermes cron delete`.

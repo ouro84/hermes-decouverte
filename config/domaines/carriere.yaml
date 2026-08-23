@@ -85,7 +85,19 @@ peremption_jours: 45
 
 # --- Rejets -----------------------------------------------------------------
 # Les types de contrat et de structure ecartes sont herites de la famille.
-rejets_ajoutes: []
+#
+# Le lieu est ELIMINATOIRE, et pas seulement note. L'axe
+# `localisation_et_modalites` departage ce qui reste — Toulouse contre full
+# remote — il ne rattrape pas un poste inaccessible.
+#
+# ATTENTION, la charge de la preuve est inversee ici, et c'est voulu :
+# l'absence de mention vaut rejet. Une annonce parisienne qui ne dit rien du
+# remote est une annonce parisienne. C'est l'exception a la regle generale
+# « une mesure non estimable ne fait jamais ecarter », qui vaut pour les
+# bornes chiffrees, pas pour ce rejet.
+rejets_ajoutes:
+  - poste hors de Toulouse et de sa peripherie dont le full remote France ou
+    Europe n'est pas explicitement annonce dans l'offre
 
 # --- Axes -------------------------------------------------------------------
 axes:

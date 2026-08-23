@@ -54,7 +54,7 @@ Tous les chemins sont relatifs a une **racine**, que tu determines a l'etape 0. 
 | Catalogue du domaine | `<racine>/decouverte/<domaine>/catalogue.tsv` |
 | Fichier de travail du run | `<racine>/decouverte/<domaine>/travail.tsv` |
 | Temoin de quete close | `<racine>/decouverte/<domaine>/dormant` |
-| Envoi produit | `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md` |
+| Envoi produit | `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ-HHMM.md` |
 | Gabarit de l'envoi | `<racine>/skills/decouverte/decouverte/envoi.md` |
 
 Les YAML font foi. Tu ne les modifies jamais.
@@ -191,6 +191,8 @@ Compte tes recherches : tu dois annoncer ce nombre a l'etape 11. **Un run qui n'
 
 Pour chaque candidat trouve, releve les champs declares par `identite.champs` du domaine, plus l'url de la page de reference. Arrete-toi a `recherche.max_candidats`.
 
+**L'url pointe vers une version lisible dans une langue du profil.** Le filtre de disponibilite garde un candidat parce qu'il existe en francais ou en anglais ; le lien doit mener a cette version-la, pas a l'edition d'origine. Un webtoon coreen accessible sur `webtoons.com` en anglais se reference par `webtoons.com`, jamais par `comic.naver.com` — envoyer quelqu'un sur une page qu'il ne sait pas lire, c'est proposer un candidat qu'on vient de declarer disponible. Si la version d'origine merite d'etre citee, elle l'est en second, dans « Ou le trouver ».
+
 `identite.affichage` dit ce qui titrera la fiche. Deux formes, pas une troisieme :
 
 - un nom de champ nu — `affichage: titre` donne « Pluto » ;
@@ -254,7 +256,7 @@ confort_de_tonalite 4/5 · dessin 3/5 · reception 4/5 · affinite_libre 3/5
 
 Chaque note s'accompagne d'une phrase de justification.
 
-**L'echelle se tient.** 5/5 est exceptionnel et se merite : il veut dire « je ne vois pas comment faire mieux sur cet axe ». 3/5 est une bonne note. Un score au-dessus de 90 exige que **tous** les axes soient a 4 ou 5 — sinon c'est que l'arithmetique n'a pas ete faite. **100 est interdit.**
+**L'echelle se tient.** 5/5 est exceptionnel et se merite : il veut dire « je ne vois pas comment faire mieux sur cet axe ». 3/5 est une bonne note. **100 est interdit.**
 
 Puis :
 
@@ -271,7 +273,9 @@ score_hors_affinite = (score - points de affinite_libre) x 100 / (100 - poids de
 
 Un candidat n'est retenu que si **`score` et `score_hors_affinite` sont tous deux superieurs ou egaux a `envoi.seuil`**. Un score exactement egal au seuil passe : le seuil est la note la plus basse acceptable, pas la premiere refusee. L'affinite libre ne peut donc jamais faire franchir le seuil a elle seule.
 
-**Controle avant de continuer.** Reprends chaque candidat retenu et verifie que son score est bien la somme de ses points d'axe. Si un candidat porte un axe note 3/5 ou moins, son score ne peut pas depasser 90. Un ecart signifie que tu as invente le score : refais le calcul, ne rattrape pas les notes.
+**Controle avant de continuer.** Reprends chaque candidat retenu et **refais l'addition** : son score doit etre exactement la somme de ses points d'axe. Un ecart signifie que tu as invente le score : refais le calcul, ne rattrape pas les notes.
+
+C'est le seul controle, et il suffit. Un candidat a 92 avec un axe a 3/5 n'est pas une anomalie si l'addition tombe juste — c'est ce qui arrive quand l'axe faible est leger et que tout le reste est a 5.
 
 Garde les meilleurs, dans la limite du quota calcule a l'etape 3.
 
@@ -290,9 +294,11 @@ Deux garde-fous, a respecter avant d'ecrire quoi que ce soit dans cette section 
 
 ### 9. Ecrire l'envoi
 
-Lis le gabarit `<racine>/skills/decouverte/decouverte/envoi.md` et suis-le exactement. Ecris dans `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ.md`, la date venant de `date +%F`.
+Lis le gabarit `<racine>/skills/decouverte/decouverte/envoi.md` et suis-le exactement. Ecris dans `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ-HHMM.md`, avec la date et l'heure du run.
 
-En regime essai, ajoute `-essai` au nom du fichier : `decouverte-<domaine>-AAAA-MM-JJ-essai.md`. On doit pouvoir distinguer d'un coup d'oeil un envoi produit sur le poste d'un envoi produit par le NAS.
+**L'heure fait partie du nom, et ce n'est pas decoratif.** Deux runs le meme jour — un declenchement manuel apres le run programme, par exemple — ecriraient sinon dans le meme fichier. Le second ecraserait le premier, dont les candidats sont deja au catalogue en `proposee` : ils seraient perdus pour toujours, jamais lus, jamais reproposes. C'est arrive le 2026-08-23 sur `carriere`, et quatre postes y sont passes, dont le meilleur score du jour.
+
+En regime essai, ajoute `-essai` a la fin : `decouverte-<domaine>-AAAA-MM-JJ-HHMM-essai.md`. On doit pouvoir distinguer d'un coup d'oeil un envoi produit sur le poste d'un envoi produit par le NAS.
 
 Compose l'envoi en relisant `travail.tsv`, en ne prenant que les lignes retenues. Tu n'as pas besoin du reste.
 
