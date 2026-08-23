@@ -1,16 +1,16 @@
-# Graph Report - Agent Hermes recherche matching  (2026-08-22)
+# Graph Report - Agent Hermes recherche matching  (2026-08-23)
 
 ## Corpus Check
-- 23 files · ~27,971 words
+- 27 files · ~34,286 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 186 nodes · 187 edges · 25 communities (22 shown, 3 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
+- 281 nodes · 421 edges · 26 communities (23 shown, 3 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.54)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c7b72486`
+- Built from commit: `21bd016a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -40,34 +40,44 @@
 - Decouverte
 - Des données identifiantes sont admises, contre un modèle non entraînant
 - Une grammaire unique pour toute contrainte éliminatoire
+- Candidat
 
 ## God Nodes (most connected - your core abstractions)
-1. `Deroule` - 15 edges
-2. `Contexte projet — Hermès Découverte` - 14 edges
-3. `Deroule` - 14 edges
-4. `Contraintes d'exécution des skills de ce dépôt` - 8 edges
-5. `Deroule` - 8 edges
-6. `Etape()` - 7 edges
-7. `Info()` - 7 edges
-8. `Conventions — non négociables` - 7 edges
-9. `Decouverte` - 7 edges
-10. `[Unreleased]` - 6 edges
+1. `Domaine` - 19 edges
+2. `Candidat` - 17 edges
+3. `Deroule` - 15 edges
+4. `Catalogue` - 14 edges
+5. `Contexte projet — Hermès Découverte` - 14 edges
+6. `Deroule` - 14 edges
+7. `evaluer()` - 12 edges
+8. `main()` - 11 edges
+9. `vue_domaine()` - 11 edges
+10. `Vue` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- None detected - all connections are within the same source files.
+- `Mesure` --uses--> `Candidat`  [INFERRED]
+  tableau-de-bord/app/sante.py → tableau-de-bord/app/lecture.py
+- `Vue` --uses--> `Candidat`  [INFERRED]
+  tableau-de-bord/app/sante.py → tableau-de-bord/app/lecture.py
+- `_trier_candidats()` --references--> `Domaine`  [EXTRACTED]
+  tableau-de-bord/app/principal.py → tableau-de-bord/app/lecture.py
+- `Mesure` --uses--> `Domaine`  [INFERRED]
+  tableau-de-bord/app/sante.py → tableau-de-bord/app/lecture.py
+- `Vue` --uses--> `Domaine`  [INFERRED]
+  tableau-de-bord/app/sante.py → tableau-de-bord/app/lecture.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (25 total, 3 thin omitted)
+## Communities (26 total, 3 thin omitted)
 
 ### Community 0 - "Contexte projet — Hermès Découverte"
-Cohesion: 0.12
-Nodes (15): Ce projet en une phrase, Contexte projet — Hermès Découverte, Dettes assumées, Documents de référence — à lire avant tout code, Feuille de route, graphify, Objectifs du projet, Options écartées (+7 more)
+Cohesion: 0.09
+Nodes (22): Ce projet en une phrase, Changelog (`CHANGELOG.md`), Clés YAML, Commits (Conventional Commits), Contexte projet — Hermès Découverte, Conventions — non négociables, Dettes assumées, Documents de référence — à lire avant tout code (+14 more)
 
 ### Community 1 - "Deroule"
-Cohesion: 0.13
-Nodes (15): 0 bis. Verifier que le domaine n'est pas dormant, 0. Trouver ta racine, et ton regime, 10. Ajouter au catalogue, 11. Rendre compte, 1. Lire la configuration et composer le profil effectif, 2 bis. La quete est-elle gagnee ?, 2. Lire le catalogue, 3. Appliquer la regulation du debit (+7 more)
+Cohesion: 0.09
+Nodes (21): 0 bis. Verifier que le domaine n'est pas dormant, 0. Trouver ta racine, et ton regime, 10. Ajouter au catalogue, 11. Rendre compte, 1. Lire la configuration et composer le profil effectif, 2 bis. La quete est-elle gagnee ?, 2. Lire le catalogue, 3. Appliquer la regulation du debit (+13 more)
 
 ### Community 2 - "Contraintes d'exécution des skills de ce dépôt"
 Cohesion: 0.22
@@ -78,16 +88,16 @@ Cohesion: 0.22
 Nodes (8): Ce qu'on évalue, Ce qui sort, Hermès Découverte, La mémoire, La notation, Language, Les trois niveaux de goût, Termes proscrits
 
 ### Community 4 - "Conventions — non négociables"
-Cohesion: 0.29
-Nodes (7): Changelog (`CHANGELOG.md`), Clés YAML, Commits (Conventional Commits), Conventions — non négociables, Langue d'échange, Vocabulaire du domaine, Workflow Git
+Cohesion: 0.13
+Nodes (27): datetime, Catalogue, Domaine, job_du_domaine(), accueil(), _dernier_run(), Tableau de bord Decouverte — routes.  Deux ecrans : l'accueil, qui est un etat d, Horodatage du dernier run, 0 si le domaine n'a jamais tourne. (+19 more)
 
 ### Community 5 - "Decouverte"
 Cohesion: 0.11
 Nodes (18): 10. La recherche, 11. L'envoi et le rythme, 12. Recapituler, puis ecrire, 13. Dire la suite, 1. Trouver le depot — sans le demander, 2. Le domaine, 3. La famille, 4. Construire la famille (seulement si elle n'existe pas) (+10 more)
 
 ### Community 6 - "[Unreleased]"
-Cohesion: 0.25
-Nodes (7): Added, Changed, Changed, Changelog, Fixed, Fixed, [Unreleased]
+Cohesion: 0.20
+Nodes (9): Added, Added, Changed, Changed, Changelog, Fixed, Fixed, Fixed (+1 more)
 
 ### Community 7 - "Le profil a trois niveaux : profil, famille, domaine"
 Cohesion: 0.40
@@ -118,12 +128,12 @@ Cohesion: 0.18
 Nodes (10): 1. Trouver le depot et les catalogues, 2. Choisir le domaine et compter, 3. Le plancher : huit statuts poses, 4. Lire les notes par axe (huit statuts poses ou plus), 5. Lire les commentaires, 6. Proposer, en deux accords separes, 7. Ecrire, puis dire la suite, Bilan (+2 more)
 
 ### Community 17 - "deployer.ps1"
-Cohesion: 0.51
-Nodes (9): Controler(), Deployer-Config(), Deployer-ConfigLocale(), Deployer-Jobs(), Deployer-Skills(), Etape(), Info(), Rapatrier-Catalogues() (+1 more)
+Cohesion: 0.27
+Nodes (23): controler(), copie_atomique(), deployer_config(), deployer_config_locale(), deployer_jobs(), deployer_skills(), deployer_skills_nas(), deployer_tableau() (+15 more)
 
 ### Community 18 - "poster-decouverte.py"
 Cohesion: 0.42
-Nodes (8): Path, a_poster(), envoyer(), lire_env(), main(), Le titre de niveau 1 du Markdown, ou le nom du fichier a defaut., sortir(), sujet_du_fichier()
+Nodes (8): a_poster(), envoyer(), lire_env(), main(), Path, Le titre de niveau 1 du Markdown, ou le nom du fichier a defaut., sortir(), sujet_du_fichier()
 
 ### Community 19 - "creer-jobs.py"
 Cohesion: 0.36
@@ -138,34 +148,40 @@ Cohesion: 0.50
 Nodes (3): La racine se cherche, elle ne se devine pas, Le régime d'essai, prix de la portabilité, Racine résolue à l'exécution, et régime d'essai sur le poste
 
 ### Community 22 - "Decouverte"
-Cohesion: 0.29
-Nodes (6): Ce que tu ne fais jamais, Contrainte d'execution — a lire avant tout, Decouverte, Fichiers, Mode re-proposition, Ton contexte est ta ressource la plus rare
+Cohesion: 0.14
+Nodes (25): date, HTTPException, Request, _charger_domaine(), charger_domaines(), _date_envoi(), decouverte(), _en_html() (+17 more)
 
 ### Community 23 - "Des données identifiantes sont admises, contre un modèle non entraînant"
 Cohesion: 0.40
-Nodes (4): Ce qui est décidé, Ce qui reste à trancher, Conséquences, Des données identifiantes sont admises, contre un modèle non entraînant
+Nodes (4): Ce qui est décidé, Conséquences, Des données identifiantes sont admises, contre un modèle non entraînant, Le premier cas
 
 ### Community 24 - "Une grammaire unique pour toute contrainte éliminatoire"
 Cohesion: 0.40
 Nodes (4): Ce que la règle de lecture devient, Ce qui est décidé, Conséquences, Une grammaire unique pour toute contrainte éliminatoire
 
+### Community 25 - "Candidat"
+Cohesion: 0.15
+Nodes (9): afficher(), Candidat, `axe:note;axe:note` -> [(axe, note)]. Tolere les separateurs bavards., Les `proposee` encore valables. Les perimes n'en font pas partie —         c'est, Compose le nom du candidat selon `identite.affichage` du domaine.      Deux form, _inverse_date(), Tri decroissant sur une date ISO, sans conversion : on inverse l'ordre     lexic, Les perimes passent toujours en fin de liste, quel que soit le tri :     un post (+1 more)
+
 ## Knowledge Gaps
-- **112 isolated node(s):** `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi`, `Le catalogue s'écrit en ajout seul`, `Écrire pour un modèle faible` (+107 more)
+- **114 isolated node(s):** `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi`, `Le catalogue s'écrit en ajout seul`, `Écrire pour un modèle faible` (+109 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Contexte projet — Hermès Découverte` connect `Contexte projet — Hermès Découverte` to `Conventions — non négociables`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
-- **Why does `Deroule` connect `Deroule` to `Decouverte`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Why does `Candidat` connect `Candidat` to `Conventions — non négociables`, `Decouverte`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `Domaine` connect `Conventions — non négociables` to `Candidat`, `Decouverte`?**
+  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Why does `Vue` connect `Conventions — non négociables` to `Candidat`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Are the 2 inferred relationships involving `Domaine` (e.g. with `Mesure` and `Vue`) actually correct?**
+  _`Domaine` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 2 inferred relationships involving `Candidat` (e.g. with `Mesure` and `Vue`) actually correct?**
+  _`Candidat` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 2 inferred relationships involving `Catalogue` (e.g. with `Mesure` and `Vue`) actually correct?**
+  _`Catalogue` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi` to the rest of the system?**
-  _112 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Contexte projet — Hermès Découverte` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
-- **Should `Deroule` be split into smaller, more focused modules?**
-  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Should `Decouverte` be split into smaller, more focused modules?**
-  _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
+  _114 weakly-connected nodes found - possible documentation gaps or missing edges._

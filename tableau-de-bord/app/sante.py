@@ -188,6 +188,18 @@ def _repos(domaine: Domaine, catalogue: Catalogue, job: dict | None,
             f"le catalogue reste consultable."
         )
 
+    # Une quete gagnee mais pas encore close : Arnaud a pose `retenue`, le run
+    # n'est pas repasse. Sans cette ligne, la page dirait « en service » alors
+    # que la decision est prise — le tableau de bord doit dire ou en est le
+    # dispositif, pas seulement ce qu'il fera.
+    retenus = catalogue.par_statut("retenue")
+    if domaine.archetype == "quete" and retenus:
+        return "quete gagnee", (
+            f"Retenu le {retenus[0].valeur('date_maj') or retenus[0].date_ajout}. "
+            f"Le prochain run deposera le temoin et le domaine cessera de chercher — "
+            f"la cloture appartient au run, pas au tableau de bord."
+        )
+
     if not catalogue.existe:
         return "jamais tourne", (
             "Deploye, job cree, aucun run encore. Le catalogue naitra au premier passage."

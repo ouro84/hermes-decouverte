@@ -1,6 +1,25 @@
 {% extends "base.html" %}
 {% block titre %}{{ domaine.nom }} — Panneau Découverte{% endblock %}
 
+{% macro controles(candidat) %}
+  {% set identifiant = cle(domaine, candidat) %}
+  <div class="controles"
+       data-cle="{{ identifiant }}"
+       data-domaine="{{ domaine.nom }}"
+       data-filtre="{{ statut }}"
+       data-statut-actuel="{{ candidat.statut }}"
+       data-commentaire-actuel="{{ candidat.commentaire }}">
+    <select class="statut" aria-label="Statut de {{ afficher(domaine, candidat) }}">
+      {% for nom_statut in domaine.statuts %}
+        <option value="{{ nom_statut }}" {{ "selected" if candidat.statut == nom_statut }}>{{ nom_statut }}</option>
+      {% endfor %}
+    </select>
+    <input class="commentaire-champ" type="text" value="{{ candidat.commentaire }}"
+           placeholder="commentaire" aria-label="Commentaire sur {{ afficher(domaine, candidat) }}">
+    <span class="etat-ecriture" aria-live="polite"></span>
+  </div>
+{% endmacro %}
+
 {% macro fiche_depliee(candidat) %}
   {% set fiche = fiches.get(candidat.url) %}
   <details class="depli">
@@ -69,13 +88,13 @@
   <div class="tri">
     <span class="intitule">Statut</span>
     {% for nom_statut in domaine.statuts %}
-      <a class="puce {{ 'actif' if statut == nom_statut }}"
+      <a class="puce {{ 'actif' if statut == nom_statut }}" data-statut="{{ nom_statut }}"
          href="/d/{{ domaine.nom }}?statut={{ nom_statut }}&ordre={{ ordre }}">
         {{ nom_statut }} <span class="nombre">{{ comptes[nom_statut] }}</span>
       </a>
     {% endfor %}
     {% if comptes.perimes %}
-      <a class="puce {{ 'actif' if statut == 'perimes' }}"
+      <a class="puce {{ 'actif' if statut == 'perimes' }}" data-statut="perimes"
          href="/d/{{ domaine.nom }}?statut=perimes&ordre={{ ordre }}">
         périmés <span class="nombre">{{ comptes.perimes }}</span>
       </a>
@@ -102,8 +121,7 @@
               <th>{{ domaine.libelle_candidat | capitalize }}</th>
               <th>Score</th>
               <th>Proposé</th>
-              <th>Statut</th>
-              <th>Commentaire</th>
+              <th colspan="2">Statut et commentaire</th>
             </tr>
           </thead>
           <tbody>
@@ -120,8 +138,7 @@
                   </span>
                 </td>
                 <td class="date-cell">{{ candidat.date_ajout }}</td>
-                <td><span class="statut-fige">{{ candidat.statut }}</span></td>
-                <td class="date-cell">{{ candidat.commentaire or "—" }}</td>
+                <td colspan="2">{{ controles(candidat) }}</td>
               </tr>
             {% endfor %}
           </tbody>
@@ -140,11 +157,8 @@
                 {{ candidat.score if candidat.score is not none else "—" }}<span class="sur">/100</span>
               </span>
             </div>
-            {% if candidat.commentaire %}<p class="diagnostic">{{ candidat.commentaire }}</p>{% endif %}
+            {{ controles(candidat) }}
             {{ fiche_depliee(candidat) }}
-            <div class="bas">
-              <span class="statut-fige">{{ candidat.statut }}</span>
-            </div>
           </article>
         {% endfor %}
       </div>
@@ -155,7 +169,13 @@
 </div>
 
 <p class="note">
-  <b>Lecture seule pour l'instant.</b> Poser un statut, écrire un commentaire et déclencher un run
-  arrivent aux étapes suivantes. Rien de ce qui s'affiche ici n'a été écrit par le tableau de bord.
+  <b>Trois champs modifiables, pas un de plus</b> — statut, commentaire, et la date de mise à jour
+  qui se pose toute seule. Le tableau de bord n'ajoute ni ne supprime jamais une ligne, et une copie
+  du catalogue est gardée avant chaque écriture.
+  {% if domaine.archetype == "quete" %}
+  Poser <code>retenue</code> clôt la quête au prochain run : la confirmation le dit avant d'écrire.
+  {% endif %}
 </p>
 {% endblock %}
+
+{% block scripts %}<script src="/statique/panneau.js" defer></script>{% endblock %}
