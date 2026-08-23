@@ -16,11 +16,12 @@ qui rend une ligne perdue rattrapable.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import time
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from .lecture import Candidat, Domaine, afficher, decouverte
@@ -160,6 +161,74 @@ def _une_passe(fichier: Path, domaine: Domaine, cle_visee: str,
         "statut": champs[position["statut"]],
         "commentaire": champs[position["commentaire"]],
         "date_maj": champs[position["date_maj"]],
+    }
+
+
+ACTIONS = {
+    "run": "recherche demandée",
+    "repropose": "re-proposition demandée",
+    "resume": "reprise du job demandée",
+}
+
+
+def deposer_demande(domaine: Domaine, action: str) -> dict:
+    """Depose une demande que `executer-demandes.py` ramassera dans la minute.
+
+    Le tableau de bord n'a ni `hermes` ni la socket Docker, et n'en aura pas :
+    un fichier suffit, et il laisse une trace lisible de ce qui a ete demande.
+    """
+    if action not in ACTIONS:
+        raise Refus(f"Action inconnue : {action}.")
+
+    dossier = decouverte() / "demandes"
+    try:
+        dossier.mkdir(parents=True, exist_ok=True)
+    except OSError as erreur:
+        raise Refus(f"Impossible de deposer la demande : {erreur}")
+
+    en_attente = list(dossier.glob("*.json"))
+    if len(en_attente) >= 20:
+        raise Refus(
+            "Vingt demandes attendent deja d'etre traitees. Le ramasseur est "
+            "peut-etre arrete — regarde le job « decouverte demandes »."
+        )
+
+    horodatage = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    fichier = dossier / f"{horodatage}-{domaine.nom}-{action}.json"
+    fichier.write_text(json.dumps({
+        "action": action,
+        "domaine": domaine.nom,
+        "demande_le": datetime.now().astimezone().isoformat(timespec="seconds"),
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    return {"action": action, "message": ACTIONS[action] + ", elle part dans la minute."}
+
+
+def reveiller(domaine: Domaine) -> dict:
+    """Rouvre une quete close : le temoin s'en va ET le `retenue` repasse en
+    `proposee`. L'un sans l'autre ne sert a rien — le run suivant reconstaterait
+    le statut et redeposerait le temoin aussitot."""
+    if domaine.archetype != "quete":
+        raise Refus("Seule une quete peut etre reveillee.")
+
+    from .lecture import lire_catalogue
+
+    catalogue = lire_catalogue(domaine)
+    retenus = catalogue.par_statut("retenue")
+
+    rendus = 0
+    for candidat in retenus:
+        modifier(domaine, cle(domaine, candidat), statut="proposee")
+        rendus += 1
+
+    temoin = decouverte() / domaine.nom / "dormant"
+    temoin.unlink(missing_ok=True)
+
+    return {
+        "action": "reveiller",
+        "message": (f"Quete rouverte — temoin retire"
+                    + (f", {rendus} candidat(s) repasse(s) en proposee." if rendus
+                       else ", aucun statut a defaire.")),
     }
 
 

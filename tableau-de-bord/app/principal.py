@@ -139,6 +139,12 @@ def vue_domaine(requete: Request, nom: str, statut: str = "proposee",
 
     fiches = lecture.fiches_du_domaine(domaine)
 
+    job = lecture.job_du_domaine(jobs, domaine)
+    en_pause = bool(job and (job.get("paused_at") or job.get("enabled") is False))
+    # Les statuts en sommeil sont ceux que `mode=repropose` rouvre (glossaire).
+    en_sommeil = sum(1 for c in catalogue.candidats
+                     if c.statut in ("rejetee", "abandonnee", "ecartee"))
+
     return gabarits.TemplateResponse(requete, "domaine.html", {
         "vue": vue,
         "domaine": domaine,
@@ -151,6 +157,8 @@ def vue_domaine(requete: Request, nom: str, statut: str = "proposee",
         "ordres": ORDRES_CANDIDATS,
         "afficher": lecture.afficher,
         "cle": ecriture.cle,
+        "en_pause": en_pause,
+        "en_sommeil": en_sommeil,
     })
 
 
@@ -180,6 +188,31 @@ def modifier_candidat(nom: str, corps: dict = Body(...)):
     except ecriture.Refus as refus:
         # 409 : la demande est comprise, mais elle demande une confirmation ou
         # elle est arrivee trop tard. Le message est affichable tel quel.
+        return JSONResponse({"erreur": str(refus)}, status_code=409)
+
+    return JSONResponse(resultat)
+
+
+@application.post("/d/{nom}/action")
+def action_domaine(nom: str, corps: dict = Body(...)):
+    """Chercher maintenant, re-proposer, reprendre le job, reveiller une quete.
+
+    Les trois premieres passent par la file de demandes : le tableau de bord
+    n'a ni `hermes` ni la socket Docker. Le reveil, lui, ne touche que des
+    fichiers de ce volume — il se fait ici, tout de suite.
+    """
+    domaine = next((d for d in lecture.charger_domaines() if d.nom == nom), None)
+    if domaine is None:
+        raise HTTPException(status_code=404, detail=f"Domaine inconnu : {nom}")
+
+    action = str(corps.get("action") or "")
+
+    try:
+        if action == "reveiller":
+            resultat = ecriture.reveiller(domaine)
+        else:
+            resultat = ecriture.deposer_demande(domaine, action)
+    except ecriture.Refus as refus:
         return JSONResponse({"erreur": str(refus)}, status_code=409)
 
     return JSONResponse(resultat)

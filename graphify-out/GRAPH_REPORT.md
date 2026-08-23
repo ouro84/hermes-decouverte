@@ -1,16 +1,16 @@
 # Graph Report - Agent Hermes recherche matching  (2026-08-23)
 
 ## Corpus Check
-- 29 files · ~36,033 words
+- 30 files · ~38,031 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 310 nodes · 488 edges · 27 communities (24 shown, 3 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 13 edges (avg confidence: 0.52)
+- 327 nodes · 525 edges · 28 communities (25 shown, 3 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.54)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7d5d233a`
+- Built from commit: `c3ef62e5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -42,9 +42,10 @@
 - Une grammaire unique pour toute contrainte éliminatoire
 - Candidat
 - panneau.js
+- executer-demandes.py
 
 ## God Nodes (most connected - your core abstractions)
-1. `Domaine` - 28 edges
+1. `Domaine` - 30 edges
 2. `Candidat` - 23 edges
 3. `Deroule` - 15 edges
 4. `Catalogue` - 14 edges
@@ -52,25 +53,25 @@
 6. `Deroule` - 14 edges
 7. `evaluer()` - 12 edges
 8. `main()` - 11 edges
-9. `vue_domaine()` - 11 edges
-10. `Vue` - 11 edges
+9. `Refus` - 11 edges
+10. `lire_catalogue()` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Mesure` --uses--> `Domaine`  [INFERRED]
-  tableau-de-bord/app/sante.py → tableau-de-bord/app/lecture.py
-- `Vue` --uses--> `Domaine`  [INFERRED]
-  tableau-de-bord/app/sante.py → tableau-de-bord/app/lecture.py
+- `_agir()` --indirect_call--> `erreur()`  [INFERRED]
+  scripts/executer-demandes.py → tableau-de-bord/app/principal.py
+- `Refus` --uses--> `Domaine`  [INFERRED]
+  tableau-de-bord/app/ecriture.py → tableau-de-bord/app/lecture.py
+- `Bouge` --uses--> `Domaine`  [INFERRED]
+  tableau-de-bord/app/ecriture.py → tableau-de-bord/app/lecture.py
+- `Verrou` --uses--> `Domaine`  [INFERRED]
+  tableau-de-bord/app/ecriture.py → tableau-de-bord/app/lecture.py
 - `Mesure` --uses--> `Candidat`  [INFERRED]
   tableau-de-bord/app/sante.py → tableau-de-bord/app/lecture.py
-- `Vue` --uses--> `Candidat`  [INFERRED]
-  tableau-de-bord/app/sante.py → tableau-de-bord/app/lecture.py
-- `Refus` --uses--> `Candidat`  [INFERRED]
-  tableau-de-bord/app/ecriture.py → tableau-de-bord/app/lecture.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (27 total, 3 thin omitted)
+## Communities (28 total, 3 thin omitted)
 
 ### Community 0 - "Contexte projet — Hermès Découverte"
 Cohesion: 0.09
@@ -89,8 +90,8 @@ Cohesion: 0.22
 Nodes (8): Ce qu'on évalue, Ce qui sort, Hermès Découverte, La mémoire, La notation, Language, Les trois niveaux de goût, Termes proscrits
 
 ### Community 4 - "Conventions — non négociables"
-Cohesion: 0.11
-Nodes (28): datetime, Catalogue, Les `proposee` encore valables. Les perimes n'en font pas partie —         c'est, accueil(), _dernier_run(), _inverse_date(), Tableau de bord Decouverte — routes.  Deux ecrans : l'accueil, qui est un etat d, Tri decroissant sur une date ISO, sans conversion : on inverse l'ordre     lexic (+20 more)
+Cohesion: 0.16
+Nodes (22): datetime, Catalogue, Domaine, Les `proposee` encore valables. Les perimes n'en font pas partie —         c'est, _dernier_run(), Horodatage du dernier run, 0 si le domaine n'a jamais tourne., _alerte(), _court() (+14 more)
 
 ### Community 5 - "Decouverte"
 Cohesion: 0.11
@@ -137,8 +138,8 @@ Cohesion: 0.42
 Nodes (8): a_poster(), envoyer(), lire_env(), main(), Path, Le titre de niveau 1 du Markdown, ou le nom du fichier a defaut., sortir(), sujet_du_fichier()
 
 ### Community 19 - "creer-jobs.py"
-Cohesion: 0.36
-Nodes (7): creer(), creer_posteur(), jobs_existants(), main(), Sortie brute de `hermes cron list`, ou une chaine vide si l'appel echoue., Cree le job d'un domaine. Rend True si un job a ete cree., Cree le job unique qui poste les envois. Rend True s'il a ete cree.
+Cohesion: 0.24
+Nodes (11): creer(), creer_posteur(), creer_ramasseur(), creer_repropose(), jobs_existants(), main(), Cree le job de re-proposition d'un domaine. Rend True s'il a ete cree., Cree le job qui ramasse les demandes du tableau de bord. (+3 more)
 
 ### Community 20 - "L'ordonnancement passe par le cron natif d'Hermès, pas par un script shell"
 Cohesion: 0.29
@@ -149,8 +150,8 @@ Cohesion: 0.50
 Nodes (3): La racine se cherche, elle ne se devine pas, Le régime d'essai, prix de la portabilité, Racine résolue à l'exécution, et régime d'essai sur le poste
 
 ### Community 22 - "Decouverte"
-Cohesion: 0.12
-Nodes (28): date, HTTPException, Request, _charger_domaine(), charger_domaines(), _date_envoi(), decouverte(), _en_html() (+20 more)
+Cohesion: 0.10
+Nodes (35): date, HTTPException, Request, _charger_domaine(), charger_domaines(), _date_envoi(), decouverte(), _en_html() (+27 more)
 
 ### Community 23 - "Des données identifiantes sont admises, contre un modèle non entraînant"
 Cohesion: 0.40
@@ -161,12 +162,16 @@ Cohesion: 0.40
 Nodes (4): Ce que la règle de lecture devient, Ce qui est décidé, Conséquences, Une grammaire unique pour toute contrainte éliminatoire
 
 ### Community 25 - "Candidat"
-Cohesion: 0.11
-Nodes (23): Bouge, cle(), _cle_de_ligne(), modifier(), Exception, Path, La seule partie du tableau de bord qui ecrit.  Elle ne touche qu'a TROIS champs, Lecture, modification, ecriture atomique. Leve `Bouge` si le fichier a     chang (+15 more)
+Cohesion: 0.09
+Nodes (28): Bouge, cle(), _cle_de_ligne(), deposer_demande(), modifier(), Exception, Path, La seule partie du tableau de bord qui ecrit.  Elle ne touche qu'a TROIS champs (+20 more)
 
 ### Community 26 - "panneau.js"
-Cohesion: 0.39
-Nodes (6): bloc(), compteur(), confirmer(), dire(), jumeaux(), retirerDeLaVue()
+Cohesion: 0.31
+Nodes (8): bloc(), compteur(), confirmer(), dire(), direAction(), jumeaux(), lancerAction(), retirerDeLaVue()
+
+### Community 27 - "executer-demandes.py"
+Cohesion: 0.60
+Nodes (4): _agir(), main(), _maintenant(), Rend une chaine vide si tout va bien, le probleme sinon.
 
 ## Knowledge Gaps
 - **114 isolated node(s):** `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi`, `Le catalogue s'écrit en ajout seul`, `Écrire pour un modèle faible` (+109 more)
@@ -176,11 +181,11 @@ Nodes (6): bloc(), compteur(), confirmer(), dire(), jumeaux(), retirerDeLaVue()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `Domaine` connect `Conventions — non négociables` to `Candidat`, `Decouverte`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Why does `Candidat` connect `Candidat` to `Conventions — non négociables`, `Decouverte`?**
   _High betweenness centrality (0.024) - this node is a cross-community bridge._
-- **Why does `Domaine` connect `Candidat` to `Conventions — non négociables`, `Decouverte`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
-- **Why does `Vue` connect `Conventions — non négociables` to `Candidat`?**
+- **Why does `Vue` connect `Conventions — non négociables` to `Candidat`, `Decouverte`?**
   _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `Domaine` (e.g. with `Bouge` and `Refus`) actually correct?**
   _`Domaine` has 5 INFERRED edges - model-reasoned connections that need verification._

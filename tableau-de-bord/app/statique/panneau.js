@@ -128,6 +128,85 @@
     tenter(false);
   }
 
+  /* --- Actions du domaine : chercher, re-proposer, reprendre, reveiller --- */
+
+  function direAction(texte, classe) {
+    var zone = document.querySelector(".etat-action");
+    if (!zone) return;
+    zone.textContent = texte;
+    zone.className = "etat-action " + (classe || "");
+  }
+
+  function lancerAction(bouton) {
+    var barre = bouton.closest(".actions");
+    if (!barre) return;
+
+    direAction("…", "");
+    bouton.disabled = true;
+
+    fetch("/d/" + encodeURIComponent(barre.dataset.domaine) + "/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: bouton.dataset.action })
+    }).then(function (reponse) {
+      return reponse.json().then(function (donnees) {
+        return { code: reponse.status, donnees: donnees };
+      });
+    }).then(function (issue) {
+      bouton.disabled = false;
+      if (issue.code !== 200) {
+        direAction(issue.donnees.erreur || "Échec", "mauvais");
+        return;
+      }
+      direAction(issue.donnees.message, "bon");
+      if (bouton.dataset.action === "reveiller") {
+        // Le catalogue et le temoin viennent de changer : la page ment deja.
+        setTimeout(function () { location.reload(); }, 900);
+      }
+    }).catch(function () {
+      bouton.disabled = false;
+      direAction("Serveur injoignable", "mauvais");
+    });
+  }
+
+  document.addEventListener("click", function (evenement) {
+    var bouton = evenement.target.closest("[data-action]");
+    if (!bouton) return;
+
+    var avertissement = bouton.dataset.avertissement;
+    if (!avertissement) { lancerAction(bouton); return; }
+
+    var barre = bouton.closest(".actions");
+    var ancrage = barre.closest(".barre-domaine") || barre;
+    if (ancrage.parentNode.querySelector(".confirmation")) return;
+
+    var boite = document.createElement("div");
+    boite.className = "confirmation";
+    var texte = document.createElement("p");
+    texte.textContent = avertissement;
+    var oui = document.createElement("button");
+    oui.type = "button";
+    oui.className = "bouton principal";
+    oui.textContent = "Continuer";
+    var non = document.createElement("button");
+    non.type = "button";
+    non.className = "bouton";
+    non.textContent = "Annuler";
+    var choix = document.createElement("span");
+    choix.className = "actions";
+    choix.appendChild(oui);
+    choix.appendChild(non);
+    boite.appendChild(texte);
+    boite.appendChild(choix);
+    ancrage.parentNode.insertBefore(boite, ancrage.nextSibling);
+
+    oui.addEventListener("click", function () { boite.remove(); lancerAction(bouton); });
+    non.addEventListener("click", function () { boite.remove(); });
+    oui.focus();
+  });
+
+  /* --- Statut et commentaire --- */
+
   document.addEventListener("change", function (evenement) {
     var choix = evenement.target.closest(".statut");
     if (!choix) return;

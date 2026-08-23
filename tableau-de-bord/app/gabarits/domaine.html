@@ -69,7 +69,33 @@
       <span class="archetype">{{ "quête" if domaine.archetype == "quete" else "flux" }} · {{ domaine.libelle_candidat }}</span>
       <span class="temoin {{ vue.classe_temoin }}">{{ vue.temoin }}</span>
     </div>
+
+    <div class="actions" data-domaine="{{ domaine.nom }}">
+      <button type="button" class="bouton principal" data-action="run"
+        {% if en_pause %}data-avertissement="Le job est en pause. Le déclencher le remet aussi en service : il repartira ensuite à son horaire habituel."{% endif %}>
+        Chercher maintenant
+      </button>
+
+      {% if en_pause %}
+        <button type="button" class="bouton" data-action="resume">Reprendre le job</button>
+      {% endif %}
+
+      {% if en_sommeil %}
+        <button type="button" class="bouton" data-action="repropose">
+          Re-proposer les {{ en_sommeil }} en sommeil
+        </button>
+      {% endif %}
+
+      {% if vue.dormant is not none %}
+        <button type="button" class="bouton" data-action="reveiller"
+          data-avertissement="Réveiller retire le témoin et repasse le candidat retenu en proposée. Sans les deux, le prochain run refermerait la quête aussitôt.">
+          Réveiller la quête
+        </button>
+      {% endif %}
+    </div>
   </div>
+
+  <p class="etat-action" aria-live="polite"></p>
 
   {% if vue.diagnostic %}
     <p class="diagnostic">{{ vue.diagnostic }}</p>
