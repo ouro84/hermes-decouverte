@@ -499,12 +499,13 @@ tr.perime td, .candidat-carte.perime { opacity: .55; }
   text-align: center;
 }
 
+/* Pas de rail colore sur le bord : c'est le tic visuel que les cartes de
+ * domaine evitent deja. L'encart se distingue par sa surface et son retrait. */
 .note {
   font-size: 13px;
   color: var(--encre-douce);
   background: var(--surface);
   border: 1px solid var(--trait);
-  border-left: 3px solid var(--trait-fort);
   border-radius: 2px;
   padding: 11px 13px;
   margin: 0;
