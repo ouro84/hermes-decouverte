@@ -25,13 +25,25 @@ Tu lis ce qu'Arnaud a fait des candidats proposes, et tu en tires des propositio
 
 ### 1. Trouver le depot et les catalogues
 
+**Cette skill ne tourne que depuis le depot.** Elle lit des catalogues qui n'existent que la, et elle ecrit dans une configuration versionnee. Lancee d'ailleurs — l'app desktop, Telegram, le NAS — elle ne peut ni lire ni ecrire.
+
 Cherche `config/domaines/` depuis ton repertoire courant en remontant de quelques niveaux, comme le fait `decouverte-setup`. Annonce ce que tu trouves.
 
-Les catalogues vivent sur le NAS, pas ici. Le deployeur en depose une **copie de lecture** dans `etat-nas/<domaine>/catalogue.tsv`. Si ce repertoire est absent ou vide, arrete-toi et dis :
+**DEUX PANNES DISTINCTES, ET DEUX MESSAGES DIFFERENTS.** Ne les confonds jamais : le remede n'est pas le meme, et annoncer le mauvais envoie Arnaud reparer ce qui n'est pas casse.
 
-> Aucun catalogue rapatrie. Lance d'abord :  `python deploiement/deployer.py --rapatrier`
+1. **Tu ne trouves pas `config/domaines/`.** Tu n'es pas dans le depot. Arrete-toi et dis, mot pour mot :
 
-Cette copie est en **lecture seule**. Tu n'y ecris jamais : la seule vraie version est celle du NAS, editee par Arnaud depuis le tableau de bord.
+   > Je ne trouve pas le depot depuis ici. Le bilan doit etre lance depuis le poste, dans le repertoire du projet : il lit les catalogues rapatries et ecrit dans la configuration versionnee, qui n'existent ni l'un ni l'autre ailleurs. Je m'arrete.
+
+   **Ne parle surtout pas de rapatriement dans ce cas.** Les catalogues sont peut-etre parfaitement a jour dans le depot — tu ne peux simplement pas les voir d'ou tu es.
+
+2. **Tu trouves le depot, mais `etat-nas/` est absent ou ne contient aucun `catalogue.tsv`.** La, et seulement la, le rapatriement manque. Arrete-toi et dis :
+
+   > Aucun catalogue rapatrie. Lance d'abord :  `python deploiement/deployer.py --rapatrier`
+
+Les catalogues vivent sur le NAS, pas ici. Le deployeur en depose une **copie de lecture** dans `etat-nas/<domaine>/catalogue.tsv`.
+
+Cette copie est en **lecture seule**. Tu n'y ecris jamais : la seule vraie version est celle du NAS, editee par Arnaud depuis le tableau de bord. Elle peut aussi etre en retard sur le NAS — si les comptes te surprennent, un `--rapatrier` la rafraichit.
 
 ### 2. Choisir le domaine et compter
 
