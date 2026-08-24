@@ -33,6 +33,16 @@
 # fois qu'il cree le catalogue d'un domaine. `decouverte-setup` n'y touche
 # pas — elle n'ecrit que dans le depot.
 #
+# UNE LIGNE PORTE EXACTEMENT AUTANT DE CHAMPS QUE L'EN-TETE. Une tabulation
+# de moins que de colonnes, donc. `date_maj` et `commentaire` sont vides sur
+# une ligne neuve, mais ils sont PRESENTS : la ligne finit par deux
+# tabulations. Le nombre de champs est ecrit par le modele et il derape —
+# releve du 2026-08-25, `jeux-video` portait 13 champs pour 12 colonnes,
+# `carriere` 11 pour 13. Rien ne leve d'erreur : la ligne s'affiche, puis le
+# tableau de bord refuse de la modifier. Les lignes d'exemple ci-dessous
+# portent le compte exact, tabulations finales comprises — s'en ecarter en
+# les recopiant est la faute.
+#
 # LE CATALOGUE NE PEUT PAS EXISTER SANS SON EN-TETE. Le tableau de bord lit
 # les colonnes PAR NOM et prend la premiere ligne non commentee pour
 # l'en-tete : un fichier qui commence par un candidat perd ce candidat et
@@ -56,4 +66,4 @@
 date_ajout	titre	titre_original	auteur	annee	editeur	url	score	notes_axes	statut	date_maj	commentaire
 2026-08-20	Vinland Saga	ヴィンランド・サガ	Makoto Yukimura	2005	Kurokawa	https://anilist.co/manga/30642	87	genres:5;narratif:5;format:3;tonalite:4;dessin:4;reception:5;libre:4	terminee	2026-09-14	Lu jusqu'au bout, le meilleur de l'annee
 2026-08-20	Blame!	ブラム!	Tsutomu Nihei	1997	Glenat	https://anilist.co/manga/30001	74	genres:4;narratif:3;format:4;tonalite:3;dessin:5;reception:4;libre:3	abandonnee	2026-09-02	Trop contemplatif, arrete au tome 3
-2026-08-20	Yotsuba&!	よつばと!	Kiyohiko Azuma	2003	Kurokawa	https://anilist.co/manga/30003	71	genres:3;narratif:4;format:3;tonalite:5;dessin:4;reception:5;libre:3	proposee
+2026-08-20	Yotsuba&!	よつばと!	Kiyohiko Azuma	2003	Kurokawa	https://anilist.co/manga/30003	71	genres:3;narratif:4;format:3;tonalite:5;dessin:4;reception:5;libre:3	proposee		

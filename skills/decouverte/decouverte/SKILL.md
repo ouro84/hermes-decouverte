@@ -350,6 +350,16 @@ Une ligne ajoutee porte :
 - `statut` : `proposee`, et rien d'autre — les autres statuts appartiennent a Arnaud ;
 - `date_maj` et `commentaire` : vides.
 
+**UNE LIGNE PORTE EXACTEMENT AUTANT DE CHAMPS QUE L'EN-TETE.** Compte les colonnes de l'en-tete, compte tes tabulations : il en faut une de MOINS que de colonnes. `date_maj` et `commentaire` sont vides, mais ils sont **presents** : la ligne finit donc par deux tabulations, ni une, ni trois.
+
+Pour un en-tete a 12 colonnes, une ligne bien formee finit ainsi — `>` marque une tabulation :
+
+```
+...   notes_axes   >   proposee   >   >
+```
+
+Ni `... proposee` tout court, qui laisse tomber deux champs, ni `... proposee > > >`, qui en ajoute un. Releve du 2026-08-25 : `jeux-video` avait ecrit 13 champs pour 12 colonnes sur ses six lignes, `carriere` 11 pour 13 sur deux des siennes. Rien ne leve d'erreur — le tableau de bord affiche la ligne, puis refuse de la modifier.
+
 Les candidats **non retenus** n'entrent pas au catalogue : ils pourront revenir un mois plus tard avec un meilleur score.
 
 ### 11. Rendre compte
