@@ -82,11 +82,12 @@ recherche:
 # puis les ecrit au catalogue : `verdict` devient le `statut`, `motif` devient
 # le `commentaire` (ADR 0013).
 #
-# Declares par Arnaud le 2026-08-24. Sept aimes, aucun lache : le catalogue
-# porte deja un `rejetee` (« Dans les pas de Nietzsche »), ce qui fait un seul
-# ecarte. L'etape 4 de `decouverte-bilan` exige TROIS candidats par groupe :
-# elle franchira son plancher de huit statuts, mais son tableau d'ecarts
-# restera non interpretable jusqu'a deux laches de plus.
+# Declares par Arnaud le 2026-08-24 : sept aimes, trois laches. Avec le
+# `rejetee` que le catalogue portait deja (« Dans les pas de Nietzsche »), les
+# deux groupes de l'etape 4 de `decouverte-bilan` sont a sept retenus contre
+# quatre ecartes — au-dessus des trois par groupe qu'elle exige.
+#
+# Dix exemples : c'est le plafond. Chacun coute une recherche et une notation.
 #
 # `retenue` est interdit ici — sans objet en archetype `flux`, mais la regle
 # ne souffre pas d'exception.
@@ -99,6 +100,9 @@ amorce:
     - { libelle: "Alice in Borderland",   verdict: terminee, motif: "Aspect psychologique très fouillé" }
     - { libelle: "The Promised Neverland", verdict: terminee, motif: "Aspect psychologique très fouillé" }
     - { libelle: "Berserk",               verdict: terminee, motif: "Dessin, monde et lore exceptionnels" }
+    - { libelle: "Kimetsu no Yaiba",       verdict: abandonnee, motif: "Personnages pas attachants, histoire qui s'enchaîne sans être creusée, lore faible" }
+    - { libelle: "20th Century Boys",      verdict: abandonnee, motif: "Dessin daté, histoire lente et vraiment longue à se mettre en place" }
+    - { libelle: "Gantz",                  verdict: abandonnee, motif: "Dessin brouillon, très difficile à suivre, histoire pas folichonne, pseudo adulte" }
 
 # --- Filtre de disponibilite ------------------------------------------------
 # Applique AVANT le scoring. Un score de 92 sur une oeuvre illisible est du
