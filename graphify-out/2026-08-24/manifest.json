@@ -1,27 +1,27 @@
 {
   "AGENTS.md": {
-    "mtime": 1787574435.1692762,
+    "mtime": 1787578789.0690122,
     "ast_hash": "112699b62f2d52c1d687764f653f6a7b",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1787578521.9180646,
-    "ast_hash": "55a3560edfc866bd261026d0b8c47fa5",
+    "mtime": 1787587548.6858022,
+    "ast_hash": "fb493368a4ed85a10e211bbb86b5db82",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1787578101.9586582,
-    "ast_hash": "8c3b9834841d0e88e5b7e4fc78b92884",
+    "mtime": 1787587522.9970336,
+    "ast_hash": "5d07a6468b103fdaa7defff491caeb2b",
     "semantic_hash": ""
   },
   "CONTEXT.md": {
-    "mtime": 1787574564.9633753,
+    "mtime": 1787578789.0761695,
     "ast_hash": "837125a7eb943543c0b7a068ae66a25c",
     "semantic_hash": ""
   },
   "config/domaines/mangas.yaml": {
-    "mtime": 1787576978.6987343,
-    "ast_hash": "dc62a64e1b3bc13b3f2e547986b2b387",
+    "mtime": 1787580963.3046434,
+    "ast_hash": "8ef63a3c60af4c6d803bb9453f785839",
     "semantic_hash": ""
   },
   "config/familles/fiction-narrative.yaml": {
@@ -75,8 +75,8 @@
     "semantic_hash": ""
   },
   "skills/decouverte/decouverte/SKILL.md": {
-    "mtime": 1787576929.957352,
-    "ast_hash": "bb2bd2e666af0759c1ae2ddf396dec8e",
+    "mtime": 1787580963.3179746,
+    "ast_hash": "ec25559af07ed94f2295c0ac7426cb47",
     "semantic_hash": ""
   },
   "skills/decouverte/decouverte/envoi.md": {
@@ -85,7 +85,7 @@
     "semantic_hash": ""
   },
   "deploiement/creer-jobs.py": {
-    "mtime": 1787574319.700852,
+    "mtime": 1787578789.0786638,
     "ast_hash": "6a70313e58d93bfd3ca62e7822f475ca",
     "semantic_hash": ""
   },
@@ -105,12 +105,12 @@
     "semantic_hash": ""
   },
   "skills/decouverte/decouverte-bilan/SKILL.md": {
-    "mtime": 1787578101.8144267,
-    "ast_hash": "a02f4224db264a6886c6981a1ded0d86",
+    "mtime": 1787580963.3159778,
+    "ast_hash": "1f8db8d39b4aff6ebb753897495747b5",
     "semantic_hash": ""
   },
   "skills/decouverte/decouverte-setup/SKILL.md": {
-    "mtime": 1787576929.9563513,
+    "mtime": 1787578789.1038868,
     "ast_hash": "047a8edf4eaa33a983b84354f5c50e2e",
     "semantic_hash": ""
   },
@@ -165,7 +165,7 @@
     "semantic_hash": ""
   },
   "gabarits/domaine.yaml": {
-    "mtime": 1787576929.955389,
+    "mtime": 1787578789.0827258,
     "ast_hash": "c6673e0aeb24fd1449c4f277377e24ec",
     "semantic_hash": ""
   },
@@ -175,8 +175,8 @@
     "semantic_hash": ""
   },
   "deploiement/deployer.py": {
-    "mtime": 1787518511.2012746,
-    "ast_hash": "9df3a38ca776ddf4f7dc076b48a84c9c",
+    "mtime": 1787580963.3056467,
+    "ast_hash": "82b92704d3a3c44b8639087ec5615587",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/__init__.py": {
@@ -185,12 +185,12 @@
     "semantic_hash": ""
   },
   "tableau-de-bord/app/lecture.py": {
-    "mtime": 1787578461.09241,
+    "mtime": 1787578789.110291,
     "ast_hash": "4dd94a23640debe365dad50d3a87cbd8",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/principal.py": {
-    "mtime": 1787574381.1548114,
+    "mtime": 1787578789.111312,
     "ast_hash": "24eb58e4ebb4ab41ba3f66b8b8df996f",
     "semantic_hash": ""
   },
@@ -215,7 +215,7 @@
     "semantic_hash": ""
   },
   "tableau-de-bord/app/gabarits/domaine.html": {
-    "mtime": 1787578461.092775,
+    "mtime": 1787578789.108947,
     "ast_hash": "6995e8fcf985f89c891e2c7edaec516e",
     "semantic_hash": ""
   },
@@ -235,22 +235,22 @@
     "semantic_hash": ""
   },
   "tableau-de-bord/app/ecriture.py": {
-    "mtime": 1787574345.8246984,
+    "mtime": 1787578789.1068578,
     "ast_hash": "fdfb6194c0b62d74285c171fdcc8569a",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/statique/panneau.js": {
-    "mtime": 1787574381.156807,
+    "mtime": 1787578789.112418,
     "ast_hash": "77efd5db4d228c7655c2888372ed4c7d",
     "semantic_hash": ""
   },
   "scripts/executer-demandes.py": {
-    "mtime": 1787574329.710436,
-    "ast_hash": "91893e3e3ac1ca1e53dc1feaf7eae23e",
+    "mtime": 1787587130.5443053,
+    "ast_hash": "905b9963666df2ac891387eb961efb48",
     "semantic_hash": ""
   },
   "docs/adr/0013-amorce-declarative-du-catalogue.md": {
-    "mtime": 1787578122.194693,
+    "mtime": 1787578789.079693,
     "ast_hash": "1c79cf7523e76f979e36e1923c076759",
     "semantic_hash": ""
   }
