@@ -80,6 +80,14 @@ Puis n'interprete qu'avec ces deux garde-fous :
 - **Trois candidats au moins de chaque cote.** En dessous, l'axe ne se commente pas.
 - **Un ecart d'au moins 1,0 point.** En dessous, c'est du bruit.
 
+> **Ces notes n'ont pas toutes ete posees par le meme modele.** Chaque run
+> porte le modele de son domaine, mais la cascade de repli en change quand un
+> palier ne repond pas : les dix-sept lignes d'amorce de `mangas` ont ete
+> notees en trois passes, par `gemini-3.6-flash`, `gemini-3.5-flash` et
+> `gemini-3.5-flash-lite`. Un ecart d'un demi-point peut donc venir du modele
+> et non du gout. C'est une raison de plus de s'en tenir au seuil de 1,0, et
+> de ne jamais conclure d'un ecart faible qu'un axe « ne sert a rien ».
+
 Un axe qui separe fort les deux groupes est **sous-pondere** : il predit bien, on l'ecoute trop peu. Un axe qui ne les separe pas est **surpondere** : il pese sans rien predire.
 
 ### 5. Lire les commentaires
