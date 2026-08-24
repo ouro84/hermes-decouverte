@@ -1,16 +1,16 @@
 # Graph Report - Agent Hermes recherche matching  (2026-08-24)
 
 ## Corpus Check
-- 31 files · ~46,796 words
+- 31 files · ~47,598 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 351 nodes · 562 edges · 29 communities (26 shown, 3 thin omitted)
+- 355 nodes · 568 edges · 30 communities (27 shown, 3 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.54)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8dbbf109`
+- Built from commit: `66968a6a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,6 +44,7 @@
 - panneau.js
 - executer-demandes.py
 - Candidat
+- Candidat
 
 ## God Nodes (most connected - your core abstractions)
 1. `Domaine` - 33 edges
@@ -60,19 +61,19 @@
 ## Surprising Connections (you probably didn't know these)
 - `_agir()` --indirect_call--> `erreur()`  [INFERRED]
   scripts/executer-demandes.py → tableau-de-bord/app/principal.py
+- `Refus` --uses--> `Candidat`  [INFERRED]
+  tableau-de-bord/app/ecriture.py → tableau-de-bord/app/lecture.py
 - `Refus` --uses--> `Domaine`  [INFERRED]
+  tableau-de-bord/app/ecriture.py → tableau-de-bord/app/lecture.py
+- `Bouge` --uses--> `Candidat`  [INFERRED]
   tableau-de-bord/app/ecriture.py → tableau-de-bord/app/lecture.py
 - `Bouge` --uses--> `Domaine`  [INFERRED]
   tableau-de-bord/app/ecriture.py → tableau-de-bord/app/lecture.py
-- `Verrou` --uses--> `Domaine`  [INFERRED]
-  tableau-de-bord/app/ecriture.py → tableau-de-bord/app/lecture.py
-- `Mesure` --uses--> `Candidat`  [INFERRED]
-  tableau-de-bord/app/sante.py → tableau-de-bord/app/lecture.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (29 total, 3 thin omitted)
+## Communities (30 total, 3 thin omitted)
 
 ### Community 0 - "Contexte projet — Hermès Découverte"
 Cohesion: 0.09
@@ -91,8 +92,8 @@ Cohesion: 0.22
 Nodes (8): Ce qu'on évalue, Ce qui sort, Hermès Découverte, La mémoire, La notation, Language, Les trois niveaux de goût, Termes proscrits
 
 ### Community 4 - "Conventions — non négociables"
-Cohesion: 0.16
-Nodes (23): datetime, Catalogue, Domaine, _dernier_run(), _filtres(), Une puce par statut, plus « tous » et « perimes ». Cliquer une puce     l'ajoute, Horodatage du dernier run, 0 si le domaine n'a jamais tourne., _alerte() (+15 more)
+Cohesion: 0.18
+Nodes (21): datetime, Catalogue, Domaine, _filtres(), Une puce par statut, plus « tous » et « perimes ». Cliquer une puce     l'ajoute, _alerte(), _court(), _critique() (+13 more)
 
 ### Community 5 - "Decouverte"
 Cohesion: 0.10
@@ -151,8 +152,8 @@ Cohesion: 0.50
 Nodes (3): La racine se cherche, elle ne se devine pas, Le régime d'essai, prix de la portabilité, Racine résolue à l'exécution, et régime d'essai sur le poste
 
 ### Community 22 - "Decouverte"
-Cohesion: 0.07
-Nodes (49): date, HTTPException, Request, deposer_demande(), Depose une demande que `executer-demandes.py` ramassera dans la minute.      Le, _charger_domaine(), charger_domaines(), _date_envoi() (+41 more)
+Cohesion: 0.09
+Nodes (39): date, HTTPException, Request, _charger_domaine(), charger_domaines(), _date_envoi(), decouverte(), _en_html() (+31 more)
 
 ### Community 23 - "Des données identifiantes sont admises, contre un modèle non entraînant"
 Cohesion: 0.40
@@ -163,20 +164,24 @@ Cohesion: 0.40
 Nodes (4): Ce que la règle de lecture devient, Ce qui est décidé, Conséquences, Une grammaire unique pour toute contrainte éliminatoire
 
 ### Community 25 - "Candidat"
-Cohesion: 0.10
-Nodes (23): Bouge, cle(), _cle_de_ligne(), modifier(), Exception, Path, La seule partie du tableau de bord qui ecrit.  Elle ne touche qu'a TROIS champs, Lecture, modification, ecriture atomique. Leve `Bouge` si le fichier a     chang (+15 more)
+Cohesion: 0.13
+Nodes (22): Bouge, cle(), _cle_de_ligne(), deposer_demande(), modifier(), Exception, Path, La seule partie du tableau de bord qui ecrit.  Elle ne touche qu'a TROIS champs (+14 more)
 
 ### Community 26 - "panneau.js"
 Cohesion: 0.31
 Nodes (8): bloc(), compteur(), confirmer(), dire(), direAction(), jumeaux(), lancerAction(), retirerDeLaVue()
 
 ### Community 27 - "executer-demandes.py"
-Cohesion: 0.60
-Nodes (4): _agir(), main(), _maintenant(), Rend une chaine vide si tout va bien, le probleme sinon.
+Cohesion: 0.33
+Nodes (8): _agir(), _ancre(), main(), _maintenant(), _maintenant_localise(), L'heure courante d'Hermes, avec son fuseau.      `_hermes_now` est prive : s'il, L'occurrence la plus recente de l'expression cron du job, ou None.      POURQUOI, Rend une chaine vide si tout va bien, le probleme sinon.
 
 ### Community 28 - "Candidat"
 Cohesion: 0.33
 Nodes (5): Ce qui est décidé, Conséquences, L'amorce déclarative d'un catalogue, L'exception au statut `proposee`, Pourquoi ce n'est pas l'option écartée le 2026-08-21
+
+### Community 29 - "Candidat"
+Cohesion: 0.12
+Nodes (13): afficher(), Candidat, `axe:note;axe:note` -> [(axe, note)]. Tolere les separateurs bavards., Les `proposee` encore valables. Les perimes n'en font pas partie —         c'est, Compose le nom du candidat selon `identite.affichage` du domaine.      Deux form, _est_perime(), _inverse_date(), Tri decroissant sur une date ISO, sans conversion : on inverse l'ordre     lexic (+5 more)
 
 ## Knowledge Gaps
 - **123 isolated node(s):** `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi`, `Le catalogue s'écrit en ajout seul`, `Écrire pour un modèle faible` (+118 more)
@@ -186,9 +191,9 @@ Nodes (5): Ce qui est décidé, Conséquences, L'amorce déclarative d'un catalo
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Domaine` connect `Conventions — non négociables` to `Candidat`, `Decouverte`?**
+- **Why does `Domaine` connect `Conventions — non négociables` to `Candidat`, `Candidat`, `Decouverte`?**
   _High betweenness centrality (0.027) - this node is a cross-community bridge._
-- **Why does `Candidat` connect `Candidat` to `Conventions — non négociables`, `Decouverte`?**
+- **Why does `Candidat` connect `Candidat` to `Candidat`, `Conventions — non négociables`, `Decouverte`?**
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Why does `Vue` connect `Conventions — non négociables` to `Candidat`, `Decouverte`?**
   _High betweenness centrality (0.008) - this node is a cross-community bridge._

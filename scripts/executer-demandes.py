@@ -8,10 +8,14 @@ un fichier ; ce script, lui, tourne dans le conteneur d'Hermes et le ramasse.
     tableau de bord  ->  decouverte/demandes/<horodatage>-<domaine>-<action>.json
     ce script        ->  chaque minute, lit, agit, deplace dans demandes/faites/
 
-IL NE LANCE AUCUN RUN LUI-MEME. `trigger_job` ne fait que poser `next_run_at`
-a maintenant : c'est l'ordonnanceur qui declenche, a son tic suivant. Un run de
-decouverte dure de dix a quarante minutes — un script d'une minute qui
-l'attendrait bloquerait la file entiere.
+IL NE LANCE AUCUN RUN LUI-MEME. Il pose seulement `next_run_at` dans le passe ;
+c'est l'ordonnanceur qui declenche, a son tic suivant. Un run de decouverte dure
+de dix a quarante minutes — un script d'une minute qui l'attendrait bloquerait la
+file entiere.
+
+Cet instant n'est PAS « maintenant », et c'est tout l'objet de `_ancre` :
+`trigger_job` posait maintenant, et l'ordonnanceur d'Hermes refuse desormais un
+`next_run_at` qui n'est pas une occurrence exacte de l'expression cron du job.
 
 Ordonnancement : job du cron natif, en mode --no-agent --script (ADR 0009).
 
@@ -41,9 +45,58 @@ def _maintenant() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+def _maintenant_localise():
+    """L'heure courante d'Hermes, avec son fuseau.
+
+    `_hermes_now` est prive : s'il disparait, l'heure systeme fait l'affaire —
+    le conteneur et Hermes partagent Europe/Paris.
+    """
+    try:
+        from cron.jobs import _hermes_now
+        return _hermes_now()
+    except Exception:
+        return datetime.now().astimezone()
+
+
+def _ancre(job: dict) -> str | None:
+    """L'occurrence la plus recente de l'expression cron du job, ou None.
+
+    POURQUOI. `trigger_job` pose `next_run_at = maintenant`, a la seconde pres.
+    Depuis le garde-fou anti-derive d'Hermes (`_cron_next_run_matches_expr`
+    dans cron/jobs.py), un `next_run_at` qui n'est pas une occurrence exacte de
+    l'expression du job est tenu pour une edition sauvage de jobs.json :
+    l'ordonnanceur reancre sur l'horaire naturel et passe au suivant SANS TIRER,
+    en journalisant « re-anchoring ... without firing ». `trigger_job` rend
+    quand meme l'objet job, donc l'appelant croit avoir reussi. Les quatre
+    demandes du 2026-08-24 sont mortes la, en annoncant « ok ».
+
+    LA PARADE. On pose l'occurrence PRECEDENTE, qui satisfait la garde par
+    construction. L'ordonnanceur tombe alors dans la branche suivante — celle
+    du run manque — et tire une fois, tout de suite, avant de reancrer sur
+    l'horaire naturel.
+
+    Rend None quand on ne sait pas calculer : l'appelant retombe sur
+    `trigger_job`, qui reste correct pour les horaires `interval` et `once`,
+    que la garde ne regarde pas.
+    """
+    schedule = job.get("schedule")
+    if not isinstance(schedule, dict) or schedule.get("kind") != "cron":
+        return None
+
+    expr = schedule.get("expr")
+    if not expr:
+        return None
+
+    try:
+        from croniter import croniter
+        return croniter(str(expr), _maintenant_localise()).get_prev(datetime).isoformat()
+    except Exception:
+        return None
+
+
 def _agir(action: str, domaine: str) -> str:
     """Rend une chaine vide si tout va bien, le probleme sinon."""
-    from cron.jobs import resolve_job_ref, resume_job, trigger_job
+    from cron.jobs import get_job, resolve_job_ref, resume_job, trigger_job, update_job
 
     # `repropose` et `amorce` ont chacun leur job, qui porte le mode dans son
     # prompt et le modele du domaine. `run` et `resume` visent le job ordinaire.
@@ -52,22 +105,47 @@ def _agir(action: str, domaine: str) -> str:
     else:
         nom_job = f"decouverte {domaine}"
 
-    if resolve_job_ref(nom_job) is None:
+    job = resolve_job_ref(nom_job)
+    if job is None:
         return f"aucun job nomme « {nom_job} »"
 
     try:
         if action == "resume":
             issue = resume_job(nom_job)
-        else:
-            # ATTENTION : `trigger_job` reveille un job en pause au passage —
-            # il pose enabled=True et efface paused_at. Une recherche demandee
-            # sur un domaine en pause le remet donc en service. Le tableau de
-            # bord le dit avant de l'envoyer.
+            return "" if issue else "le job n'a pas repondu"
+
+        # ATTENTION : reveiller un job en pause est un effet de bord assume —
+        # enabled=True et paused_at efface. Une recherche demandee sur un
+        # domaine en pause le remet donc en service. Le tableau de bord le dit
+        # avant de l'envoyer. C'est le comportement de `trigger_job`, qu'on
+        # reproduit ici a l'identique, au `next_run_at` pres.
+        ancre = _ancre(job)
+        if ancre is None:
             issue = trigger_job(nom_job)
+        else:
+            issue = update_job(job["id"], {
+                "enabled": True,
+                "state": "scheduled",
+                "paused_at": None,
+                "paused_reason": None,
+                "next_run_at": ancre,
+            })
     except Exception as erreur:
         return f"{type(erreur).__name__} : {erreur}"
 
-    return "" if issue else "le job n'a pas repondu"
+    if not issue:
+        return "le job n'a pas repondu"
+
+    # Relecture : `update_job` peut rendre un job sans avoir garde notre
+    # instant. Sans ce controle, on annoncerait « ok » sur un tir qui n'aura
+    # pas lieu — la panne meme qu'on repare.
+    if ancre is not None:
+        relu = get_job(job["id"]) or {}
+        if relu.get("next_run_at") != ancre:
+            return (f"next_run_at non retenu : demande {ancre}, "
+                    f"trouve {relu.get('next_run_at')!r}")
+
+    return ""
 
 
 def main() -> int:

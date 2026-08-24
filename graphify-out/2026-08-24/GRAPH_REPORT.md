@@ -1,16 +1,16 @@
 # Graph Report - Agent Hermes recherche matching  (2026-08-24)
 
 ## Corpus Check
-- 31 files · ~43,119 words
+- 31 files · ~46,796 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 350 nodes · 560 edges · 29 communities (26 shown, 3 thin omitted)
+- 351 nodes · 562 edges · 29 communities (26 shown, 3 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.54)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b9d913a6`
+- Built from commit: `8dbbf109`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -91,8 +91,8 @@ Cohesion: 0.22
 Nodes (8): Ce qu'on évalue, Ce qui sort, Hermès Découverte, La mémoire, La notation, Language, Les trois niveaux de goût, Termes proscrits
 
 ### Community 4 - "Conventions — non négociables"
-Cohesion: 0.10
-Nodes (35): datetime, Catalogue, Domaine, accueil(), _dernier_run(), _en_parametre(), _est_perime(), _filtres() (+27 more)
+Cohesion: 0.16
+Nodes (23): datetime, Catalogue, Domaine, _dernier_run(), _filtres(), Une puce par statut, plus « tous » et « perimes ». Cliquer une puce     l'ajoute, Horodatage du dernier run, 0 si le domaine n'a jamais tourne., _alerte() (+15 more)
 
 ### Community 5 - "Decouverte"
 Cohesion: 0.10
@@ -127,8 +127,8 @@ Cohesion: 0.40
 Nodes (4): Ce que nous construisons maintenant, Conséquence de vocabulaire, Deux archétypes de domaine : flux et quête, Révision du 2026-08-22 — la clôture n'éteint pas le cron, elle neutralise le run
 
 ### Community 16 - "Deroule"
-Cohesion: 0.18
-Nodes (10): 1. Trouver le depot et les catalogues, 2. Choisir le domaine et compter, 3. Le plancher : huit statuts poses, 4. Lire les notes par axe (huit statuts poses ou plus), 5. Lire les commentaires, 6. Proposer, en deux accords separes, 7. Ecrire, puis dire la suite, Bilan (+2 more)
+Cohesion: 0.17
+Nodes (11): 1. Trouver le depot et les catalogues, 2. Choisir le domaine et compter, 3. Le plancher : huit statuts poses, 4 bis. Le score separe-t-il les deux groupes ?, 4. Lire les notes par axe (huit statuts poses ou plus), 5. Lire les commentaires, 6. Proposer, en deux accords separes, 7. Ecrire, puis dire la suite (+3 more)
 
 ### Community 17 - "deployer.ps1"
 Cohesion: 0.27
@@ -151,8 +151,8 @@ Cohesion: 0.50
 Nodes (3): La racine se cherche, elle ne se devine pas, Le régime d'essai, prix de la portabilité, Racine résolue à l'exécution, et régime d'essai sur le poste
 
 ### Community 22 - "Decouverte"
-Cohesion: 0.11
-Nodes (33): date, HTTPException, Request, deposer_demande(), Depose une demande que `executer-demandes.py` ramassera dans la minute.      Le, _charger_domaine(), charger_domaines(), _date_envoi() (+25 more)
+Cohesion: 0.07
+Nodes (49): date, HTTPException, Request, deposer_demande(), Depose une demande que `executer-demandes.py` ramassera dans la minute.      Le, _charger_domaine(), charger_domaines(), _date_envoi() (+41 more)
 
 ### Community 23 - "Des données identifiantes sont admises, contre un modèle non entraînant"
 Cohesion: 0.40
@@ -163,8 +163,8 @@ Cohesion: 0.40
 Nodes (4): Ce que la règle de lecture devient, Ce qui est décidé, Conséquences, Une grammaire unique pour toute contrainte éliminatoire
 
 ### Community 25 - "Candidat"
-Cohesion: 0.09
-Nodes (27): Bouge, cle(), _cle_de_ligne(), modifier(), Exception, Path, La seule partie du tableau de bord qui ecrit.  Elle ne touche qu'a TROIS champs, Lecture, modification, ecriture atomique. Leve `Bouge` si le fichier a     chang (+19 more)
+Cohesion: 0.10
+Nodes (23): Bouge, cle(), _cle_de_ligne(), modifier(), Exception, Path, La seule partie du tableau de bord qui ecrit.  Elle ne touche qu'a TROIS champs, Lecture, modification, ecriture atomique. Leve `Bouge` si le fichier a     chang (+15 more)
 
 ### Community 26 - "panneau.js"
 Cohesion: 0.31
@@ -179,7 +179,7 @@ Cohesion: 0.33
 Nodes (5): Ce qui est décidé, Conséquences, L'amorce déclarative d'un catalogue, L'exception au statut `proposee`, Pourquoi ce n'est pas l'option écartée le 2026-08-21
 
 ## Knowledge Gaps
-- **122 isolated node(s):** `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi`, `Le catalogue s'écrit en ajout seul`, `Écrire pour un modèle faible` (+117 more)
+- **123 isolated node(s):** `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi`, `Le catalogue s'écrit en ajout seul`, `Écrire pour un modèle faible` (+118 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -187,7 +187,7 @@ Nodes (5): Ce qui est décidé, Conséquences, L'amorce déclarative d'un catalo
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Domaine` connect `Conventions — non négociables` to `Candidat`, `Decouverte`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Why does `Candidat` connect `Candidat` to `Conventions — non négociables`, `Decouverte`?**
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Why does `Vue` connect `Conventions — non négociables` to `Candidat`, `Decouverte`?**
@@ -199,4 +199,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Are the 2 inferred relationships involving `Catalogue` (e.g. with `Mesure` and `Vue`) actually correct?**
   _`Catalogue` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Une skill de cron n'a personne devant l'écran`, `Le budget de requêtes est étroit`, `Les YAML font foi` to the rest of the system?**
-  _122 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _123 weakly-connected nodes found - possible documentation gaps or missing edges._
