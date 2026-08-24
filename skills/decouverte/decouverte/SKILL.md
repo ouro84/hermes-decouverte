@@ -301,9 +301,19 @@ Deux garde-fous, a respecter avant d'ecrire quoi que ce soit dans cette section 
 
 ### 9. Ecrire l'envoi
 
-Lis le gabarit `<racine>/skills/decouverte/decouverte/envoi.md` et suis-le exactement. Ecris dans `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ-HHMM.md`, avec la date et l'heure du run.
+Lis le gabarit `<racine>/skills/decouverte/decouverte/envoi.md` et suis-le exactement. Ecris dans `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ-HHMM.md`.
 
-**L'heure fait partie du nom, et ce n'est pas decoratif.** Deux runs le meme jour — un declenchement manuel apres le run programme, par exemple — ecriraient sinon dans le meme fichier. Le second ecraserait le premier, dont les candidats sont deja au catalogue en `proposee` : ils seraient perdus pour toujours, jamais lus, jamais reproposes. C'est arrive le 2026-08-23 sur `carriere`, et quatre postes y sont passes, dont le meilleur score du jour.
+**`HHMM` est l'heure de l'horloge au moment ou tu ecris.** Pas l'heure a laquelle le job etait programme, pas une heure par defaut, pas `0700`. Si tu ecris a 16h04, le nom porte `1604`.
+
+> Le 2026-08-24, deux envois ecrits a 10:23 et a 16:04, sur deux domaines dont les crons partent a 10h et a 7h, se sont tous les deux appeles `-0700`. L'heure etait inventee, et la meme pour les deux. Une heure fausse rend le nom inutile.
+
+**VERIFIE AVANT D'ECRIRE, ET N'ECRASE JAMAIS.** C'est la regle qui tient meme si tu te trompes d'heure :
+
+1. Regarde si un fichier de ce nom existe deja dans `<racine>/out/decouverte/`.
+2. S'il n'existe pas, ecris.
+3. **S'il existe, tu n'ecris PAS par-dessus.** Ajoute ` -bis` avant l'extension — `decouverte-mangas-2026-08-24-0700-bis.md` — et si celui-la existe aussi, `-ter`. Signale-le dans ton compte rendu.
+
+**Pourquoi cette prudence.** Le second envoi ecraserait le premier, dont les candidats sont deja au catalogue en `proposee` : ils seraient perdus pour toujours, jamais lus, jamais reproposes. C'est arrive le 2026-08-23 sur `carriere`, et quatre postes y sont passes, dont le meilleur score du jour. L'heure dans le nom devait l'empecher ; elle n'y suffit pas, la verification si.
 
 En regime essai, ajoute `-essai` a la fin : `decouverte-<domaine>-AAAA-MM-JJ-HHMM-essai.md`. On doit pouvoir distinguer d'un coup d'oeil un envoi produit sur le poste d'un envoi produit par le NAS.
 
