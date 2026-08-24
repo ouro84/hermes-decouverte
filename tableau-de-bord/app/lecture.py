@@ -208,6 +208,7 @@ class Catalogue:
     colonnes: list[str] = field(default_factory=list)
     candidats: list[Candidat] = field(default_factory=list)
     lignes_ignorees: int = 0
+    lignes_malformees: int = 0   # nombre de champs != nombre de colonnes
 
     def par_statut(self, statut: str) -> list[Candidat]:
         return [c for c in self.candidats if c.statut == statut]
@@ -260,6 +261,10 @@ def lire_catalogue(domaine: Domaine, aujourdhui: date | None = None) -> Catalogu
     for numero, ligne in enumerate(utiles[1:], start=1):
         champs = ligne.split("\t")
         if len(champs) != len(colonnes):
+            # Compte a part des lignes ignorees : celles-ci sont bien lues,
+            # mais elles ne sont pas MODIFIABLES tant que leur nombre de
+            # champs n'a pas ete normalise. `sante.py` en alerte.
+            catalogue.lignes_malformees += 1
             derniere = numero == len(utiles) - 1
             if derniere or len(champs) < 3:
                 # Un run est peut-etre en train d'ajouter : on ignore, on ne casse pas.

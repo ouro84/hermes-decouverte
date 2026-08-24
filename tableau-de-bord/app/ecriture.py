@@ -79,6 +79,35 @@ def _cle_de_ligne(colonnes: list[str], champs: list[str], domaine: Domaine) -> s
     return cle(domaine, Candidat(valeurs=dict(zip(colonnes, champs))))
 
 
+def _normaliser(champs: list[str], attendus: int) -> list[str] | None:
+    """Ramene une ligne au nombre de colonnes de l'en-tete, ou rend None.
+
+    POURQUOI. Le nombre de champs d'une ligne est ecrit par le modele, et il
+    n'est pas fiable : releve du 2026-08-25, `jeux-video` porte 13 champs pour
+    12 colonnes sur ses six lignes — une tabulation finale de trop — et deux
+    lignes de `carriere` en portent 11 pour 13, `date_maj` et `commentaire`
+    n'ayant pas ete ecrits. `lecture.py` tolere l'ecart depuis toujours, en
+    completant ou tronquant ; cette fonction donne le meme contrat a
+    l'ecriture. Sans elle, la garde `len(champs) == len(colonnes)` refusait
+    toute modification de ces lignes en annonçant « cette ligne n'est plus au
+    catalogue » — un message qui accuse la page alors que le fichier est en
+    cause.
+
+    Ecrire la ligne normalisee la repare, definitivement et une par une.
+
+    Rend None quand normaliser perdrait une valeur : des champs en trop qui ne
+    sont pas vides ne sont pas une tabulation parasite, c'est un decalage, et
+    on ne devine pas ou. L'appelant traite ce cas comme une ligne inconnue.
+    """
+    if len(champs) == attendus:
+        return champs
+    if len(champs) < attendus:
+        return champs + [""] * (attendus - len(champs))
+    if any(surplus.strip() for surplus in champs[attendus:]):
+        return None
+    return champs[:attendus]
+
+
 def _verifier(domaine: Domaine, statut: str | None, commentaire: str | None,
               confirme: bool) -> str | None:
     if statut is None and commentaire is None:
@@ -122,17 +151,30 @@ def _une_passe(fichier: Path, domaine: Domaine, cle_visee: str,
         raise Refus(f"Le catalogue n'a pas de colonne {', '.join(manquants)}.")
 
     cible = None
+    champs_cible: list[str] = []
+    decalees = 0
     for indice in utiles[1:]:
-        champs = lignes[indice].split("\t")
-        if len(champs) == len(colonnes) and _cle_de_ligne(colonnes, champs, domaine) == cle_visee:
+        champs = _normaliser(lignes[indice].split("\t"), len(colonnes))
+        if champs is None:
+            decalees += 1
+            continue
+        if _cle_de_ligne(colonnes, champs, domaine) == cle_visee:
             cible = indice
+            champs_cible = champs
             break
 
     if cible is None:
+        if decalees:
+            raise Refus(
+                f"Ligne introuvable, et {decalees} ligne(s) du catalogue portent "
+                f"des champs en trop non vides — un decalage de colonnes, qu'on "
+                f"ne devine pas. Corrige-les a la main avant d'arbitrer ce domaine."
+            )
         raise Refus("Cette ligne n'est plus au catalogue — la page est peut-etre perimee.")
 
     position = {nom: i for i, nom in enumerate(colonnes)}
-    champs = lignes[cible].split("\t")
+    # La ligne normalisee, pas la brute : l'ecrire repare son nombre de champs.
+    champs = champs_cible
     if statut is not None:
         champs[position["statut"]] = statut
     if commentaire is not None:

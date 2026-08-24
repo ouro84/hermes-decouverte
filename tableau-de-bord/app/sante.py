@@ -150,6 +150,31 @@ def _alerte(domaine: Domaine, catalogue: Catalogue, job: dict | None,
     attente = len(catalogue.en_attente)
     perimes = len(catalogue.perimes)
 
+    # En premier : c'est la seule alerte qui dise « tu ne peux pas arbitrer ».
+    # Le nombre de champs d'une ligne est ecrit par le modele et il derape —
+    # une tabulation finale de trop, ou `date_maj` et `commentaire` jamais
+    # ecrits. La lecture le rattrape en silence, d'ou cette alerte : sans
+    # elle, rien ne le disait avant un refus d'ecriture.
+    if catalogue.lignes_malformees:
+        detail = (
+            f"{catalogue.lignes_malformees} ligne(s) n'ont pas le nombre de colonnes "
+            f"de l'en-tete ({len(catalogue.colonnes)}). Elles s'affichent quand meme, "
+            f"et changer leur statut les repare une par une."
+        )
+        if catalogue.lignes_ignorees == 1:
+            detail += (
+                " Et l'une d'elles n'est pas lue du tout : la derniere ligne malformee "
+                "est tenue pour un ajout en cours, donc ce candidat est invisible ici — "
+                "et il ne peut pas se reparer par une modification de statut."
+            )
+        elif catalogue.lignes_ignorees:
+            detail += (
+                f" Et {catalogue.lignes_ignorees} d'entre elles ne sont pas lues du tout : "
+                f"ces candidats sont invisibles ici, et ne peuvent pas se reparer par une "
+                f"modification de statut."
+            )
+        return "champs en trop ou en moins", detail
+
     if domaine.regulation in ("reduit", "saute") and quota == 0:
         return "quota 0", (
             f"Le prochain run n'enverra rien. Regulation `{domaine.regulation}` : "
