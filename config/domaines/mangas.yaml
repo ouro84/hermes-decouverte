@@ -143,30 +143,51 @@ rejets_ajoutes: []
 # quel que soit le score total.
 axes:
   - nom: genres_et_themes
-    poids: 25
-    note: Correspondance des genres et des themes traites avec les gouts declares.
+    poids: 20
+    note: Correspondance des genres et des themes traites avec les gouts
+          declares. Le monde lui-meme est juge par `univers_et_lore`, pas ici.
 
   - nom: qualite_narrative
     poids: 20
     note: Construction du recit, ecriture des personnages, tenue sur la duree.
 
-  - nom: confort_de_tonalite
-    poids: 15
-    note: Position DANS les bornes heritees, pas conformite a
-          celles-ci — une oeuvre a la limite vaut moins qu'une oeuvre
-          confortablement dedans. Ce qui depasse la borne a deja ete ecarte.
+  # Axe ajoute le 2026-08-24. Cinq des dix-sept motifs d'amorce parlent de lore
+  # ou d'univers, dans les DEUX groupes -- « monde et lore exceptionnels »,
+  # « univers poussé », « univers réfléchi », « j'aurais aimé encore plus de
+  # lore », et « lore faible » sur un abandon. Rien ne le mesurait.
+  - nom: univers_et_lore
+    poids: 20
+    note: Profondeur et coherence du monde, et de ce qui le documente. Un cadre
+          qui tient et qu'on a envie de creuser note haut ; un decor pose
+          derriere l'action note bas.
 
   - nom: dessin
     poids: 15
     note: Lisibilite et caractere du trait, mise en page.
 
-  - nom: reception
+  # Axe ajoute le 2026-08-24. Seul motif d'abandon d'une oeuvre bien notee
+  # (20th Century Boys, 90/100) -- « histoire lente et vraiment longue a se
+  # mettre en place ». Cite aussi en concession sur deux oeuvres gardees.
+  - nom: rythme_et_ampleur
     poids: 10
-    note: Accueil critique et lecteurs, en signalant une reception clivee
-          plutot qu'en la moyennant.
+    note: Combien de temps avant que le recit accroche, et son ampleur au regard
+          du temps de loisir du profil. Une mise en place longue note bas, meme
+          si ce qui suit est bon.
+
+  # 15 -> 5 le 2026-08-24. Separait -0,07 entre gardees et lachees, et jouait a
+  # l'envers aux extremes -- 2/5 a Berserk que Arnaud adore, 4/5 a deux abandons.
+  - nom: confort_de_tonalite
+    poids: 5
+    note: Position DANS les bornes heritees, pas conformite a
+          celles-ci — une oeuvre a la limite vaut moins qu'une oeuvre
+          confortablement dedans. Ce qui depasse la borne a deja ete ecarte.
+
+  # `reception` retire le 2026-08-24 : poids 10 pour un ecart de +0,11, et 5/5
+  # donne a Demon Slayer et 20th Century Boys, tous deux abandonnes. L'accueil
+  # critique ne predit pas le gout d'Arnaud.
 
   - nom: affinite_libre
-    poids: 15
+    poids: 10
     note: Jugement d'ensemble a partir du paragraphe `affinite_libre` herite.
 
 # --- Envoi et regulation du debit -------------------------------------------
