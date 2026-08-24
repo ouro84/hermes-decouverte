@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block titre %}{{ domaine.nom }} — Panneau Découverte{% endblock %}
+{% block titre %}{{ domaine.nom }} — Dashboard Découverte{% endblock %}
 
 {% macro controles(candidat) %}
   {% set identifiant = cle(domaine, candidat) %}
   <div class="controles"
        data-cle="{{ identifiant }}"
        data-domaine="{{ domaine.nom }}"
-       data-filtre="{{ statut }}"
+       data-filtre="{{ selection | join(",") }}"
        data-statut-actuel="{{ candidat.statut }}"
        data-commentaire-actuel="{{ candidat.commentaire }}">
     <select class="statut" aria-label="Statut de {{ afficher(domaine, candidat) }}">
@@ -50,7 +50,7 @@
 
 {% block contenu %}
 <header class="bandeau">
-  <div class="fil"><a href="/">Panneau</a> / {{ domaine.nom }}</div>
+  <div class="fil"><a href="/">Dashboard</a> / {{ domaine.nom }}</div>
   <h1>{{ domaine.libelle }}</h1>
   <div class="resume">
     <span>{{ catalogue.candidats | length }} au catalogue</span>
@@ -113,31 +113,25 @@
 
   <div class="tri">
     <span class="intitule">Statut</span>
-    {% for nom_statut in domaine.statuts %}
-      <a class="puce {{ 'actif' if statut == nom_statut }}" data-statut="{{ nom_statut }}"
-         href="/d/{{ domaine.nom }}?statut={{ nom_statut }}&ordre={{ ordre }}">
-        {{ nom_statut }} <span class="nombre">{{ comptes[nom_statut] }}</span>
+    {% for filtre in filtres %}
+      <a class="puce {{ 'actif' if filtre.actif }}" data-statut="{{ filtre.cle }}"
+         href="{{ filtre.href }}">
+        {{ filtre.libelle }} <span class="nombre">{{ filtre.nombre }}</span>
       </a>
     {% endfor %}
-    {% if comptes.perimes %}
-      <a class="puce {{ 'actif' if statut == 'perimes' }}" data-statut="perimes"
-         href="/d/{{ domaine.nom }}?statut=perimes&ordre={{ ordre }}">
-        périmés <span class="nombre">{{ comptes.perimes }}</span>
-      </a>
-    {% endif %}
   </div>
 
   <div class="tri">
     <span class="intitule">Ordre</span>
     {% for cle, libelle in ordres.items() %}
       <a class="puce {{ 'actif' if ordre == cle }}"
-         href="/d/{{ domaine.nom }}?statut={{ statut }}&ordre={{ cle }}">{{ libelle }}</a>
+         href="/d/{{ domaine.nom }}?statuts={{ parametre_statuts }}&ordre={{ cle }}">{{ libelle }}</a>
     {% endfor %}
   </div>
 
   <div class="liste-candidats">
     {% if not candidats %}
-      <p class="absent">Aucun candidat dans « {{ statut }} ».</p>
+      <p class="absent">Aucun candidat dans « {{ selection | join(" + ") }} ».</p>
     {% else %}
 
       <div class="table-enveloppe">

@@ -30,10 +30,14 @@
     if (!isNaN(nombre)) puce.textContent = Math.max(nombre + delta, 0);
   }
 
-  function retirerDeLaVue(cle, nouveauStatut, filtre) {
-    if (nouveauStatut === filtre) return;
-    compteur(filtre, -1);
+  function retirerDeLaVue(cle, nouveauStatut, filtre, ancienStatut) {
+    compteur(ancienStatut, -1);
     compteur(nouveauStatut, +1);
+
+    // Les filtres sont cumulatifs : la ligne ne sort de la vue que si son
+    // nouveau statut n'est dans aucun des filtres actifs.
+    var actifs = (filtre || "").split(",").filter(Boolean);
+    if (actifs.indexOf(nouveauStatut) !== -1) return;
     jumeaux(cle).forEach(function (controles) {
       var conteneur = bloc(controles);
       if (!conteneur) return;
@@ -118,7 +122,8 @@
         });
 
         if (charge.statut && charge.statut !== ancienStatut) {
-          retirerDeLaVue(issue.donnees.cle, issue.donnees.statut, controles.dataset.filtre);
+          retirerDeLaVue(issue.donnees.cle, issue.donnees.statut,
+                         controles.dataset.filtre, ancienStatut);
         }
       }).catch(function () {
         dire(controles, "Serveur injoignable", "mauvais");

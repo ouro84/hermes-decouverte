@@ -111,8 +111,8 @@ Une continuation d'un candidat déjà suivi — nouvelle saison, nouvel arc, tom
 _Avoid_: nouveauté, mise à jour
 
 **Tableau de bord** :
-L'interface web servie depuis le NAS, une vue par domaine, qui montre le catalogue all-time et par laquelle Arnaud fait évoluer les statuts. Seul écrivain humain du catalogue.
-_Avoid_: dashboard, IHM, back-office
+L'interface web servie depuis le NAS, une vue par domaine, qui montre le catalogue all-time et par laquelle Arnaud fait évoluer les statuts. Seul écrivain humain du catalogue. Le concept s'appelle « tableau de bord » partout dans le code, les skills et les échanges ; **l'interface, elle, s'intitule « Dashboard Découverte »** — c'est un nom de produit, choisi par Arnaud le 2026-08-23, pas un terme du domaine.
+_Avoid_: dashboard (comme nom commun), IHM, back-office
 
 **Bilan** :
 La session d'ajustement des poids, lancée à la demande, qui lit les statuts et les notes par axe, propose un diff justifié, et n'écrit qu'après accord.
