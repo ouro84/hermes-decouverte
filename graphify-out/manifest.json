@@ -5,13 +5,13 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1787587548.6858022,
-    "ast_hash": "fb493368a4ed85a10e211bbb86b5db82",
+    "mtime": 1787596877.7900894,
+    "ast_hash": "cc6146676806cc7bba2f9dde32b8f2c4",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1787587522.9970336,
-    "ast_hash": "5d07a6468b103fdaa7defff491caeb2b",
+    "mtime": 1787596877.7850864,
+    "ast_hash": "b3611dde3756f88a79dbd8f0cf45f8d9",
     "semantic_hash": ""
   },
   "CONTEXT.md": {
@@ -245,8 +245,8 @@
     "semantic_hash": ""
   },
   "scripts/executer-demandes.py": {
-    "mtime": 1787587130.5443053,
-    "ast_hash": "905b9963666df2ac891387eb961efb48",
+    "mtime": 1787596748.8415136,
+    "ast_hash": "58b6f1ba91e773de6636c34129c7812f",
     "semantic_hash": ""
   },
   "docs/adr/0013-amorce-declarative-du-catalogue.md": {
