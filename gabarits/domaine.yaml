@@ -105,7 +105,13 @@ recherche:
 # TROIS EXEMPLES AU MOINS DE CHAQUE COTE — aimes et laches. L'etape 4 de
 # `decouverte-bilan` compare les deux groupes et ne conclut pas sous trois
 # candidats par groupe : une amorce qui ne porte que des aimes ne debloque rien.
-# Dix au plus : chacun coute une recherche et une notation.
+#
+# CE BLOC EST CUMULATIF, ET IL N'A PAS DE PLAFOND. Ce qui est plafonne, c'est
+# le nombre d'exemples NOUVEAUX d'une passe : chacun coute une recherche et une
+# notation, et le run ne depasse jamais `recherche.max_recherches`. Comme la
+# passe 1 du dedoublonnage ecarte tout ce qui est deja au catalogue, une
+# relance ne coute que les exemples ajoutes depuis la precedente. On enrichit
+# donc l'amorce au fil du temps, dix nouveaux a la fois au plus.
 #
 # `libelle` est le nom qu'en donne Arnaud, rien de plus — c'est le run qui
 # retrouve par recherche les champs de `identite.champs` et l'url.

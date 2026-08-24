@@ -141,7 +141,10 @@ laches
                            3 aimes · 2 laches   (il en faut 3 de chaque cote)
 ```
 
-Dix exemples au plus : chacun coutera une recherche et une notation au run d'amorce.
+**Dix NOUVEAUX exemples au plus par passe** — chacun coute une recherche et une notation, et le
+run est borne par `recherche.max_recherches`. Le bloc, lui, est cumulatif et sans plafond : on
+peut y revenir plus tard, la passe 1 du dedoublonnage ecarte ce qui est deja au catalogue et la
+relance ne coute que les ajouts. Dis-le a Arnaud — il n'a pas a tout retrouver aujourd'hui.
 
 **Rien d'identifiant.** Un exemple de `carriere` est un poste reellement occupe : c'est une donnee
 identifiante. Meme regle qu'a l'etape 4 — tu le signales, tu proposes une formulation sans, et si

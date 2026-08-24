@@ -388,7 +388,7 @@ Si le prompt contient `mode=amorce`, tu ne cherches aucun candidat nouveau. Tu p
    - { libelle: "Death Note", verdict: terminee, motif: "Lu d'une traite, le duel mental" }
    ```
 
-   `libelle` est le nom qu'en donne Arnaud. **Une recherche web par exemple, au plus**, et jamais plus de `recherche.max_recherches` au total. Tu en releves les champs de `identite.champs` et l'url d'une version lisible dans une langue du profil — meme regle qu'a l'etape 4.
+   `libelle` est le nom qu'en donne Arnaud. **Une recherche web par exemple, au plus**, et jamais plus de `recherche.max_recherches` au total. Le bloc peut porter plus d'exemples que ce plafond : ce sont alors les exemples deja au catalogue qui tombent au point 6, et il en reste peu a chercher. Si le plafond est malgre tout atteint, arrete-toi la, ecris ce que tu as, et dis dans ton compte rendu combien d'exemples n'ont pas ete traites — une relance les prendra. Tu en releves les champs de `identite.champs` et l'url d'une version lisible dans une langue du profil — meme regle qu'a l'etape 4.
 
    **Ecris chaque exemple dans `travail.tsv` des qu'il est complet, puis oublie la source.** La regle de contexte de cette skill ne change pas ici. Commence par vider le fichier et y poser sa ligne d'en-tete, comme a l'etape 4. Les `etat` sont les memes qu'un run ordinaire, en moins : `neuf` a la collecte, puis `doublon` ou `garde` au point 6, puis `note` au point 7. **`indisponible` ne sert pas** — tu ne filtres rien ici.
 
