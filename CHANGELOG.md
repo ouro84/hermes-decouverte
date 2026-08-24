@@ -29,6 +29,7 @@ Format des versions : `XX.YY.ZZ` (Majeure.Mineure.Fix), aligné sur les releases
 - `deploiement/deployer.py --tableau` : saut 4, porte le tableau de bord et reconstruit son conteneur. Hors du déroulé par défaut — reconstruire une image à chaque déploiement de configuration coûterait des minutes pour rien.
 
 ### Changed
+- **Les liens externes du tableau de bord s'ouvrent dans un onglet neuf.** Les deux liens « Source » d'une fiche, et tout lien http(s) contenu dans le corps d'une fiche rendu depuis le markdown de l'envoi. Cliquer une source remplaçait la page d'arbitrage : filtres, tri et fiches dépliées étaient perdus, et rien ne les restaure. `rel="noopener noreferrer"` accompagne chaque `target` — le contenu des fiches vient de pages relevées par l'agent, il n'a pas à accéder à `window.opener`. Les liens neutralisés par la sanitisation (relatifs, `javascript:`, autres protocoles) restent en `href="#"` sans `target`.
 - L'interface s'intitule **« Dashboard Découverte »**, fil d'Ariane compris. Le concept reste « tableau de bord » dans le code, les skills et le glossaire — c'est un nom de produit, pas un terme du domaine.
 - **Les filtres de statut sont cumulatifs** sur la vue d'un domaine, et une puce « tous » les prend d'un coup. `?statuts=proposee,rejetee` montre les deux ; cliquer une puce l'ajoute ou la retire. Les périmés restent orthogonaux : ils ne répondent qu'à leur propre puce et passent toujours en fin de liste.
 

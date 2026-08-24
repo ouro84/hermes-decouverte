@@ -35,13 +35,15 @@
         {{ fiche.corps_html | safe }}
         <div class="pied">
           <span class="frequence">Envoi du {{ fiche.date_envoi }}</span>
-          {% if candidat.url %}<a class="lien-fiche" href="{{ candidat.url }}" rel="noreferrer">Source</a>{% endif %}
+          {% if candidat.url %}<a class="lien-fiche" href="{{ candidat.url }}"
+            target="_blank" rel="noopener noreferrer">Source</a>{% endif %}
         </div>
       {% else %}
         <p>
           Aucune fiche retrouvée pour ce candidat. L'envoi qui l'a proposé a été supprimé,
           ou il date d'avant le nommage horodaté.
-          {% if candidat.url %}<a class="lien-fiche" href="{{ candidat.url }}" rel="noreferrer">Ouvrir la source</a>{% endif %}
+          {% if candidat.url %}<a class="lien-fiche" href="{{ candidat.url }}"
+            target="_blank" rel="noopener noreferrer">Ouvrir la source</a>{% endif %}
         </p>
       {% endif %}
     </div>
