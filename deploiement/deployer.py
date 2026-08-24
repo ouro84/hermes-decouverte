@@ -72,6 +72,15 @@ NAS_DECOUV = f"{NAS_DATA}/decouverte"
 NAS_SKILLS = f"{NAS_DATA}/skills/decouverte"
 NAS_LOCAL_BIN = f"{NAS_DATA}/local/bin"   # user-owned, jamais distribue
 NAS_SCRIPTS = f"{NAS_DATA}/scripts"       # la ou le cron natif resout --script
+
+# Les scripts d'execution portes sur le NAS, NOMMES UN PAR UN.
+#
+# Un `scripts/*.py` envoyait tout ce qui trainait dans le repertoire. Le
+# 2026-08-24, un `analyze_mangas.py` ecrit par une session de travail s'est
+# retrouve sur le NAS, ou rien ne le reclamait : inoffensif faute de job qui
+# l'appelle, mais personne ne l'aurait remarque. Un deploiement ne devine pas
+# ce qu'il transporte.
+SCRIPTS_RUNTIME = ("poster-decouverte.py", "executer-demandes.py")
 NAS_TABLEAU = f"{NAS_DATA}/local/tableau-de-bord"
 
 # Chemins vus DEPUIS LE CONTENEUR : /opt/data y est le montage de NAS_DATA.
@@ -286,10 +295,18 @@ def deployer_jobs(simulation):
     if not script.is_file():
         raise Echec(f"Script introuvable : {script}")
 
-    runtime = sorted((DEPOT / "scripts").glob("*.py"))
+    runtime = [DEPOT / "scripts" / nom for nom in SCRIPTS_RUNTIME]
+    manquants = [p.name for p in runtime if not p.is_file()]
+    if manquants:
+        raise Echec(f"Scripts declares mais introuvables : {', '.join(manquants)}")
+
+    ignores = sorted(p.name for p in (DEPOT / "scripts").glob("*.py")
+                     if p.name not in SCRIPTS_RUNTIME)
+    if ignores:
+        souci(f"scripts/ non declares, donc non envoyes : {', '.join(ignores)}")
 
     if simulation:
-        info(f"scp : scripts/*.py -> {NAS_SCRIPTS}/")
+        info(f"scp : {', '.join(SCRIPTS_RUNTIME)} -> {NAS_SCRIPTS}/")
         info(f"scp : creer-jobs.py -> {NAS_LOCAL_BIN}/")
         info(f"docker exec : python3 {CONTENEUR_LOCAL_BIN}/creer-jobs.py")
         return
