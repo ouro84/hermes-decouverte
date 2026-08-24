@@ -303,6 +303,8 @@ Deux garde-fous, a respecter avant d'ecrire quoi que ce soit dans cette section 
 
 Lis le gabarit `<racine>/skills/decouverte/decouverte/envoi.md` et suis-le exactement. Ecris dans `<racine>/out/decouverte/decouverte-<domaine>-AAAA-MM-JJ-HHMM.md`.
 
+**DANS CE REPERTOIRE MEME, JAMAIS DANS UN SOUS-REPERTOIRE.** En le listant tu y verras un dossier `envoyes/`. Il appartient au posteur, qui y deplace ce qu'il a deja mis a la poste : il ne le lit jamais. Un envoi ecrit dans `envoyes/` n'est donc jamais envoye, et rien ne le signale. Le run `voitures` du 2026-08-24 y a depose le sien.
+
 **`HHMM` est l'heure de l'horloge au moment ou tu ecris.** Pas l'heure a laquelle le job etait programme, pas une heure par defaut, pas `0700`. Si tu ecris a 16h04, le nom porte `1604`.
 
 > Le 2026-08-24, deux envois ecrits a 10:23 et a 16:04, sur deux domaines dont les crons partent a 10h et a 7h, se sont tous les deux appeles `-0700`. L'heure etait inventee, et la meme pour les deux. Une heure fausse rend le nom inutile.

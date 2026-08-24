@@ -1,7 +1,7 @@
 # Graph Report - Agent Hermes recherche matching  (2026-08-24)
 
 ## Corpus Check
-- 31 files · ~49,818 words
+- 31 files · ~50,091 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f8fe8fc8`
+- Built from commit: `eb1438ab`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
