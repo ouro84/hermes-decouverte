@@ -25,13 +25,25 @@ Tu lis ce qu'Arnaud a fait des candidats proposes, et tu en tires des propositio
 
 ### 1. Trouver le depot et les catalogues
 
+**Cette skill ne tourne que depuis le depot.** Elle lit des catalogues qui n'existent que la, et elle ecrit dans une configuration versionnee. Lancee d'ailleurs — l'app desktop, Telegram, le NAS — elle ne peut ni lire ni ecrire.
+
 Cherche `config/domaines/` depuis ton repertoire courant en remontant de quelques niveaux, comme le fait `decouverte-setup`. Annonce ce que tu trouves.
 
-Les catalogues vivent sur le NAS, pas ici. Le deployeur en depose une **copie de lecture** dans `etat-nas/<domaine>/catalogue.tsv`. Si ce repertoire est absent ou vide, arrete-toi et dis :
+**DEUX PANNES DISTINCTES, ET DEUX MESSAGES DIFFERENTS.** Ne les confonds jamais : le remede n'est pas le meme, et annoncer le mauvais envoie Arnaud reparer ce qui n'est pas casse.
 
-> Aucun catalogue rapatrie. Lance d'abord :  `python deploiement/deployer.py --rapatrier`
+1. **Tu ne trouves pas `config/domaines/`.** Tu n'es pas dans le depot. Arrete-toi et dis, mot pour mot :
 
-Cette copie est en **lecture seule**. Tu n'y ecris jamais : la seule vraie version est celle du NAS, editee par Arnaud depuis le tableau de bord.
+   > Je ne trouve pas le depot depuis ici. Le bilan doit etre lance depuis le poste, dans le repertoire du projet : il lit les catalogues rapatries et ecrit dans la configuration versionnee, qui n'existent ni l'un ni l'autre ailleurs. Je m'arrete.
+
+   **Ne parle surtout pas de rapatriement dans ce cas.** Les catalogues sont peut-etre parfaitement a jour dans le depot — tu ne peux simplement pas les voir d'ou tu es.
+
+2. **Tu trouves le depot, mais `etat-nas/` est absent ou ne contient aucun `catalogue.tsv`.** La, et seulement la, le rapatriement manque. Arrete-toi et dis :
+
+   > Aucun catalogue rapatrie. Lance d'abord :  `python deploiement/deployer.py --rapatrier`
+
+Les catalogues vivent sur le NAS, pas ici. Le deployeur en depose une **copie de lecture** dans `etat-nas/<domaine>/catalogue.tsv`.
+
+Cette copie est en **lecture seule**. Tu n'y ecris jamais : la seule vraie version est celle du NAS, editee par Arnaud depuis le tableau de bord. Elle peut aussi etre en retard sur le NAS — si les comptes te surprennent, un `--rapatrier` la rafraichit.
 
 ### 2. Choisir le domaine et compter
 
@@ -90,6 +102,57 @@ Puis n'interprete qu'avec ces deux garde-fous :
 
 Un axe qui separe fort les deux groupes est **sous-pondere** : il predit bien, on l'ecoute trop peu. Un axe qui ne les separe pas est **surpondere** : il pese sans rien predire.
 
+### 4 bis. Le score separe-t-il les deux groupes ?
+
+L'etape 4 regarde les axes un a un. Celle-ci regarde **la seule decision que le
+dispositif prend vraiment** : proposer, ou ne pas proposer. Un axe peut etre mal
+pondere sans que ca se voie ; une notation qui ne rejette rien, ca se voit ici.
+
+**Quand cette etape est licite.** Elle compare des `score`, or un catalogue
+melange des scores calcules avec des poids differents — c'est ce que dit
+l'etape 7. Elle ne vaut donc que sur une **fenetre de poids homogenes**.
+Demande-le franchement avant de conclure :
+
+> Les poids de ce domaine ont-ils change depuis la plus ancienne des lignes que
+> je compare (<date_ajout la plus ancienne>) ? Si oui, je saute cette etape.
+
+Une amorce cree justement une telle fenetre : ses lignes sont notees en une
+fois, avec les poids du jour.
+
+**Mêmes garde-fous qu'a l'etape 4** : trois candidats au moins de chaque cote.
+
+Compte, et montre le tableau :
+
+```
+seuil du domaine : 60
+
+                      retenus (14)   ecartes (4)
+score moyen               80,6           73,0
+au-dessus du seuil        14 / 14         4 / 4     <-- ce qui aurait ete propose
+sous le seuil              0 / 14         0 / 4
+plus haut score ecarte : 90  (20th Century Boys)
+retenus que ce score depasse : 9 / 14
+```
+
+Puis lis le tableau avec ces trois regles, dans cet ordre :
+
+1. **Tous les ecartes passent le seuil : la notation ne discrimine pas.** C'est
+   un constat plus grave qu'un poids mal regle, et **aucun deplacement de poids
+   ne le repare**. Dis-le en clair, et ne propose pas de diff de poids comme si
+   c'etait le sujet. Cherche plutot, a l'etape 5, ce que les commentaires citent
+   et qu'**aucun axe ne mesure** — c'est la que se trouve la cause.
+2. **Un ecarte depasse la moitie des retenus : le classement est inverse.**
+   Nomme-le. Un candidat abandonne mieux note que la plupart des oeuvres gardees
+   est le contre-exemple le plus utile du bilan.
+3. **Ne propose jamais un nouveau seuil a partir de ces chiffres.** Un seuil
+   ajuste sur dix-huit lignes est un seuil appris par coeur : il rejetterait les
+   quatre ecartes de l'echantillon et des oeuvres aimees avec eux. Le seuil se
+   discute, il ne se calcule pas ici.
+
+**Si les deux groupes se separent nettement** — les ecartes majoritairement sous
+le seuil, les retenus au-dessus — dis-le aussi. C'est le seul endroit du bilan
+qui puisse conclure que la configuration marche.
+
 ### 5. Lire les commentaires
 
 Les commentaires d'Arnaud sont exploitables des le premier retour, et ils disent souvent ce que les chiffres ne montrent pas : « abandonne au tome 3, trop contemplatif », « lu d'une traite ».
@@ -131,6 +194,8 @@ J'applique ? (oui / non / discutons)
 ```
 
 Chaque ligne de diff porte **ce sur quoi elle se fonde** : un ecart chiffre, ou un commentaire cite. Une proposition sans justification tracable ne se propose pas.
+
+**Et il y a un cas ou tu ne proposes aucun diff de poids : celui de l'etape 4 bis, regle 1.** Si tous les ecartes passent le seuil, deplacer des poids entre les axes existants ne changera pas le verdict — le probleme est qu'une chose citee par les commentaires n'a pas d'axe du tout. Dis-le, nomme ce qui manque, et rappelle que **tu n'ajoutes ni ne retires d'axe** : c'est `decouverte-setup`, a son etape 9, qui refait la liste des axes. Proposer un rehaussement de poids a la place serait donner l'illusion d'un remede.
 
 ### 7. Ecrire, puis dire la suite
 
