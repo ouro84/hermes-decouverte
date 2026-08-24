@@ -35,13 +35,15 @@
         {{ fiche.corps_html | safe }}
         <div class="pied">
           <span class="frequence">Envoi du {{ fiche.date_envoi }}</span>
-          {% if candidat.url %}<a class="lien-fiche" href="{{ candidat.url }}" rel="noreferrer">Source</a>{% endif %}
+          {% if candidat.url %}<a class="lien-fiche" href="{{ candidat.url }}"
+            target="_blank" rel="noopener noreferrer">Source</a>{% endif %}
         </div>
       {% else %}
         <p>
           Aucune fiche retrouvée pour ce candidat. L'envoi qui l'a proposé a été supprimé,
           ou il date d'avant le nommage horodaté.
-          {% if candidat.url %}<a class="lien-fiche" href="{{ candidat.url }}" rel="noreferrer">Ouvrir la source</a>{% endif %}
+          {% if candidat.url %}<a class="lien-fiche" href="{{ candidat.url }}"
+            target="_blank" rel="noopener noreferrer">Ouvrir la source</a>{% endif %}
         </p>
       {% endif %}
     </div>
@@ -83,6 +85,13 @@
       {% if en_sommeil %}
         <button type="button" class="bouton" data-action="repropose">
           Re-proposer les {{ en_sommeil }} en sommeil
+        </button>
+      {% endif %}
+
+      {% if domaine.amorce_exemples %}
+        <button type="button" class="bouton" data-action="amorce"
+          data-avertissement="L'amorce note les {{ domaine.amorce_exemples }} exemples déclarés dans la configuration et les écrit au catalogue avec le statut que tu leur as donné. C'est le seul cas où l'agent pose un statut. Elle n'envoie aucun mail, et la relancer n'ajoute rien : ce qui est déjà au catalogue est ignoré.">
+          Amorcer le catalogue ({{ domaine.amorce_exemples }})
         </button>
       {% endif %}
 

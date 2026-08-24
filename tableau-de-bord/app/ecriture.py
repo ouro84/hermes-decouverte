@@ -167,6 +167,7 @@ def _une_passe(fichier: Path, domaine: Domaine, cle_visee: str,
 ACTIONS = {
     "run": "recherche demandée",
     "repropose": "re-proposition demandée",
+    "amorce": "amorce du catalogue demandée",
     "resume": "reprise du job demandée",
 }
 

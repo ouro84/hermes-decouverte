@@ -66,6 +66,9 @@ class Domaine:
     libelle_frequence: str = ""
     crontab: str = ""
     modele: str | None = None
+    # Nombre d'exemples declares dans `amorce.exemples`. Zero = pas de job
+    # d'amorce cree pour ce domaine, donc pas de bouton a afficher.
+    amorce_exemples: int = 0
     ajoute_le: float = 0.0
 
     @property
@@ -121,6 +124,8 @@ def _charger_domaine(fichier: Path) -> Domaine:
 
     envoi = brut.get("envoi") or {}
     execution = brut.get("execution") or {}
+    amorce = brut.get("amorce") or {}
+    exemples = amorce.get("exemples") if isinstance(amorce, dict) else None
 
     peremption = brut.get("peremption_jours")
     peremption = None if peremption in (None, "", "null") else _entier(peremption, 0) or None
@@ -142,6 +147,7 @@ def _charger_domaine(fichier: Path) -> Domaine:
         champs=champs,
         libelle_frequence=str(execution.get("libelle_frequence") or ""),
         crontab=str(execution.get("crontab") or ""),
+        amorce_exemples=len(exemples) if isinstance(exemples, list) else 0,
         modele=execution.get("modele"),
         ajoute_le=ajoute_le,
     )
@@ -340,13 +346,23 @@ class Fiche:
 _SOURCE = re.compile(r"\[source\]\((?P<url>[^)]+)\)")
 _HREF_SUR = re.compile(r'href="(?!https?://)[^"]*"')
 
+# Tout lien qui survit a `_HREF_SUR` est externe : il sort du tableau de bord.
+# On l'ouvre donc dans un onglet neuf, pour ne pas perdre la page d'arbitrage
+# en cours -- filtres, tri et fiches depliees compris, que rien ne restaure.
+# `noopener` va avec `target` : sans lui, la page ouverte accede a
+# `window.opener` et peut rediriger celle-ci. Le contenu vient de pages web
+# relevees par l'agent, il n'a pas a etre traite comme de confiance.
+_LIEN_EXTERNE = re.compile(r'<a (?=[^>]*href="https?://)')
+
 
 def _en_html(markdown_brut: str) -> str:
     """Le contenu vient de pages web relevees par l'agent : on echappe d'abord,
-    on rend ensuite, et on ne laisse passer que des liens http(s)."""
+    on rend ensuite, on ne laisse passer que des liens http(s), et on les fait
+    tous s'ouvrir dans un onglet neuf."""
     echappe = html.escape(markdown_brut, quote=False)
     rendu = md.markdown(echappe, extensions=["nl2br"])
-    return _HREF_SUR.sub('href="#"', rendu)
+    sur = _HREF_SUR.sub('href="#"', rendu)
+    return _LIEN_EXTERNE.sub('<a target="_blank" rel="noopener noreferrer" ', sur)
 
 
 _HORODATAGE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:-(\d{2})(\d{2}))?")

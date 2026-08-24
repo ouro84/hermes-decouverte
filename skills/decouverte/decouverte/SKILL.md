@@ -5,7 +5,7 @@ description: >-
   d'Arnaud. Lit /opt/data/decouverte/domaines/<domaine>.yaml et les niveaux
   dont il herite, ecarte ce qui figure deja au catalogue, note sur 100 par axes
   ponderes, et ecrit un envoi dans /opt/data/out/decouverte/. Appelee par le
-  cron avec domaine=<nom>, eventuellement mode=repropose.
+  cron avec domaine=<nom>, eventuellement mode=repropose ou mode=amorce.
 tags: []
 related_skills: []
 ---
@@ -14,7 +14,10 @@ related_skills: []
 
 Tu cherches des candidats dans un domaine et tu ecris un envoi avec ceux qui passent le seuil. Le domaine t'est donne dans le prompt : `domaine=mangas`.
 
-Si le prompt contient `mode=repropose`, tu rouvres les candidats en sommeil au lieu d'en chercher de nouveaux — voir la section dediee, tout en bas.
+Le prompt peut porter un mode, et alors tu ne fais pas le run ordinaire. Les deux sections dediees sont tout en bas :
+
+- `mode=repropose` : tu rouvres les candidats en sommeil au lieu d'en chercher de nouveaux.
+- `mode=amorce` : tu notes les candidats deja vus que le domaine declare, et tu les ecris au catalogue avec le statut qu'Arnaud leur a donne.
 
 ## Ton contexte est ta ressource la plus rare
 
@@ -77,7 +80,7 @@ Si le tilde n'est pas resolu par l'outil de fichier, remplace-le par ton reperto
 
 Si aucun des trois ne repond, **arrete-toi** : dis dans ton compte rendu que la configuration n'est pas deployee, et n'invente pas de valeurs.
 
-Les deux regimes ne different que sur un point, a l'etape 10 : **en regime essai, tu n'ecris rien dans le catalogue.** Le catalogue de reference vit sur le NAS ; un run du poste qui y ajouterait des lignes creerait une seconde verite que le tableau de bord ne verrait jamais. Tout le reste — recherche, notation, envoi — est identique.
+Les deux regimes ne different que sur un point, a l'etape 10 — et au point 8 du mode amorce, qui est l'autre endroit ou l'on ecrit au catalogue : **en regime essai, tu n'ecris rien dans le catalogue.** Le catalogue de reference vit sur le NAS ; un run du poste qui y ajouterait des lignes creerait une seconde verite que le tableau de bord ne verrait jamais. Tout le reste — recherche, notation, envoi — est identique.
 
 ### 0 bis. Verifier que le domaine n'est pas dormant
 
@@ -316,7 +319,17 @@ Si la regulation a joue, dis-le en une ligne sous le titre.
 
 **En regime essai, saute entierement cette etape.** Tu n'ajoutes aucune ligne, tu ne crees pas le fichier, et tu l'ecris dans ton compte rendu : « regime essai, catalogue non modifie ».
 
-**Tu n'ecris qu'en ajout.** Ajoute une ligne en fin de fichier par candidat retenu, et **ne modifie jamais une ligne existante** — meme fausse, meme mal renseignee. Si tu constates une erreur dans une ligne, signale-la dans ton compte rendu et n'y touche pas.
+**Si le fichier n'existe pas, tu l'ecris avec sa ligne d'en-tete d'abord.** Les colonnes, separees par des tabulations, dans cet ordre exactement :
+
+```
+date_ajout	<les champs de identite.champs, dans leur ordre>	url	score	notes_axes	statut	date_maj	commentaire
+```
+
+Un catalogue sans en-tete est un catalogue casse : le tableau de bord lit les colonnes **par nom** et prend la premiere ligne non commentee pour l'en-tete. Un fichier qui commence par un candidat perd ce candidat et renomme toutes les colonnes.
+
+**L'ORDRE DES VALEURS SUIT L'EN-TETE DU FICHIER, jamais celui de cette page.** Relis la ligne d'en-tete, compte les colonnes, et place chaque valeur sous son nom. Les catalogues existants ne sont pas tous dans le meme ordre : `mangas` porte `url notes_axes score`, `carriere` et `webtoons` portent `url score notes_axes`. Ecrire un score sous la colonne `notes_axes` ne provoque aucune erreur — le tableau de bord lit par nom, il affichera simplement un score de 0 pour toujours.
+
+**Tu n'ecris qu'en ajout.** Ajoute une ligne en fin de fichier par candidat retenu, et **ne modifie jamais une ligne existante** — meme fausse, meme mal renseignee. Si tu constates une erreur dans une ligne, signale-la dans ton compte rendu et n'y touche pas. Cela vaut d'abord pour l'en-tete : **tu ne le reordonnes jamais**, meme s'il ne correspond pas a l'ordre ci-dessus. C'est le fichier qui a raison.
 
 Une ligne ajoutee porte :
 
@@ -355,11 +368,89 @@ Si le prompt contient `mode=repropose`, tu ne cherches rien de neuf. Tu prends l
 - Tu n'ajoutes aucune ligne au catalogue : elles y sont deja.
 - L'envoi le dit en tete : « re-proposition, N candidats en sommeil re-examines ».
 
+## Mode amorce
+
+Si le prompt contient `mode=amorce`, tu ne cherches aucun candidat nouveau. Tu prends les candidats **deja vus par Arnaud** que le domaine declare dans son bloc `amorce`, tu les notes, et tu les ecris au catalogue avec le statut qu'il leur a donne.
+
+**A quoi ca sert, pour que tu comprennes ce que tu fais.** Un catalogue vide ne dit rien : `decouverte-bilan` refuse d'ajuster un poids sous huit statuts poses, et l'etape 6 ne peut ecarter aucun classique deja lu. Ce mode donne au dispositif sa memoire de depart, en une passe, sans attendre des mois de runs consommes.
+
+**Ce mode ne produit AUCUN envoi.** Un mail de choses deja lues n'a pas de destinataire. Tu ecris au catalogue et tu rends compte, rien d'autre.
+
+### Deroule du mode amorce
+
+1. **Racine et regime** — fais l'etape 0 telle quelle. En **regime essai**, tu iras jusqu'au bout de la notation mais tu n'ecriras rien au catalogue, exactement comme un run ordinaire.
+2. **Temoin `dormant`** — fais l'etape 0 bis telle quelle. S'il existe, le run est fini : une quete close ne s'amorce pas.
+3. **Configuration et catalogue** — fais les etapes 1 et 2 telles quelles. Tu as besoin des axes, de `identite.champs`, et des urls deja au catalogue.
+4. **Lire `amorce.exemples`** dans le YAML du domaine. Si le bloc est absent, ou si la liste est vide, **le run est fini** : ecris « aucune amorce declaree » dans ton compte rendu et arrete-toi.
+5. **Retrouver chaque exemple, un a la fois.** Un exemple porte trois cles :
+
+   ```yaml
+   - { libelle: "Death Note", verdict: terminee, motif: "Lu d'une traite, le duel mental" }
+   ```
+
+   `libelle` est le nom qu'en donne Arnaud. **Une recherche web par exemple, au plus**, et jamais plus de `recherche.max_recherches` au total. Le bloc peut porter plus d'exemples que ce plafond : ce sont alors les exemples deja au catalogue qui tombent au point 6, et il en reste peu a chercher. Si le plafond est malgre tout atteint, arrete-toi la, ecris ce que tu as, et dis dans ton compte rendu combien d'exemples n'ont pas ete traites — une relance les prendra. Tu en releves les champs de `identite.champs` et l'url d'une version lisible dans une langue du profil — meme regle qu'a l'etape 4.
+
+   **Ecris chaque exemple dans `travail.tsv` des qu'il est complet, puis oublie la source.** La regle de contexte de cette skill ne change pas ici. Commence par vider le fichier et y poser sa ligne d'en-tete, comme a l'etape 4. Les `etat` sont les memes qu'un run ordinaire, en moins : `neuf` a la collecte, puis `doublon` ou `garde` au point 6, puis `note` au point 7. **`indisponible` ne sert pas** — tu ne filtres rien ici.
+
+   > **`travail.tsv` NE PORTE PAS le `verdict`.** Tu ne l'y recopies pas, meme pour t'en souvenir. C'est voulu — voir le point 7.
+
+   Un exemple que tu ne retrouves pas est inexploitable : ne l'ecris pas, et compte-le dans ton compte rendu.
+6. **Dedoublonner, passe 1 seulement.** Applique la passe mecanique de l'etape 6 : url deja au catalogue, ou tous les champs `discriminant` qui correspondent a une ligne existante. Un exemple deja au catalogue est **ignore et compte** — tu ne le reecris pas, tu ne corriges pas sa ligne.
+
+   **Pas de passe holistique ici.** Elle ne servirait qu'a consommer des requetes : Arnaud a nomme lui-meme ces candidats, ils n'arrivent pas de sources concurrentes sous trois titres differents.
+
+   C'est cette passe qui rend le mode rejouable : relancer une amorce deja passee ajoute zero ligne.
+7. **Noter a l'aveugle.** Fais l'etape 7 telle quelle, par lots de cinq, notes par axe d'abord et score ensuite. Avec **trois differences**, et une seule interdiction :
+
+   - **Les filtres de l'etape 5 ne s'appliquent pas.** Tu ne filtres ni sur les rejets, ni sur la disponibilite, ni sur les bornes. Un candidat qu'Arnaud a deja lu n'a pas a etre declare accessible, et une borne depassee sur une oeuvre deja consommee est une information, pas une elimination.
+   - **Le seuil ne s'applique pas.** Tous les exemples notes entrent au catalogue, y compris tres bas. Un candidat `abandonnee` qui note 80 est le signal le plus utile que le bilan puisse recevoir : ne le retiens pas.
+   - **Le quota de l'etape 3 ne s'applique pas.** Il regule des propositions ; il n'y a pas de proposition ici.
+
+   > **INTERDIT — tu ne relis le `verdict` d'un exemple qu'apres avoir ecrit ses `notes_axes`.**
+   >
+   > Si tu notes en sachant qu'Arnaud a aime, tu gonfles, et le bilan « decouvrira » la correlation que tu viens de fabriquer. Toute la valeur de ce mode tient a ce que les notes soient celles qu'un run ordinaire aurait posees. C'est pour ca que `travail.tsv` ne porte pas le verdict : tu notes ce qui est dans ce fichier, et rien de plus.
+8. **Ecrire au catalogue, en ajout seul.** **En regime essai, saute entierement ce point** et ecris-le dans ton compte rendu : « regime essai, catalogue non modifie ».
+
+   **L'amorce est souvent le tout premier ecrivain du catalogue.** Si le fichier n'existe pas, ecris d'abord sa ligne d'en-tete, exactement comme le dit l'etape 10. Un catalogue sans en-tete perd son premier candidat.
+
+   **S'il existe deja, son en-tete fait loi.** Relis-le et place chaque valeur sous son nom — l'ordre des colonnes n'est pas le meme dans tous les domaines. Voir l'etape 10, c'est la meme regle et le meme piege.
+
+   Une ligne par exemple note, ajoutee **en fin de fichier**, et **aucune ligne existante modifiee** :
+
+   - `date_ajout` : la date du jour ;
+   - les champs d'identite releves, `url`, `score` ;
+   - `notes_axes` au format `axe:note;axe:note`, dans l'ordre du domaine ;
+   - `statut` : **le `verdict` de l'exemple**, tel qu'il est ecrit dans le YAML ;
+   - `date_maj` : la date du jour ;
+   - `commentaire` : le `motif` de l'exemple, sur une ligne, sans tabulation.
+
+   > **C'est la SEULE situation ou tu poses un statut autre que `proposee`**, et elle est bornee : le statut vient d'un `verdict` declare par Arnaud dans la configuration, jamais de ton jugement. Si un `verdict` vaut `proposee`, la configuration est fausse : n'ecris pas cette ligne et dis-le.
+   >
+   > **`retenue` ne s'ecrit jamais**, meme si le YAML le demande. En archetype `quete`, une ligne `retenue` clot la quete : l'etape 2 bis rendrait le domaine dormant au passage suivant, avant qu'il ait cherche une seule fois. Ecarte cet exemple et signale-le.
+9. **Rendre compte.** Court, chiffre, sur ce format :
+
+   ```
+   mangas · racine /opt/data · regime reel · mode amorce
+   exemples declares : 10
+   introuvables : 0 · deja au catalogue : 2 (ignores)
+   notes : 8 = 5 aimes + 3 laches
+   scores : terminee 84, 79, 72 · abandonnee 61, 44 · rejetee 38
+   catalogue : 8 lignes ajoutees   (ou : regime essai, catalogue non modifie)
+   ```
+
+   **L'addition doit tomber juste** : `declares = introuvables + deja au catalogue + notes`.
+
+### En archetype `quete`, ce que l'amorce ne fait pas
+
+Sans `retenue`, tous les exemples d'une quete tombent du cote ecarte. L'amorce y sert au dedoublonnage et aux commentaires — l'etape 5 du bilan — mais elle ne remplit pas le tableau d'ecarts de l'etape 4, qui a besoin des deux groupes. Dis-le dans ton compte rendu plutot que de laisser croire le contraire.
+
 ## Ce que tu ne fais jamais
 
 - Tu ne modifies aucun fichier de configuration, ni pour corriger une somme de poids, ni pour ajouter une source.
 - Tu ne modifies aucune ligne existante du catalogue. Une ligne perimee reste telle quelle : tu l'ignores, tu ne la barres pas.
-- Tu ne poses aucun statut autre que `proposee`. `retenue` en particulier appartient a Arnaud : c'est lui qui clot une quete, tu ne fais qu'en tirer les consequences.
+- Tu ne poses aucun statut autre que `proposee`. **Une seule exception, `mode=amorce`**, et elle est bornee : le statut y vient d'un `verdict` ecrit par Arnaud dans la configuration, jamais de ton jugement.
+- **Tu n'ecris jamais `retenue`**, dans aucun mode. Ce statut appartient a Arnaud : c'est lui qui clot une quete, tu ne fais qu'en tirer les consequences.
+- **Tu ne notes jamais un exemple d'amorce en sachant ce qu'Arnaud en a pense.** Les notes d'abord, le `verdict` ensuite. Une note gonflee par le verdict fabrique la correlation que le bilan croira decouvrir.
 - Tu ne depasses aucun plafond : recherches, candidats, comparaisons holistiques, candidats reverifies.
 - Tu n'ecris pas de fiche sans son point faible. Une fiche sans point faible est une fiche qui n'a pas ete evaluee.
 - **Tu n'ecris jamais un score que tu n'as pas calcule.** Le score est la somme des points d'axe, jamais une impression d'ensemble mise en chiffres.

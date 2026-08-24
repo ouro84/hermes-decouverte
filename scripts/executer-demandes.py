@@ -34,7 +34,7 @@ DEMANDES = Path("/opt/data/decouverte/demandes")
 FAITES = DEMANDES / "faites"
 PLAFOND = 20          # au-dela, la file est engorgee : on le dit et on s'arrete
 
-ACTIONS = ("run", "repropose", "resume")
+ACTIONS = ("run", "repropose", "amorce", "resume")
 
 
 def _maintenant() -> str:
@@ -45,8 +45,10 @@ def _agir(action: str, domaine: str) -> str:
     """Rend une chaine vide si tout va bien, le probleme sinon."""
     from cron.jobs import resolve_job_ref, resume_job, trigger_job
 
-    if action == "repropose":
-        nom_job = f"decouverte {domaine} repropose"
+    # `repropose` et `amorce` ont chacun leur job, qui porte le mode dans son
+    # prompt et le modele du domaine. `run` et `resume` visent le job ordinaire.
+    if action in ("repropose", "amorce"):
+        nom_job = f"decouverte {domaine} {action}"
     else:
         nom_job = f"decouverte {domaine}"
 

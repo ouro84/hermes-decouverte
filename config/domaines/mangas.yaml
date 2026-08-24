@@ -74,6 +74,47 @@ recherche:
   max_recherches: 12
   max_candidats: 25
 
+# --- Amorce -----------------------------------------------------------------
+# LU PAR : la skill `decouverte` en `mode=amorce`, declenchee a la main.
+#
+# Les mangas qu'Arnaud a deja lus, avec son verdict. Le run les retrouve par
+# recherche, les note AVEC LES AXES CI-DESSOUS et sans connaitre le verdict,
+# puis les ecrit au catalogue : `verdict` devient le `statut`, `motif` devient
+# le `commentaire` (ADR 0013).
+#
+# Declares par Arnaud le 2026-08-24, en deux fois : quatorze aimes, trois
+# laches. Avec le `rejetee` que le catalogue portait deja (« Dans les pas de
+# Nietzsche »), les deux groupes de l'etape 4 de `decouverte-bilan` sont a
+# quatorze retenus contre quatre ecartes — au-dessus des trois par groupe
+# qu'elle exige, mais desequilibres : d'autres laches affineraient le tableau.
+#
+# `Tokyo Ghoul` et `Tokyo Ghoul:re` sont deux lignes et non une. Leurs titres
+# different, donc la passe 1 du dedoublonnage ne les confond pas ; et sans la
+# seconde, l'etape 8 du run normal proposerait `:re` comme une suite a
+# decouvrir alors qu'elle est lue.
+#
+# `retenue` est interdit ici — sans objet en archetype `flux`, mais la regle
+# ne souffre pas d'exception.
+amorce:
+  exemples:
+    - { libelle: "Naruto",                verdict: terminee, motif: "Shonen classique de ma génération, action, monde prenant, histoire et personnages creusés" }
+    - { libelle: "Bleach",                verdict: terminee, motif: "Shonen classique de ma génération, action, monde prenant, histoire et personnages creusés" }
+    - { libelle: "One Piece",             verdict: terminee, motif: "Shonen classique de ma génération, action, monde prenant, histoire et personnages creusés" }
+    - { libelle: "Death Note",            verdict: terminee, motif: "Aspect psychologique très fouillé" }
+    - { libelle: "Alice in Borderland",   verdict: terminee, motif: "Aspect psychologique très fouillé" }
+    - { libelle: "The Promised Neverland", verdict: terminee, motif: "Aspect psychologique très fouillé" }
+    - { libelle: "Berserk",               verdict: terminee, motif: "Dessin, monde et lore exceptionnels" }
+    - { libelle: "Kimetsu no Yaiba",       verdict: abandonnee, motif: "Personnages pas attachants, histoire qui s'enchaîne sans être creusée, lore faible" }
+    - { libelle: "20th Century Boys",      verdict: abandonnee, motif: "Dessin daté, histoire lente et vraiment longue à se mettre en place" }
+    - { libelle: "Gantz",                  verdict: abandonnee, motif: "Dessin brouillon, très difficile à suivre, histoire pas folichonne, pseudo adulte" }
+    - { libelle: "Vinland Saga",           verdict: terminee, motif: "Super bien creusé, propre, histoire prenante même dans les arcs les plus lents" }
+    - { libelle: "Tomodachi Game",         verdict: terminee, motif: "Encore du psychologique, et un concept intéressant" }
+    - { libelle: "Tokyo Ghoul",            verdict: terminee, motif: "Univers poussé, ça bouge bien, dommage, j'aurais aimé encore plus de lore" }
+    - { libelle: "Tokyo Ghoul:re",         verdict: terminee, motif: "Univers poussé, ça bouge bien, dommage, j'aurais aimé encore plus de lore" }
+    - { libelle: "My Hero Academia",       verdict: terminee, motif: "Shonen frais, sans prise de tête, les pouvoirs sont marrants, ça bouge, ça se lit facilement" }
+    - { libelle: "Fullmetal Alchemist",    verdict: terminee, motif: "Le goat ? Univers réfléchi, histoire prenante, dessins top, des rebondissements" }
+    - { libelle: "Ajin",                   verdict: terminee, motif: "Un peu long à se mettre en place, mais le rapport à la vie et à la mort des personnages est passionnant, l'aspect psycho fait mouche" }
+
 # --- Filtre de disponibilite ------------------------------------------------
 # Applique AVANT le scoring. Un score de 92 sur une oeuvre illisible est du
 # bruit, pas une recommandation.

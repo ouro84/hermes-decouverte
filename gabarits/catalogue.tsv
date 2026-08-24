@@ -7,6 +7,11 @@
 # existante. Les statuts appartiennent a Arnaud, qui les edite depuis le
 # tableau de bord. C'est ce qui rend la co-edition sans conflit.
 #
+# UNE SEULE EXCEPTION AU STATUT `proposee` : le run en `mode=amorce` (ADR 0013)
+# ecrit les candidats deja vus declares par le domaine avec le `verdict` qu'ils
+# portent en configuration. Le statut vient donc d'Arnaud, pas du modele, et
+# l'ecriture reste en ajout seul. `retenue` ne s'ecrit jamais par ce chemin.
+#
 # Champs separes par une TABULATION. Les lignes commencant par # sont des
 # commentaires et se conservent en l'etat.
 #
@@ -24,7 +29,20 @@
 # COLONNES D'IDENTITE, declarees par `identite.champs` du domaine et inserees
 # entre `date_ajout` et `url`. Pour des mangas : titre, titre_original,
 # auteur, annee, editeur. Pour des telephones : marque, modele, stockage,
-# annee. L'en-tete est engendre par `decouverte-setup`, pas fige ici.
+# annee. L'en-tete n'est pas fige ici : c'est le run qui l'ecrit, la premiere
+# fois qu'il cree le catalogue d'un domaine. `decouverte-setup` n'y touche
+# pas — elle n'ecrit que dans le depot.
+#
+# LE CATALOGUE NE PEUT PAS EXISTER SANS SON EN-TETE. Le tableau de bord lit
+# les colonnes PAR NOM et prend la premiere ligne non commentee pour
+# l'en-tete : un fichier qui commence par un candidat perd ce candidat et
+# renomme toutes les colonnes.
+#
+# ET L'EN-TETE DU FICHIER FAIT LOI. L'ordre ci-dessous est celui d'un catalogue
+# neuf ; les catalogues existants ne s'y conforment pas tous (`mangas` porte
+# notes_axes avant score). Un run place ses valeurs sous les noms de l'en-tete
+# qu'il trouve, et ne reordonne jamais un en-tete existant. Une valeur sous la
+# mauvaise colonne ne leve aucune erreur : elle s'affiche a 0, pour toujours.
 #
 # STATUTS, selon l'archetype du domaine (ADR 0007) :
 #   flux  : proposee | en-cours | terminee | abandonnee | rejetee | jamais

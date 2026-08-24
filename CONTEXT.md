@@ -92,6 +92,14 @@ _Avoid_: flag, verrou, marqueur
 Le mode explicite qui rouvre les candidats en sommeil d'un domaine pour un run donné.
 _Avoid_: relance, reprise
 
+**Amorce** :
+Les candidats déjà vus par Arnaud, déclarés dans la configuration d'un domaine avec le verdict qu'il leur donne et le motif de ce verdict. Le mode `amorce` du run les note avec les axes courants et les porte au catalogue : c'est la mémoire de départ d'un domaine, et la seule situation où un agent pose un statut autre que `proposee` (ADR 0013).
+_Avoid_: seed, import, pré-remplissage, bootstrap
+
+**Verdict** :
+Ce qu'Arnaud a fait d'un candidat de l'amorce, écrit dans la configuration. Devient le `statut` de la ligne au catalogue. `retenue` n'en est jamais un.
+_Avoid_: avis, note, jugement
+
 ### Ce qui sort
 
 **Run** :
