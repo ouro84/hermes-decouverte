@@ -22,7 +22,7 @@ from . import ecriture, lecture, sante
 
 ICI = Path(__file__).parent
 
-application = FastAPI(title="Panneau Decouverte", docs_url=None, redoc_url=None)
+application = FastAPI(title="Dashboard Decouverte", docs_url=None, redoc_url=None)
 application.mount("/statique", StaticFiles(directory=ICI / "statique"), name="statique")
 
 gabarits = Jinja2Templates(directory=str(ICI / "gabarits"))
@@ -104,8 +104,86 @@ def _inverse_date(valeur: str) -> str:
     return "".join(str(9 - int(c)) if c.isdigit() else c for c in valeur)
 
 
+def _est_perime(candidat: lecture.Candidat) -> bool:
+    """Un perime est une proposition expiree. Une ligne ancienne deja arbitree
+    n'est pas « perimee » : elle est traitee."""
+    return candidat.perime and candidat.statut == "proposee"
+
+
+def _retenu(candidat: lecture.Candidat, selection: set[str]) -> bool:
+    """Un candidat perime ne repond qu'au filtre `perimes` : c'est ce qui
+    permet de les sortir de la vue d'arbitrage sans les sortir du catalogue."""
+    if _est_perime(candidat):
+        return "perimes" in selection
+    return candidat.statut in selection
+
+
+def _selection(brut: str, domaine: lecture.Domaine) -> set[str]:
+    """Les filtres sont CUMULATIFS : `?statuts=proposee,rejetee` montre les deux.
+    `tous` les prend tous, perimes compris. Une selection vide retombe sur
+    `proposee` — c'est ce qu'on vient arbitrer."""
+    tout = set(domaine.statuts) | {"perimes"}
+    if brut.strip() == "tous":
+        return tout
+    choisis = {morceau.strip() for morceau in brut.split(",") if morceau.strip()}
+    return (choisis & tout) or {"proposee"}
+
+
+def _en_parametre(selection: set[str], domaine: lecture.Domaine) -> str:
+    """Serialise dans l'ordre des statuts du domaine, pour que l'url reste
+    lisible et stable d'un clic a l'autre."""
+    if selection == set(domaine.statuts) | {"perimes"}:
+        return "tous"
+    ordonnes = [s for s in domaine.statuts if s in selection]
+    if "perimes" in selection:
+        ordonnes.append("perimes")
+    return ",".join(ordonnes)
+
+
+def _filtres(domaine: lecture.Domaine, catalogue: lecture.Catalogue,
+             selection: set[str], ordre: str) -> list[dict]:
+    """Une puce par statut, plus « tous » et « perimes ». Cliquer une puce
+    l'ajoute a la selection ou l'en retire."""
+    tout = set(domaine.statuts) | {"perimes"}
+    complet = selection == tout
+
+    def lien(nouvelle: set[str]) -> str:
+        parametre = _en_parametre(nouvelle or tout, domaine)
+        return f"/d/{domaine.nom}?statuts={parametre}&ordre={ordre}"
+
+    puces = [{
+        "cle": "tous",
+        "libelle": "tous",
+        "nombre": len(catalogue.candidats),
+        "actif": complet,
+        "href": lien(tout),
+    }]
+
+    for nom_statut in domaine.statuts:
+        nombre = len([c for c in catalogue.candidats
+                      if c.statut == nom_statut and not _est_perime(c)])
+        puces.append({
+            "cle": nom_statut,
+            "libelle": nom_statut,
+            "nombre": nombre,
+            "actif": not complet and nom_statut in selection,
+            "href": lien(selection ^ {nom_statut}),
+        })
+
+    if catalogue.perimes:
+        puces.append({
+            "cle": "perimes",
+            "libelle": "périmés",
+            "nombre": len(catalogue.perimes),
+            "actif": not complet and "perimes" in selection,
+            "href": lien(selection ^ {"perimes"}),
+        })
+
+    return puces
+
+
 @application.get("/d/{nom}", response_class=HTMLResponse)
-def vue_domaine(requete: Request, nom: str, statut: str = "proposee",
+def vue_domaine(requete: Request, nom: str, statuts: str = "proposee",
                 ordre: str = "score"):
     jobs = lecture.lire_jobs()
     domaine = next((d for d in lecture.charger_domaines() if d.nom == nom), None)
@@ -120,21 +198,11 @@ def vue_domaine(requete: Request, nom: str, statut: str = "proposee",
         dormant=lecture.temoin_dormant(domaine),
     )
 
-    comptes = {s: len([c for c in catalogue.candidats
-                       if c.statut == s and not (s == "proposee" and c.perime)])
-               for s in domaine.statuts}
-    comptes["perimes"] = len(catalogue.perimes)
-
-    if statut == "perimes":
-        candidats = catalogue.perimes
-    elif statut in domaine.statuts:
-        candidats = [c for c in catalogue.candidats
-                     if c.statut == statut and not (statut == "proposee" and c.perime)]
-    else:
-        statut = "proposee"
-        candidats = catalogue.en_attente
-
     ordre = ordre if ordre in ORDRES_CANDIDATS else "score"
+    selection = _selection(statuts, domaine)
+    filtres = _filtres(domaine, catalogue, selection, ordre)
+
+    candidats = [c for c in catalogue.candidats if _retenu(c, selection)]
     candidats = _trier_candidats(candidats, ordre, domaine)
 
     fiches = lecture.fiches_du_domaine(domaine)
@@ -151,8 +219,9 @@ def vue_domaine(requete: Request, nom: str, statut: str = "proposee",
         "catalogue": catalogue,
         "candidats": candidats,
         "fiches": fiches,
-        "comptes": comptes,
-        "statut": statut,
+        "filtres": filtres,
+        "selection": sorted(selection),
+        "parametre_statuts": _en_parametre(selection, domaine),
         "ordre": ordre,
         "ordres": ORDRES_CANDIDATS,
         "afficher": lecture.afficher,
