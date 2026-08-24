@@ -86,6 +86,39 @@ recherche:
   max_recherches: 12
   max_candidats: 25
 
+# --- Amorce ------------------------------------------------------------------
+# LU PAR : la skill `decouverte` en `mode=amorce`, declenchee a la main. Rien
+# d'autre ne le lit.
+#
+# Les candidats qu'Arnaud a DEJA vus, avec son verdict. Trois usages : donner
+# au bilan sa matiere des le premier jour, ecarter au dedoublonnage les
+# classiques deja consommes, amorcer la detection de suites.
+#
+# `verdict` est un statut du catalogue, JAMAIS `proposee` :
+#   flux  : terminee | en-cours | abandonnee | rejetee | jamais
+#   quete : ecartee | jamais
+#
+# EN ARCHETYPE `quete`, `retenue` EST INTERDIT. L'etape 2 bis du run cloturerait
+# la quete au passage suivant : le domaine deviendrait dormant avant d'avoir
+# cherche une seule fois.
+#
+# TROIS EXEMPLES AU MOINS DE CHAQUE COTE — aimes et laches. L'etape 4 de
+# `decouverte-bilan` compare les deux groupes et ne conclut pas sous trois
+# candidats par groupe : une amorce qui ne porte que des aimes ne debloque rien.
+# Dix au plus : chacun coute une recherche et une notation.
+#
+# `libelle` est le nom qu'en donne Arnaud, rien de plus — c'est le run qui
+# retrouve par recherche les champs de `identite.champs` et l'url.
+# `motif` devient la colonne `commentaire` du catalogue, lue par l'etape 5 du
+# bilan. Une ligne, sans tabulation.
+#
+# Bloc absent ou `exemples: []` : le run en mode amorce s'arrete en le disant,
+# et aucun job d'amorce n'est cree pour ce domaine.
+amorce:
+  exemples:
+    - { libelle: "<comme Arnaud le nomme>", verdict: terminee,   motif: "<pourquoi, une ligne>" }
+    - { libelle: "<comme Arnaud le nomme>", verdict: abandonnee, motif: "<pourquoi, une ligne>" }
+
 # --- Filtre de disponibilite -------------------------------------------------
 # LU PAR : etape 5, AVANT toute notation. Un score eleve sur un candidat
 # inaccessible est du bruit.

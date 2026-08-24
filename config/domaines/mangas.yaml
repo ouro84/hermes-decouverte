@@ -74,6 +74,32 @@ recherche:
   max_recherches: 12
   max_candidats: 25
 
+# --- Amorce -----------------------------------------------------------------
+# LU PAR : la skill `decouverte` en `mode=amorce`, declenchee a la main.
+#
+# Les mangas qu'Arnaud a deja lus, avec son verdict. Le run les retrouve par
+# recherche, les note AVEC LES AXES CI-DESSOUS et sans connaitre le verdict,
+# puis les ecrit au catalogue : `verdict` devient le `statut`, `motif` devient
+# le `commentaire` (ADR 0013).
+#
+# Declares par Arnaud le 2026-08-24. Sept aimes, aucun lache : le catalogue
+# porte deja un `rejetee` (« Dans les pas de Nietzsche »), ce qui fait un seul
+# ecarte. L'etape 4 de `decouverte-bilan` exige TROIS candidats par groupe :
+# elle franchira son plancher de huit statuts, mais son tableau d'ecarts
+# restera non interpretable jusqu'a deux laches de plus.
+#
+# `retenue` est interdit ici — sans objet en archetype `flux`, mais la regle
+# ne souffre pas d'exception.
+amorce:
+  exemples:
+    - { libelle: "Naruto",                verdict: terminee, motif: "Shonen classique de ma génération, action, monde prenant, histoire et personnages creusés" }
+    - { libelle: "Bleach",                verdict: terminee, motif: "Shonen classique de ma génération, action, monde prenant, histoire et personnages creusés" }
+    - { libelle: "One Piece",             verdict: terminee, motif: "Shonen classique de ma génération, action, monde prenant, histoire et personnages creusés" }
+    - { libelle: "Death Note",            verdict: terminee, motif: "Aspect psychologique très fouillé" }
+    - { libelle: "Alice in Borderland",   verdict: terminee, motif: "Aspect psychologique très fouillé" }
+    - { libelle: "The Promised Neverland", verdict: terminee, motif: "Aspect psychologique très fouillé" }
+    - { libelle: "Berserk",               verdict: terminee, motif: "Dessin, monde et lore exceptionnels" }
+
 # --- Filtre de disponibilite ------------------------------------------------
 # Applique AVANT le scoring. Un score de 92 sur une oeuvre illisible est du
 # bruit, pas une recommandation.

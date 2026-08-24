@@ -43,16 +43,24 @@ NOM_DEMANDES = "decouverte demandes"
 CRONTAB_DEMANDES = "* * * * *"
 SCRIPT_DEMANDES = "executer-demandes.py"
 
-# Un second job par domaine, pour la re-proposition.
+# Deux jobs de plus par domaine : la re-proposition et l'amorce.
 #
-# Son horaire est le 29 fevrier a 3 h : une date valide que croniter accepte,
-# et qui ne revient qu'une annee sur quatre. Le job n'existe donc en pratique
-# que pour etre declenche a la main, tout en portant le modele du domaine —
-# ce qui compte pour `carriere`, dont l'ADR 0011 exige un modele non
-# entrainant. Les deux alternatives ont ete ecartees : `hermes -z` ignore
+# Leur horaire est le 29 fevrier a 3 h : une date valide que croniter accepte,
+# et qui ne revient qu'une annee sur quatre. Ces jobs n'existent donc en
+# pratique que pour etre declenches a la main, tout en portant le modele du
+# domaine — ce qui compte pour `carriere`, dont l'ADR 0011 exige un modele
+# non entrainant. Les deux alternatives ont ete ecartees : `hermes -z` ignore
 # `-m` et serait reparti sur le modele global gratuit, et un job en pause ne
 # reste pas en pause puisque `trigger_job` le reveille au passage.
-CRONTAB_REPROPOSE = "0 3 29 2 *"
+CRONTAB_MANUEL = "0 3 29 2 *"
+
+# Les deux variantes du run, declenchables a la main. La cle est le suffixe
+# du nom du job ET le `mode=` insere dans le prompt : les deux se lisent au
+# meme endroit, ils ne peuvent pas diverger.
+VARIANTES = {
+    "repropose": "re-proposition",
+    "amorce": "amorce du catalogue",
+}
 
 
 def jobs_existants() -> str:
@@ -64,6 +72,26 @@ def jobs_existants() -> str:
         print(f"  ! `hermes cron list` a echoue : {issue.stderr.strip()}")
         return ""
     return issue.stdout
+
+
+def job_present(deja: str, nom: str) -> bool:
+    """Vrai si `deja` porte EXACTEMENT ce nom de job.
+
+    Un simple `nom in deja` ne suffit pas : « decouverte mangas » est une
+    sous-chaine de « decouverte mangas repropose ». Le job du domaine
+    passerait alors pour present alors que seule une variante existe, et il
+    ne serait jamais cree. On refuse donc une occurrence suivie du suffixe
+    d'une variante.
+    """
+    depart = 0
+    while True:
+        trouve = deja.find(nom, depart)
+        if trouve == -1:
+            return False
+        reste = deja[trouve + len(nom):]
+        if not any(reste.startswith(f" {suffixe}") for suffixe in VARIANTES):
+            return True
+        depart = trouve + 1
 
 
 def creer(domaine: str, execution: dict) -> bool:
@@ -108,19 +136,22 @@ def creer(domaine: str, execution: dict) -> bool:
     return True
 
 
-def creer_repropose(domaine: str, execution: dict) -> bool:
-    """Cree le job de re-proposition d'un domaine. Rend True s'il a ete cree."""
+def creer_variante(domaine: str, execution: dict, mode: str) -> bool:
+    """Cree un job declenchable a la main pour un `mode=` du run.
+
+    Meme prompt que le run normal, plus le mode. La skill `decouverte` lit
+    `mode=repropose` (rouvrir les candidats en sommeil) ou `mode=amorce` (noter
+    les candidats deja vus declares par le domaine et les porter au catalogue).
+    """
     prompt = (execution.get("prompt") or "").strip()
     if not prompt:
         return False
 
-    # Meme prompt que le run normal, plus le mode. La skill lit `mode=repropose`
-    # et rouvre les candidats en sommeil au lieu d'en chercher de nouveaux.
-    prompt = prompt.replace(f"domaine={domaine}", f"domaine={domaine} mode=repropose", 1)
+    prompt = prompt.replace(f"domaine={domaine}", f"domaine={domaine} mode={mode}", 1)
 
     argv = [
-        "hermes", "cron", "create", CRONTAB_REPROPOSE, prompt,
-        "--name", f"{PREFIXE_NOM} {domaine} repropose",
+        "hermes", "cron", "create", CRONTAB_MANUEL, prompt,
+        "--name", f"{PREFIXE_NOM} {domaine} {mode}",
         "--skill", "decouverte",
         "--deliver", "local",
     ]
@@ -137,10 +168,10 @@ def creer_repropose(domaine: str, execution: dict) -> bool:
 
     issue = subprocess.run(argv, capture_output=True, text=True)
     if issue.returncode != 0:
-        print(f"  ! {domaine} : re-proposition non creee -- {issue.stderr.strip()}")
+        print(f"  ! {domaine} : {VARIANTES[mode]} non creee -- {issue.stderr.strip()}")
         return False
 
-    print(f"  + {domaine} : job de re-proposition cree, declenchable a la main")
+    print(f"  + {domaine} : {VARIANTES[mode]} creee, declenchable a la main")
     return True
 
 
@@ -211,15 +242,23 @@ def main() -> int:
 
         execution = config.get("execution") or {}
 
-        if f"{PREFIXE_NOM} {domaine}" in deja:
+        if job_present(deja, f"{PREFIXE_NOM} {domaine}"):
             print(f"  = {domaine} : job deja present, inchange")
         elif creer(domaine, execution):
             crees += 1
 
-        if f"{PREFIXE_NOM} {domaine} repropose" in deja:
-            print(f"  = {domaine} : re-proposition deja presente, inchangee")
-        elif creer_repropose(domaine, execution):
-            crees += 1
+        # L'amorce n'a de job que si le domaine declare des exemples : un job
+        # dont le run s'arrete aussitot ne vaut pas la place qu'il prend dans
+        # la liste.
+        exemples = ((config.get("amorce") or {}).get("exemples")) or []
+
+        for mode in VARIANTES:
+            if mode == "amorce" and not exemples:
+                continue
+            if job_present(deja, f"{PREFIXE_NOM} {domaine} {mode}"):
+                print(f"  = {domaine} : {VARIANTES[mode]} deja presente, inchangee")
+            elif creer_variante(domaine, execution, mode):
+                crees += 1
 
     if creer_ramasseur(deja):
         crees += 1

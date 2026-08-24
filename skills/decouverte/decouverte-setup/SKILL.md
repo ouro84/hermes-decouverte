@@ -2,7 +2,8 @@
 name: decouverte-setup
 description: >-
   Interview de mise en place d'un domaine de decouverte. Pose les questions,
-  propose des axes ponderes a amender, et ecrit profil.yaml,
+  propose des axes ponderes a amender, recueille les candidats deja vus qui
+  amorceront le catalogue, et ecrit profil.yaml,
   familles/<famille>.yaml et domaines/<domaine>.yaml dans le depot, par copie
   des gabarits. N'ecrit jamais sans accord explicite, et ne cree pas le job du
   cron -- c'est le deployeur qui le fait.
@@ -39,7 +40,7 @@ Deux domaines ont ete perdus par la violation de ces trois regles. Ils avaient l
 
 - Tu n'ecris **aucun fichier** avant l'accord explicite de l'etape 12.
 - Tu ne crees pas le job du cron. Tu ne lances pas le deploiement.
-- Tu ne touches jamais a un catalogue.
+- Tu ne touches jamais a un catalogue — **pas meme pour l'amorcer**. Les exemples deja vus vont dans le bloc `amorce` du YAML ; c'est le run en `mode=amorce`, sur le NAS, qui les porte au catalogue.
 - Tu ne modifies pas un domaine existant sans que l'utilisateur l'ait demande par son nom.
 - Tu ne poses pas trente questions d'affilee. Une question, une reponse, la suivante.
 - **Tu ne demandes rien dont personne ne se servira.** Avant chaque question, sache dire quel filtre, quel axe ou quel job utilisera la reponse. Si tu ne le sais pas, la question n'a rien a faire dans l'interview — c'est ainsi que `budget` et `decision` ont sejourne dans le profil sans jamais etre lus.
@@ -53,6 +54,7 @@ Deux domaines ont ete perdus par la violation de ces trois regles. Ils avaient l
 - **Axe** : un critere note de 0 a 5, porteur d'un poids. Les poids d'un domaine somment a 100.
 - **Borne** : une contrainte eliminatoire. Ce qui la depasse est ecarte, pas mal note.
 - **Archetype** : `flux` pour une decouverte perpetuelle qu'on consomme, `quete` pour une decision unique qui se clot d'elle-meme.
+- **Amorce** : les candidats deja vus par Arnaud, declares avec leur verdict, que le run porte au catalogue en une passe. C'est la memoire de depart du domaine.
 
 N'emploie jamais « sujet », ambigu entre domaine et candidat. Ne dis pas « oeuvre » pour un telephone.
 
@@ -96,6 +98,66 @@ Liste ce que contient `config/familles/`. Puis :
 
 **Une famille regroupe une CLASSE de domaines.** Avant d'en creer une, demande-toi quels autres domaines y entreraient un jour. Si la reponse est « aucun », c'est probablement un domaine d'une famille existante : un jeu narratif releve de `fiction-narrative`, son gameplay est un axe du domaine. Une famille homonyme de son unique domaine ne factorise rien.
 
+### 3 bis. Les candidats deja vus — optionnel, mais tres rentable
+
+Cette etape est **optionnelle**. Dis-le en la proposant :
+
+> Optionnel, et ca prend cinq minutes. Peux-tu me citer des <libelle_candidat> que tu as deja
+> vus — ceux que tu as aimes ET ceux que tu as laches tomber ? Ca change trois choses : les
+> requetes de recherche, le paragraphe d'affinite libre, et surtout le catalogue de depart.
+> Sans lui, l'ajustement des poids reste bloque plusieurs mois. On peut passer.
+
+**Demande les DEUX cotes, et insiste s'il ne donne que les aimes.** Cinq aimes et cinq laches,
+c'est la bonne cible. La raison, a dire :
+
+> `decouverte-bilan` compare la moyenne de chaque axe chez ce que tu as garde et chez ce que tu
+> as lache. Il lui faut au moins trois candidats de chaque cote pour conclure. Une liste qui ne
+> porte que des coups de coeur ne debloque rien.
+
+Pour chaque exemple, trois choses et pas une de plus :
+
+1. **le nom**, tel qu'Arnaud le dit — c'est le run qui retrouvera l'auteur, l'annee, l'url ;
+2. **le verdict**, un statut du catalogue :
+   - archetype `flux` : `terminee`, `en-cours`, `abandonnee`, `rejetee`, `jamais` ;
+   - archetype `quete` : `ecartee`, `jamais`. **Jamais `retenue`** — une ligne `retenue` clot la
+     quete, et l'etape 2 bis du run rendrait le domaine dormant avant sa premiere recherche.
+     Dis-le a Arnaud s'il cite un poste qu'il a accepte : l'exemple est utile, son verdict sera
+     `ecartee`, et l'amorce d'une quete ne sert alors qu'au dedoublonnage et aux commentaires.
+3. **le motif, une ligne** — « lu d'une traite », « abandonne au tome 3, trop contemplatif ». Ce
+   motif devient la colonne `commentaire` du catalogue, que le bilan lit des le premier retour.
+   C'est souvent la matiere la plus utile de toute l'interview.
+
+Montre la liste sous cette forme, et fais-la valider :
+
+```
+aimes
+  <titre A>   terminee     Lu d'une traite, le duel mental
+  <titre B>   terminee     La tension des epreuves, jamais gratuit
+  <titre C>   terminee     Le meilleur de l'annee
+laches
+  <titre D>   abandonnee   Trop contemplatif, arrete au tome 3
+  <titre E>   rejetee      Le resume ne donne pas envie
+                           ---
+                           3 aimes · 2 laches   (il en faut 3 de chaque cote)
+```
+
+Dix exemples au plus : chacun coutera une recherche et une notation au run d'amorce.
+
+**Rien d'identifiant.** Un exemple de `carriere` est un poste reellement occupe : c'est une donnee
+identifiante. Meme regle qu'a l'etape 4 — tu le signales, tu proposes une formulation sans, et si
+Arnaud maintient, le domaine DOIT porter un `execution.modele` non entrainant (ADR 0011). Le job
+d'amorce porte le modele du domaine, il est donc couvert par la meme decision.
+
+**Ce que tu ne fais PAS avec ces exemples :**
+
+- **Tu n'en tires aucun axe, et tu ne bouges aucun poids.** Deux thrillers cites ne justifient pas
+  un axe `psychologique` : ca doublonne `genres_et_themes`, ca mange une des huit places d'axe, et
+  ca contredit le plancher de `decouverte-bilan`, qui refuse de bouger un poids sous huit statuts
+  poses parce qu'un modele trouve une correlation dans n'importe quel petit echantillon. Si Arnaud
+  te le demande, explique-le et propose de reformuler l'affinite libre a la place.
+- **Tu n'ecris rien dans un catalogue.** Les exemples vont dans le bloc `amorce` du YAML du
+  domaine. C'est le run en `mode=amorce`, sur le NAS, qui les note et les porte au catalogue.
+
 ### 4. Construire la famille (seulement si elle n'existe pas)
 
 Copie `gabarits/famille.yaml`. Ce niveau porte ce qui vaut pour toute la classe de domaines, jamais ce qui est propre a celui d'aujourd'hui.
@@ -115,6 +177,15 @@ Copie `gabarits/famille.yaml`. Ce niveau porte ce qui vaut pour toute la classe 
 
 2. **Preferences de forme** — ce qui compte dans la forme, pour cette classe. Une cle, une valeur parmi `recherche`, `accepte`, `evite`, `indifferent`. Rien d'autre.
 3. **Affinite libre** — demande un paragraphe a la premiere personne, sans liste. Explique a quoi il sert : c'est la matiere du jugement d'ensemble, plafonne a 25 points.
+
+   **Si l'etape 3 bis a donne des exemples, c'est ta matiere.** Un motif d'abandon dit souvent
+   mieux le gout qu'une declaration d'intention : « trop contemplatif, arrete au tome 3 » se
+   reformule en une phrase du paragraphe. Propose une redaction, ne la devine pas — Arnaud valide.
+
+   **Dis a l'ecran la portee de ce paragraphe.** Il vit au niveau de la famille : des exemples de
+   `mangas` faconneront aussi `series` et `livres` le jour ou ces domaines existeront. Nomme les
+   domaines deja presents dans cette famille, comme le fait `decouverte-bilan` avant un diff de
+   famille. C'est le seul moyen pour Arnaud de mesurer la portee de son accord.
 
    **Rien d'identifiant.** Ni nom, ni adresse, ni diplome, ni employeur, ni fourchette de salaire. Ce fichier transite par un modele gratuit donc entrainant (ADR 0002). Si Arnaud te donne une information identifiante, **dis-le, propose une formulation equivalente sans elle**, et n'ecris que ce qu'il a valide. S'il maintient — c'est son droit, et c'est le cas de `opportunites-professionnelles` (ADR 0011) — alors le domaine correspondant DOIT porter un `execution.modele` non entrainant : rappelle-le a l'etape 11.
 4. **Rejets ajoutes** — ce qui est elimine d'office pour toute la famille. Liste plate de chaines, jamais un mapping.
@@ -208,6 +279,11 @@ Trois regles a tenir, et a reexpliquer si Arnaud veut les enfreindre :
 ### 10. La recherche
 
 - **Requetes** — quatre a six, en langage naturel. Attire l'attention sur un piege : une requete qui demande « les meilleurs » ne ramene que des classiques deja connus, et tout y note au-dessus du seuil. Vise des requetes qui cherchent ce qu'il ne connait pas encore.
+
+  **Les exemples de l'etape 3 bis servent ici.** Ce qu'il a aime donne la direction, mais la
+  requete doit chercher **a cote**, pas dessus : « thrillers psychologiques recents peu connus »
+  plutot que « manga comme Death Note ». Une requete qui nomme un exemple ramene l'exemple, que
+  l'amorce aura de toute facon deja mis au catalogue.
 - **Sites privilegies** — trois a cinq.
 - **Plafonds** — `max_recherches` et `max_candidats`. Explique le budget : palier gratuit OpenRouter, 20 requetes par minute et par compte.
 
@@ -279,6 +355,10 @@ Relis ta copie contre cette liste avant de l'ecrire. Chaque ligne correspond a u
 - [ ] `identite:` a un `affichage` et des `champs` en liste d'objets `{nom, discriminant}`. Il n'y a pas de cle `identifiant`, pas de cle `en_tete`.
 - [ ] Tout ce qui est chiffre et eliminatoire est dans `disponibilite.contraintes` ou dans les `bornes` de la famille, avec `mesure`/`max`/`min` et `unite` ou `echelle`.
 - [ ] En archetype `quete` : pas de bloc `suivi`, et `regulation: absorbe`.
+- [ ] `amorce.exemples` est vide, ou porte **au moins trois entrees de chaque cote**. Entre un et
+      deux d'un cote, l'amorce ne debloquera pas le bilan : dis-le plutot que de l'ecrire.
+- [ ] Aucun `verdict` ne vaut `proposee` — ce statut est celui de l'agent, pas un avis. Et en
+      archetype `quete`, aucun ne vaut `retenue`.
 - [ ] Les commentaires decrivent le fichier que tu ecris. Si tu as copie un gabarit, remplace les `<...>` et supprime les mentions d'exemple.
 - [ ] Pour chaque cle presente, tu sais nommer l'etape, le filtre ou le job qui la lit. Sinon, elle se retire.
 
@@ -291,7 +371,13 @@ Ecrit. Pour mettre en service :
 
   1. git add config/ && git commit
   2. lancer le deploiement
+  3. lancer l'amorce du catalogue depuis le tableau de bord, ou par
+     hermes cron run "decouverte <domaine> amorce"
 
-Le deploiement portera la configuration sur le NAS et y creera le job du cron.
+Le deploiement portera la configuration sur le NAS et y creera les jobs du cron.
+L'amorce note les <nb> exemples declares et les ecrit au catalogue avec leur
+statut. Elle n'envoie aucun mail.
 Premier run prevu le <date lisible du prochain declenchement>.
 ```
+
+La ligne 3 ne s'affiche que si `amorce.exemples` n'est pas vide.

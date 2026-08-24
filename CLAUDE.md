@@ -1,6 +1,6 @@
 # Contexte projet — Hermès Découverte
 
-> Dernière mise à jour : 2026-08-20
+> Dernière mise à jour : 2026-08-24
 > Stack : skills Markdown pour Hermes Agent · configuration YAML · déploiement PowerShell
 
 ---
@@ -71,7 +71,7 @@ NAS : QNAP TS-X53D, Celeron J4125 x86_64, ~11 Go utilisables dont 4 pris par Her
 
 ```
 skills/decouverte/
-  decouverte/SKILL.md          le run périodique
+  decouverte/SKILL.md          le run périodique, et ses modes `repropose` et `amorce`
   decouverte/envoi.md          gabarit du mail, lu à l'exécution
   decouverte-setup/SKILL.md    l'interview de mise en place
   decouverte-bilan/SKILL.md    l'ajustement des poids, à la demande
@@ -109,7 +109,7 @@ Sur le NAS, en miroir : `/opt/data/skills/decouverte/`, `/opt/data/decouverte/<d
 | 1 | Bases : git, repo privé, CLAUDE.md, AGENTS.md, CONTEXT.md, ADR | fait |
 | 2 | Modèle de données : trois niveaux, identité, catalogue, gabarit d'envoi | fait |
 | 3 | Skill `decouverte` en archétype `flux`, puis graphify | fait — trois essais, format et arithmétique validés le 2026-08-21 |
-| 4 | `decouverte-setup`, déployeur, mise à la poste : **en service, chaîne mail prouvée le 2026-08-22**. `decouverte-bilan` écrite mais jamais exécutée — elle exige huit statuts posés, il y en a zéro | en cours |
+| 4 | `decouverte-setup`, déployeur, mise à la poste : **en service, chaîne mail prouvée le 2026-08-22**. `decouverte-bilan` écrite mais jamais exécutée — elle exige huit statuts posés **par domaine**, relevé du 2026-08-24 : 1 sur `mangas`, 2 sur `webtoons`, 1 sur `carriere`, aucun catalogue sur les trois autres. **L'amorce déclarative (ADR 0013) est écrite le 2026-08-24 pour franchir ce plancher : reste à la passer sur un domaine.** | en cours |
 | 5 | Tableau de bord : accueil en état de santé et vue par domaine **en service le 2026-08-23, en lecture seule**. Reste l'écriture des statuts, les actions, et la file de demandes | en cours |
 
 L'archétype `quete` **est implémenté** depuis le 2026-08-22 : témoin `dormant`, étape 2 bis du run, envoi de clôture, régulation forcée à `absorbe`, pas de bloc `suivi` (ADR 0007, révision). Le cron n'est pas éteint — une skill de cron ne peut pas appeler `hermes cron delete` — c'est le run qui se neutralise en deux lectures.
@@ -159,7 +159,7 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 - Une skill est un contrat lisible par un modèle faible : phrases courtes, déroulé numéroté, formats montrés en exemple plutôt que décrits.
 - Aucune skill n'invente de critère, de source ou de poids. Ces valeurs viennent des YAML, qui font foi.
 - Aucune skill n'écrit dans la configuration de sa propre initiative. Seuls `decouverte-setup` (interview) et `decouverte-bilan` (après accord explicite) y touchent.
-- **L'agent n'écrit dans le catalogue qu'en ajout**, en fin de fichier, et ne modifie jamais une ligne existante. Il ne pose que le statut `proposee`. Tous les autres statuts appartiennent à Arnaud (ADR 0004, révision).
+- **L'agent n'écrit dans le catalogue qu'en ajout**, en fin de fichier, et ne modifie jamais une ligne existante. Il ne pose que le statut `proposee`. Tous les autres statuts appartiennent à Arnaud (ADR 0004, révision). **Seule exception, le run en `mode=amorce`** (ADR 0013) : le statut y vient d'un `verdict` écrit par Arnaud dans `amorce.exemples`, l'écriture reste en ajout seul, et `retenue` ne s'écrit jamais.
 - **Aucun chemin absolu en dur dans une skill.** Elle résout sa racine à l'exécution sur une liste de candidats, et le régime en découle : `/opt/data` = réel, ailleurs = essai, sans écriture au catalogue (ADR 0010).
 - Tout format de fichier d'état doit être manipulable **sans code** : lire, ajouter, rien de plus.
 - **Les gabarits font foi pour la forme.** `gabarits/domaine.yaml` et `gabarits/famille.yaml` portent toutes les clés, commentées, avec la mention de l'étape qui les lit. `decouverte-setup` les **copie** ; elle ne s'inspire pas d'un domaine existant. Deux domaines ont été perdus par cette nuance : ce que la skill montrait à l'écran — un tableau d'axes aligné en trois colonnes — est ce que le modèle a écrit dans le YAML.
@@ -184,6 +184,9 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
 - **Le nom d'un fichier d'envoi porte l'heure, pas seulement le jour.** Deux runs du même domaine le même jour — un déclenchement manuel après le run programmé — écrivaient dans le même fichier, et le second écrasait le premier. Les candidats du premier sont pourtant déjà au catalogue en `proposee` : jamais lus, jamais reproposés, perdus. Constaté le 2026-08-23 sur `carriere`, quatre postes dont le meilleur score du jour.
 - **Le posteur ne connaît pas l'heure des runs.** Il tournait à 08:00, quand quatre domaines sur six finissent après — chaque envoi attendait 23 h. `hermes cron` n'a pas de crochet de fin de job : la seule façon de rapprocher le mail du run est de faire passer le posteur souvent. Il tourne donc toutes les heures ; en `--no-agent`, sans modèle, et silencieux quand il n'y a rien.
 - **L'url d'un candidat doit mener à une version lisible.** Le filtre de disponibilité garde une œuvre parce qu'elle existe en français ou en anglais ; le lien de la fiche doit mener à cette version-là. Un webtoon coréen référencé par `comic.naver.com` est un candidat déclaré disponible que personne ne peut lire.
+- **`retenue` est interdit dans une amorce de quête.** L'étape 2 bis du run clôt la quête dès qu'une ligne porte ce statut : un domaine amorcé avec un candidat `retenue` devient dormant au passage suivant, avant d'avoir cherché une seule fois. L'amorce d'une quête n'a donc que des écartés — elle sert au dédoublonnage et aux commentaires, pas au tableau d'écarts du bilan, qui a besoin des deux groupes.
+- **L'ordre des colonnes d'un catalogue n'est pas le même partout.** `mangas` porte `url notes_axes score`, `carriere` et `webtoons` portent `url score notes_axes` — chacun cohérent avec son propre en-tête, aucun conforme à l'autre. Le tableau de bord lit par nom, donc rien ne casse ; mais un run qui écrit dans l'ordre du gabarit plutôt que dans l'ordre du fichier met le score sous `notes_axes`, et le domaine affiche 0 pour toujours, sans erreur nulle part. **L'en-tête du fichier fait loi, et ne se réordonne jamais.**
+- **Un catalogue ne peut pas naître sans sa ligne d'en-tête.** Le tableau de bord lit les colonnes **par nom** et prend la première ligne non commentée pour l'en-tête : un fichier qui commence par un candidat perd ce candidat et renomme toutes les colonnes. Rien ne demandait au run d'écrire cet en-tête avant le 2026-08-24, et `gabarits/catalogue.tsv` l'attribuait à `decouverte-setup`, qui ne touche jamais à un catalogue. Vérifié en SSH le 2026-08-24 : les trois catalogues existants (`mangas`, `carriere`, `webtoons`) en portent un — les runs l'écrivaient sans qu'aucune règle ne l'exige. Les trois autres domaines n'ont pas encore de catalogue.
 - **Un champ d'identité ne peut pas s'appeler `statut`.** Le catalogue porte déjà une colonne `statut`, qui appartient à Arnaud. `webtoons` déclarait un `statut` de parution : renommé `statut_publication`.
 - **Aucune clé de configuration que rien ne lise, à aucun niveau.** Audit du 2026-08-21 : `toolsets` (aucun `--toolsets` sur `hermes cron create`), `objet` (le sujet du mail vient du titre de niveau 1 de l'envoi), `archetype_par_defaut` et `identite.affichage` étaient déclarés sans lecteur — les deux en ont un depuis (l'interview pour le premier, l'étape 4 du run pour le second). Refaire l'audit après chaque changement de modèle — une clé morte ment sur ce que le système fait. Audit du 2026-08-22 : `voitures` portait onze clés mortes, dont le seul budget du dispositif.
 - **Rien n'entre dans `profil.yaml` que la mécanique ne lise.** `budget` et `decision` y ont séjourné sans lecteur (retirés le 2026-08-21). Il ne reste que `langues`, lu par le filtre de disponibilité, et `temps`, lu par l'axe `format_et_longueur`.
@@ -195,6 +198,7 @@ Branche par jalon ou par feature, PR vers `main`. Fins de ligne **LF** imposées
   ```
 - **`-m` et `--provider` sont ignorés en mode `-z`.** Testé en nom nu, en alias et en forme `openrouter/...` : le run part toujours sur le modèle par défaut du profil. Pour essayer un autre modèle depuis le poste, il faut changer ce défaut.
 - **L'alias SSH `nas-hermes` ne déclare pas d'`IdentityFile`.** Sans `-i ~/.ssh/id_ed25519_qnap`, `ssh` essaie les clés par défaut, échoue, bascule sur le mot de passe et **reste bloqué** à attendre une saisie. Tout appel automatisé passe `-i` et `-o BatchMode=yes`.
+- **Un nom de job est le préfixe d'un autre.** `decouverte mangas`, `decouverte mangas repropose`, `decouverte mangas amorce` : tester la présence d'un job par `nom in sortie_de_cron_list` rend vrai pour le domaine dès qu'une variante existe. Le job du domaine ne serait alors jamais recréé s'il disparaissait seul. `creer-jobs.py` compare par `job_present`, qui refuse une occurrence suivie d'un suffixe de variante.
 - **`hermes cron run` réveille un job en pause.** `trigger_job` pose `enabled: True`, efface `paused_at` et `paused_reason`, puis met `next_run_at` à maintenant. Déclencher une recherche sur un domaine en pause le remet donc en service pour de bon — ce n'est pas un run isolé. En revanche `trigger_job` ne fait que **programmer** : c'est l'ordonnanceur qui exécute, au tic suivant. Un consommateur de demandes ne bloque donc jamais.
 - **Un job déclenchable à la main seulement s'écrit `0 3 29 2 *`.** croniter refuse `0 0 30 2 *` (`CroniterBadDateError`) — une date qui n'existe jamais n'est pas une expression valide. Le 29 février, si : la prochaine occurrence tombe en 2028, donc le job ne part en pratique que sur `cron run`, tout en portant le modèle du domaine. C'est ce qui permet à la re-proposition de `carriere` de ne pas repasser sur le modèle global gratuit. Mettre le job en pause ne marcherait pas : `trigger_job` le réveillerait.
 - **`python:3.12-slim` n'embarque pas la base des fuseaux.** `ZoneInfo("Europe/Paris")` lève au démarrage, et Windows fait pareil. Le paquet `tzdata` la fournit — il est dans `requirements.txt` du tableau de bord, et le code retombe sur le fuseau système plutôt que de refuser de démarrer.

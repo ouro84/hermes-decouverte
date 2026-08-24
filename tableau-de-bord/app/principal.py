@@ -264,11 +264,13 @@ def modifier_candidat(nom: str, corps: dict = Body(...)):
 
 @application.post("/d/{nom}/action")
 def action_domaine(nom: str, corps: dict = Body(...)):
-    """Chercher maintenant, re-proposer, reprendre le job, reveiller une quete.
+    """Chercher, re-proposer, amorcer, reprendre le job, reveiller une quete.
 
-    Les trois premieres passent par la file de demandes : le tableau de bord
+    Toutes passent par la file de demandes sauf le reveil : le tableau de bord
     n'a ni `hermes` ni la socket Docker. Le reveil, lui, ne touche que des
     fichiers de ce volume — il se fait ici, tout de suite.
+
+    La liste des actions valides vit dans `ecriture.ACTIONS`, pas ici.
     """
     domaine = next((d for d in lecture.charger_domaines() if d.nom == nom), None)
     if domaine is None:

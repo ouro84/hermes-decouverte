@@ -86,6 +86,13 @@
         </button>
       {% endif %}
 
+      {% if domaine.amorce_exemples %}
+        <button type="button" class="bouton" data-action="amorce"
+          data-avertissement="L'amorce note les {{ domaine.amorce_exemples }} exemples déclarés dans la configuration et les écrit au catalogue avec le statut que tu leur as donné. C'est le seul cas où l'agent pose un statut. Elle n'envoie aucun mail, et la relancer n'ajoute rien : ce qui est déjà au catalogue est ignoré.">
+          Amorcer le catalogue ({{ domaine.amorce_exemples }})
+        </button>
+      {% endif %}
+
       {% if vue.dormant is not none %}
         <button type="button" class="bouton" data-action="reveiller"
           data-avertissement="Réveiller retire le témoin et repasse le candidat retenu en proposée. Sans les deux, le prochain run refermerait la quête aussitôt.">

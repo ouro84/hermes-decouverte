@@ -66,6 +66,9 @@ class Domaine:
     libelle_frequence: str = ""
     crontab: str = ""
     modele: str | None = None
+    # Nombre d'exemples declares dans `amorce.exemples`. Zero = pas de job
+    # d'amorce cree pour ce domaine, donc pas de bouton a afficher.
+    amorce_exemples: int = 0
     ajoute_le: float = 0.0
 
     @property
@@ -121,6 +124,8 @@ def _charger_domaine(fichier: Path) -> Domaine:
 
     envoi = brut.get("envoi") or {}
     execution = brut.get("execution") or {}
+    amorce = brut.get("amorce") or {}
+    exemples = amorce.get("exemples") if isinstance(amorce, dict) else None
 
     peremption = brut.get("peremption_jours")
     peremption = None if peremption in (None, "", "null") else _entier(peremption, 0) or None
@@ -142,6 +147,7 @@ def _charger_domaine(fichier: Path) -> Domaine:
         champs=champs,
         libelle_frequence=str(execution.get("libelle_frequence") or ""),
         crontab=str(execution.get("crontab") or ""),
+        amorce_exemples=len(exemples) if isinstance(exemples, list) else 0,
         modele=execution.get("modele"),
         ajoute_le=ajoute_le,
     )

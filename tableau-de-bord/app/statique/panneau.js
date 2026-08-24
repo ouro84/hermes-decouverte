@@ -133,7 +133,7 @@
     tenter(false);
   }
 
-  /* --- Actions du domaine : chercher, re-proposer, reprendre, reveiller --- */
+  /* --- Actions : chercher, re-proposer, amorcer, reprendre, reveiller --- */
 
   function direAction(texte, classe) {
     var zone = document.querySelector(".etat-action");
