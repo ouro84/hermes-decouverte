@@ -9,6 +9,12 @@ en fin de fichier, le tableau de bord MODIFIE une ligne existante. Le verrou
 pose ici protege le tableau de bord contre lui-meme ; l'agent, lui, ne le
 respecte pas — il n'a que ses outils de fichier.
 
+Un troisieme ecrivain existe depuis le 2026-09-08 :
+`scripts/normaliser-catalogues.py`, sur le NAS, qui ramene les lignes au bon
+nombre de champs. Lui prend le MEME verrou, `catalogue.lock`, avec le meme
+protocole — les deux ecrivains munis de code s'excluent donc l'un l'autre.
+C'est lui, et lui seul, qui repare une ligne mal comptee : voir `_conforme`.
+
 Deux garde-fous contre cette fenetre, mesuree et reelle : une relecture juste
 avant l'ecriture, qui recommence si le fichier a bouge, et une copie `.bak`
 qui rend une ligne perdue rattrapable.
@@ -79,33 +85,30 @@ def _cle_de_ligne(colonnes: list[str], champs: list[str], domaine: Domaine) -> s
     return cle(domaine, Candidat(valeurs=dict(zip(colonnes, champs))))
 
 
-def _normaliser(champs: list[str], attendus: int) -> list[str] | None:
-    """Ramene une ligne au nombre de colonnes de l'en-tete, ou rend None.
+def _conforme(champs: list[str], attendus: int) -> bool:
+    """Vrai si la ligne porte exactement le nombre de champs de l'en-tete.
 
-    POURQUOI. Le nombre de champs d'une ligne est ecrit par le modele, et il
-    n'est pas fiable : releve du 2026-08-25, `jeux-video` porte 13 champs pour
-    12 colonnes sur ses six lignes — une tabulation finale de trop — et deux
-    lignes de `carriere` en portent 11 pour 13, `date_maj` et `commentaire`
-    n'ayant pas ete ecrits. `lecture.py` tolere l'ecart depuis toujours, en
-    completant ou tronquant ; cette fonction donne le meme contrat a
-    l'ecriture. Sans elle, la garde `len(champs) == len(colonnes)` refusait
-    toute modification de ces lignes en annonçant « cette ligne n'est plus au
-    catalogue » — un message qui accuse la page alors que le fichier est en
-    cause.
+    POURQUOI CE N'EST PLUS UNE REPARATION. Cette fonction a tronque et
+    complete les lignes jusqu'au 2026-09-08, et elle avait tort. Sur une ligne
+    de 14 champs pour 13 colonnes dont le champ en trop etait vide, elle
+    tronquait le DERNIER champ et rendait la ligne telle quelle — donc encore
+    decalee, puisque le champ parasite etait au milieu. La cle se construisant
+    sur les champs discriminants, qui precedent le decalage, elle correspondait
+    quand meme : un changement de statut ecrivait alors `statut` par-dessus la
+    colonne `notes_axes`, et la matiere du bilan disparaissait sans un mot.
+    Trois lignes de `carriere` etaient dans ce cas le 2026-09-08.
 
-    Ecrire la ligne normalisee la repare, definitivement et une par une.
+    La lecon est que compenser un mauvais compte de champs demande de savoir OU
+    la tabulation est en trop, ce qu'un `[:attendus]` ne sait pas. Cette
+    connaissance vit desormais dans `scripts/normaliser-catalogues.py`, qui
+    n'accepte une reparation que si elle est la seule a rendre la ligne
+    plausible, et qui passe toutes les heures sur le NAS.
 
-    Rend None quand normaliser perdrait une valeur : des champs en trop qui ne
-    sont pas vides ne sont pas une tabulation parasite, c'est un decalage, et
-    on ne devine pas ou. L'appelant traite ce cas comme une ligne inconnue.
+    Ici, on constate et on refuse. Deux ecrivains, un seul contrat — c'est
+    exactement l'ecart de contrat entre lecteur et ecrivain qui avait produit
+    le defaut du 2026-08-25.
     """
-    if len(champs) == attendus:
-        return champs
-    if len(champs) < attendus:
-        return champs + [""] * (attendus - len(champs))
-    if any(surplus.strip() for surplus in champs[attendus:]):
-        return None
-    return champs[:attendus]
+    return len(champs) == attendus
 
 
 def _verifier(domaine: Domaine, statut: str | None, commentaire: str | None,
@@ -152,11 +155,11 @@ def _une_passe(fichier: Path, domaine: Domaine, cle_visee: str,
 
     cible = None
     champs_cible: list[str] = []
-    decalees = 0
+    non_conformes = 0
     for indice in utiles[1:]:
-        champs = _normaliser(lignes[indice].split("\t"), len(colonnes))
-        if champs is None:
-            decalees += 1
+        champs = lignes[indice].split("\t")
+        if not _conforme(champs, len(colonnes)):
+            non_conformes += 1
             continue
         if _cle_de_ligne(colonnes, champs, domaine) == cle_visee:
             cible = indice
@@ -164,16 +167,16 @@ def _une_passe(fichier: Path, domaine: Domaine, cle_visee: str,
             break
 
     if cible is None:
-        if decalees:
+        if non_conformes:
             raise Refus(
-                f"Ligne introuvable, et {decalees} ligne(s) du catalogue portent "
-                f"des champs en trop non vides — un decalage de colonnes, qu'on "
-                f"ne devine pas. Corrige-les a la main avant d'arbitrer ce domaine."
+                f"Ligne introuvable, et {non_conformes} ligne(s) du catalogue n'ont pas "
+                f"le nombre de champs de l'en-tete. On ne les modifie pas au hasard : "
+                f"le job « decouverte normalisation » les repare a la minute 50 de "
+                f"chaque heure. Reessaie apres son passage."
             )
         raise Refus("Cette ligne n'est plus au catalogue — la page est peut-etre perimee.")
 
     position = {nom: i for i, nom in enumerate(colonnes)}
-    # La ligne normalisee, pas la brute : l'ecrire repare son nombre de champs.
     champs = champs_cible
     if statut is not None:
         champs[position["statut"]] = statut

@@ -36,6 +36,17 @@ neuf	Pluto	PLUTO	Naoki Urasawa	2003	Kana	https://...
 
 `etat` vaut successivement `neuf`, puis `indisponible`, `doublon` ou `garde`, puis `note`. Les colonnes d'identite sont celles que le domaine declare.
 
+**UN CHAMP VIDE, C'EST UNE SEULE TABULATION.** Dans ce qui suit, `>` marque une tabulation. Deux tabulations de suite creent un champ de PLUS, et tout ce qui suit glisse d'un cran :
+
+```
+... CDI > > cls-219357 ...      faux : deux tabulations pour un seul champ vide
+... CDI > cls-219357 ...        juste
+```
+
+Ce brouillon est recopie tel quel au catalogue a l'etape 10, donc une tabulation en trop ici s'y retrouve. Elle y coute cher : le catalogue affiche alors un score de 0 et une url qui ne mene nulle part. C'est arrive le 2026-09-07 sur `carriere`, ou `remuneration` etait vide — sur les trois candidats du run, et les trois sont sortis du compte des candidats en attente.
+
+Avant de passer a la ligne suivante, compte : autant de champs que l'en-tete en a de colonnes.
+
 ## Contrainte d'execution — a lire avant tout
 
 Tu tournes **sans personne devant l'ecran**, declenche par un cronjob. Aucune demande d'approbation ne peut etre satisfaite : elle bloquerait le run pendant cinq minutes puis echouerait.
@@ -360,7 +371,11 @@ Pour un en-tete a 12 colonnes, une ligne bien formee finit ainsi — `>` marque 
 ...   notes_axes   >   proposee   >   >
 ```
 
-Ni `... proposee` tout court, qui laisse tomber deux champs, ni `... proposee > > >`, qui en ajoute un. Releve du 2026-08-25 : `jeux-video` avait ecrit 13 champs pour 12 colonnes sur ses six lignes, `carriere` 11 pour 13 sur deux des siennes. Rien ne leve d'erreur — le tableau de bord affiche la ligne, puis refuse de la modifier.
+Ni `... proposee` tout court, qui laisse tomber deux champs, ni `... proposee > > >`, qui en ajoute un.
+
+**Et un champ vide au MILIEU de la ligne, c'est une seule tabulation aussi.** C'est la meme regle qu'a l'etape 4, et c'est la faute la plus chere des trois : les colonnes qui suivent glissent d'un cran, donc `url` porte une reference, `score` porte l'url et vaut 0, `statut` porte la chaine des notes par axe — et le candidat sort du compte des candidats en attente.
+
+Trois releves, pour que tu saches que ce n'est pas une precaution de style. `jeux-video`, 2026-08-25 : 13 champs pour 12 colonnes sur ses six lignes. `voitures`, 2026-09-04 : 11 pour 13, `date_maj` et `commentaire` jamais ecrits. `carriere`, 2026-09-07 : 14 pour 13 sur ses trois lignes, une tabulation vide au milieu. Rien ne leve d'erreur, jamais — le tableau de bord affiche la ligne, et refuse ensuite de la modifier.
 
 Les candidats **non retenus** n'entrent pas au catalogue : ils pourront revenir un mois plus tard avec un meilleur score.
 
