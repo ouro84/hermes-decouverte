@@ -1,16 +1,16 @@
-# Graph Report - Agent Hermes recherche matching  (2026-08-24)
+# Graph Report - Agent Hermes recherche matching  (2026-09-08)
 
 ## Corpus Check
-- 31 files · ~50,091 words
+- 32 files · ~53,356 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 370 nodes · 595 edges · 30 communities (27 shown, 3 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.56)
+- 392 nodes · 628 edges · 30 communities (27 shown, 3 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.57)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `eb1438ab`
+- Built from commit: `963f2287`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -92,8 +92,8 @@ Cohesion: 0.22
 Nodes (8): Ce qu'on évalue, Ce qui sort, Hermès Découverte, La mémoire, La notation, Language, Les trois niveaux de goût, Termes proscrits
 
 ### Community 4 - "Conventions — non négociables"
-Cohesion: 0.16
-Nodes (22): datetime, Catalogue, _dernier_run(), Horodatage du dernier run, 0 si le domaine n'a jamais tourne., L'ordre par defaut est alphabetique, deliberement : il ne doit pas     changer d, _trier_accueil(), _alerte(), _court() (+14 more)
+Cohesion: 0.15
+Nodes (23): datetime, Catalogue, accueil(), _dernier_run(), Horodatage du dernier run, 0 si le domaine n'a jamais tourne., L'ordre par defaut est alphabetique, deliberement : il ne doit pas     changer d, _trier_accueil(), _alerte() (+15 more)
 
 ### Community 5 - "Decouverte"
 Cohesion: 0.10
@@ -140,8 +140,8 @@ Cohesion: 0.42
 Nodes (8): a_poster(), envoyer(), lire_env(), main(), Path, Le titre de niveau 1 du Markdown, ou le nom du fichier a defaut., sortir(), sujet_du_fichier()
 
 ### Community 19 - "creer-jobs.py"
-Cohesion: 0.21
-Nodes (13): creer(), creer_posteur(), creer_ramasseur(), creer_variante(), job_present(), jobs_existants(), main(), Cree un job declenchable a la main pour un `mode=` du run.      Meme prompt que (+5 more)
+Cohesion: 0.18
+Nodes (15): creer(), creer_normalisateur(), creer_posteur(), creer_ramasseur(), creer_variante(), job_present(), jobs_existants(), main() (+7 more)
 
 ### Community 20 - "L'ordonnancement passe par le cron natif d'Hermès, pas par un script shell"
 Cohesion: 0.29
@@ -152,8 +152,8 @@ Cohesion: 0.50
 Nodes (3): La racine se cherche, elle ne se devine pas, Le régime d'essai, prix de la portabilité, Racine résolue à l'exécution, et régime d'essai sur le poste
 
 ### Community 22 - "Decouverte"
-Cohesion: 0.09
-Nodes (36): date, HTTPException, Request, _charger_domaine(), charger_domaines(), _date_envoi(), decouverte(), _en_html() (+28 more)
+Cohesion: 0.06
+Nodes (65): date, HTTPException, Bouge, cle(), _cle_de_ligne(), _conforme(), deposer_demande(), modifier() (+57 more)
 
 ### Community 23 - "Des données identifiantes sont admises, contre un modèle non entraînant"
 Cohesion: 0.40
@@ -164,16 +164,16 @@ Cohesion: 0.40
 Nodes (4): Ce que la règle de lecture devient, Ce qui est décidé, Conséquences, Une grammaire unique pour toute contrainte éliminatoire
 
 ### Community 25 - "Candidat"
-Cohesion: 0.11
-Nodes (31): Bouge, cle(), _cle_de_ligne(), deposer_demande(), modifier(), _normaliser(), Exception, Path (+23 more)
+Cohesion: 0.15
+Nodes (16): Bouge, main(), normaliser(), Occupe, passer(), plausible(), Exception, Path (+8 more)
 
 ### Community 26 - "panneau.js"
 Cohesion: 0.31
 Nodes (8): bloc(), compteur(), confirmer(), dire(), direAction(), jumeaux(), lancerAction(), retirerDeLaVue()
 
 ### Community 27 - "executer-demandes.py"
-Cohesion: 0.15
-Nodes (22): _agir(), _ancre(), _classer(), _derniere_execution(), _etat_du_tir(), main(), _maintenant(), _maintenant_localise() (+14 more)
+Cohesion: 0.14
+Nodes (23): Request, _agir(), _ancre(), _classer(), _derniere_execution(), _etat_du_tir(), main(), _maintenant() (+15 more)
 
 ### Community 28 - "Candidat"
 Cohesion: 0.33
@@ -191,12 +191,12 @@ Nodes (7): Candidat, `axe:note;axe:note` -> [(axe, note)]. Tolere les separateur
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Domaine` connect `Candidat` to `Conventions — non négociables`, `Decouverte`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
-- **Why does `Candidat` connect `Candidat` to `Candidat`, `Conventions — non négociables`, `Decouverte`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
-- **Why does `erreur()` connect `executer-demandes.py` to `Decouverte`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `Candidat` connect `Candidat` to `Conventions — non négociables`, `Decouverte`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+- **Why does `plausible()` connect `Candidat` to `Candidat`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `Domaine` connect `Decouverte` to `Conventions — non négociables`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `Domaine` (e.g. with `Bouge` and `Refus`) actually correct?**
   _`Domaine` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 5 inferred relationships involving `Candidat` (e.g. with `Bouge` and `Refus`) actually correct?**

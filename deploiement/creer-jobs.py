@@ -21,6 +21,7 @@ l'horaire ou le modele d'un domaine, supprimer le job puis relancer :
     hermes cron remove <id>
 """
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +29,9 @@ from pathlib import Path
 import yaml
 
 DOMAINES = Path("/opt/data/decouverte/domaines")
+# Les jobs, y compris ceux en pause. `hermes cron list` ne montre que les
+# actifs : voir `jobs_existants`.
+JOBS_JSON = Path("/opt/data/cron/jobs.json")
 PREFIXE_NOM = "decouverte"
 
 # Le posteur : un seul job pour tous les domaines. `--no-agent` fait tourner le
@@ -76,35 +80,50 @@ VARIANTES = {
 }
 
 
-def jobs_existants() -> str:
-    """Sortie brute de `hermes cron list`, ou une chaine vide si l'appel echoue."""
+def jobs_existants() -> set[str]:
+    """Les noms des jobs deja crees, PAUSES COMPRIS.
+
+    La source est `cron/jobs.json`, pas la sortie de `hermes cron list` : cette
+    derniere n'affiche que les jobs actifs. Constate le 2026-09-08, et ce n'est
+    pas benin — `decouverte webtoons` etait en pause depuis la veille, donc
+    invisible, donc juge absent, donc RECREE. Le domaine s'est retrouve avec
+    deux jobs, un en pause et un actif, et il repartait le lundi suivant alors
+    qu'Arnaud l'avait arrete. Un deploiement de routine defaisait une decision.
+
+    Repli sur `hermes cron list` si le fichier est illisible, en le disant :
+    mieux vaut un controle incomplet et annonce que pas de controle.
+    """
+    fichier = JOBS_JSON
+    try:
+        contenu = json.loads(fichier.read_text(encoding="utf-8"))
+        jobs = contenu.get("jobs", contenu) if isinstance(contenu, dict) else contenu
+        if isinstance(jobs, dict):
+            jobs = list(jobs.values())
+        return {job.get("name", "") for job in jobs if isinstance(job, dict)}
+    except (OSError, ValueError, AttributeError) as erreur:
+        print(f"  ! {fichier} illisible ({erreur}) : repli sur `hermes cron list`, "
+              f"les jobs en pause n'y figurent pas")
+
     issue = subprocess.run(
         ["hermes", "cron", "list"], capture_output=True, text=True
     )
     if issue.returncode != 0:
         print(f"  ! `hermes cron list` a echoue : {issue.stderr.strip()}")
-        return ""
-    return issue.stdout
+        return set()
+    return {ligne.split("Name:", 1)[1].strip()
+            for ligne in issue.stdout.splitlines() if "Name:" in ligne}
 
 
-def job_present(deja: str, nom: str) -> bool:
-    """Vrai si `deja` porte EXACTEMENT ce nom de job.
+def job_present(deja: set[str], nom: str) -> bool:
+    """Vrai si ce nom de job existe deja, au caractere pres.
 
-    Un simple `nom in deja` ne suffit pas : « decouverte mangas » est une
-    sous-chaine de « decouverte mangas repropose ». Le job du domaine
-    passerait alors pour present alors que seule une variante existe, et il
-    ne serait jamais cree. On refuse donc une occurrence suivie du suffixe
-    d'une variante.
+    C'etait une recherche de sous-chaine jusqu'au 2026-09-08, avec la garde
+    qu'elle imposait : « decouverte mangas » est une sous-chaine de
+    « decouverte mangas repropose », et le job du domaine passait pour present
+    des qu'une variante existait. Comparer des noms entiers retire le piege au
+    lieu de le contourner.
     """
-    depart = 0
-    while True:
-        trouve = deja.find(nom, depart)
-        if trouve == -1:
-            return False
-        reste = deja[trouve + len(nom):]
-        if not any(reste.startswith(f" {suffixe}") for suffixe in VARIANTES):
-            return True
-        depart = trouve + 1
+    return nom in deja
 
 
 def creer(domaine: str, execution: dict) -> bool:
@@ -188,9 +207,9 @@ def creer_variante(domaine: str, execution: dict, mode: str) -> bool:
     return True
 
 
-def creer_ramasseur(deja: str) -> bool:
+def creer_ramasseur(deja: set[str]) -> bool:
     """Cree le job qui ramasse les demandes du tableau de bord."""
-    if NOM_DEMANDES in deja:
+    if job_present(deja, NOM_DEMANDES):
         print("  = demandes : job deja present, inchange")
         return False
 
@@ -210,9 +229,9 @@ def creer_ramasseur(deja: str) -> bool:
     return True
 
 
-def creer_normalisateur(deja: str) -> bool:
+def creer_normalisateur(deja: set[str]) -> bool:
     """Cree le job qui ramene les lignes de catalogue au bon nombre de champs."""
-    if NOM_NORMALISATION in deja:
+    if job_present(deja, NOM_NORMALISATION):
         print("  = normalisation : job deja present, inchange")
         return False
 
@@ -232,9 +251,9 @@ def creer_normalisateur(deja: str) -> bool:
     return True
 
 
-def creer_posteur(deja: str) -> bool:
+def creer_posteur(deja: set[str]) -> bool:
     """Cree le job unique qui poste les envois. Rend True s'il a ete cree."""
-    if NOM_POSTEUR in deja:
+    if job_present(deja, NOM_POSTEUR):
         print(f"  = posteur : job deja present, inchange")
         return False
 

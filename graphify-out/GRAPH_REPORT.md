@@ -1,16 +1,16 @@
 # Graph Report - Agent Hermes recherche matching  (2026-09-08)
 
 ## Corpus Check
-- 32 files · ~53,356 words
+- 32 files · ~53,827 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 392 nodes · 628 edges · 30 communities (27 shown, 3 thin omitted)
+- 392 nodes · 631 edges · 30 communities (27 shown, 3 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.57)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `963f2287`
+- Built from commit: `3c3e70f3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -140,7 +140,7 @@ Cohesion: 0.42
 Nodes (8): a_poster(), envoyer(), lire_env(), main(), Path, Le titre de niveau 1 du Markdown, ou le nom du fichier a defaut., sortir(), sujet_du_fichier()
 
 ### Community 19 - "creer-jobs.py"
-Cohesion: 0.18
+Cohesion: 0.21
 Nodes (15): creer(), creer_normalisateur(), creer_posteur(), creer_ramasseur(), creer_variante(), job_present(), jobs_existants(), main() (+7 more)
 
 ### Community 20 - "L'ordonnancement passe par le cron natif d'Hermès, pas par un script shell"

@@ -1,17 +1,17 @@
 {
   "AGENTS.md": {
-    "mtime": 1787578789.0690122,
-    "ast_hash": "112699b62f2d52c1d687764f653f6a7b",
+    "mtime": 1788857270.6191638,
+    "ast_hash": "af4c1555104b95a8342cd539f8f0e06f",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1787601535.4771419,
-    "ast_hash": "c43843b47b157f9b57ed51c010cef099",
+    "mtime": 1788857202.972776,
+    "ast_hash": "0d444c2a3164f93bfb17bc96a6f86991",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1787601535.4751422,
-    "ast_hash": "64f08b0a2b95374a66003f2f0c613dbd",
+    "mtime": 1788857256.6672194,
+    "ast_hash": "9bcc9d031722866b23abcbe18a28b75b",
     "semantic_hash": ""
   },
   "CONTEXT.md": {
@@ -75,8 +75,8 @@
     "semantic_hash": ""
   },
   "skills/decouverte/decouverte/SKILL.md": {
-    "mtime": 1787601535.472142,
-    "ast_hash": "c41b157e949e15c9d904a8e80e6369e1",
+    "mtime": 1788856941.6129131,
+    "ast_hash": "bb2ccb95d50383998a849ba1b29d9b6f",
     "semantic_hash": ""
   },
   "skills/decouverte/decouverte/envoi.md": {
@@ -85,8 +85,8 @@
     "semantic_hash": ""
   },
   "deploiement/creer-jobs.py": {
-    "mtime": 1787578789.0786638,
-    "ast_hash": "6a70313e58d93bfd3ca62e7822f475ca",
+    "mtime": 1788856801.0182679,
+    "ast_hash": "f1e804ef30bfbe1bae21e70c937e00cf",
     "semantic_hash": ""
   },
   "scripts/poster-decouverte.py": {
@@ -175,8 +175,8 @@
     "semantic_hash": ""
   },
   "deploiement/deployer.py": {
-    "mtime": 1787580963.3056467,
-    "ast_hash": "82b92704d3a3c44b8639087ec5615587",
+    "mtime": 1788856778.2358658,
+    "ast_hash": "e14ef71355f0ce1949f6c8e3bb119b20",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/__init__.py": {
@@ -185,8 +185,8 @@
     "semantic_hash": ""
   },
   "tableau-de-bord/app/lecture.py": {
-    "mtime": 1787600002.368852,
-    "ast_hash": "90b8bfddca5441e7a04eda23fa240e9e",
+    "mtime": 1788856879.558862,
+    "ast_hash": "661c7ddf652f741961494a3d9c0bb0ce",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/principal.py": {
@@ -195,8 +195,8 @@
     "semantic_hash": ""
   },
   "tableau-de-bord/app/sante.py": {
-    "mtime": 1787600207.5953512,
-    "ast_hash": "120a87a4d7f3c9d7b1aaa1180739131d",
+    "mtime": 1788856896.0198557,
+    "ast_hash": "e62175ff7848dea173c468fbeba47277",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/gabarits/_carte_domaine.html": {
@@ -235,8 +235,8 @@
     "semantic_hash": ""
   },
   "tableau-de-bord/app/ecriture.py": {
-    "mtime": 1787600025.4682214,
-    "ast_hash": "76886e03c87f70ff50bf7aa1329862f7",
+    "mtime": 1788856851.57591,
+    "ast_hash": "7be0fa3cc814355773e4bf5b06432b07",
     "semantic_hash": ""
   },
   "tableau-de-bord/app/statique/panneau.js": {
@@ -252,6 +252,11 @@
   "docs/adr/0013-amorce-declarative-du-catalogue.md": {
     "mtime": 1787578789.079693,
     "ast_hash": "1c79cf7523e76f979e36e1923c076759",
+    "semantic_hash": ""
+  },
+  "scripts/normaliser-catalogues.py": {
+    "mtime": 1788856716.7642386,
+    "ast_hash": "6680b61dacf61d857f842c2866ee842b",
     "semantic_hash": ""
   }
 }
