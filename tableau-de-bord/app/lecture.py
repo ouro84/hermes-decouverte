@@ -258,16 +258,27 @@ def lire_catalogue(domaine: Domaine, aujourdhui: date | None = None) -> Catalogu
     colonnes = utiles[0].split("\t")
     catalogue = Catalogue(existe=True, colonnes=colonnes)
 
-    for numero, ligne in enumerate(utiles[1:], start=1):
+    for ligne in utiles[1:]:
         champs = ligne.split("\t")
         if len(champs) != len(colonnes):
             # Compte a part des lignes ignorees : celles-ci sont bien lues,
             # mais elles ne sont pas MODIFIABLES tant que leur nombre de
             # champs n'a pas ete normalise. `sante.py` en alerte.
             catalogue.lignes_malformees += 1
-            derniere = numero == len(utiles) - 1
-            if derniere or len(champs) < 3:
-                # Un run est peut-etre en train d'ajouter : on ignore, on ne casse pas.
+            if len(champs) < 3:
+                # Une ligne de moins de trois champs est une ligne a demi
+                # ecrite : un run est peut-etre en train de l'ajouter, on
+                # l'ignore plutot que d'afficher n'importe quoi.
+                #
+                # La DERNIERE ligne du fichier beneficiait du meme doute
+                # jusqu'au 2026-09-08, au motif qu'un ajout pouvait etre en
+                # cours. Le prix en etait trop lourd : la derniere ligne mal
+                # comptee devenait invisible ici — donc irreparable, puisque
+                # reparer passait par une modification de statut. Un candidat
+                # par domaine disparaissait ainsi pour de bon, constate sur
+                # `carriere` et `voitures`. La reparation est desormais le
+                # travail de `scripts/normaliser-catalogues.py`, qui n'a pas
+                # besoin qu'on voie la ligne pour la corriger : on affiche.
                 catalogue.lignes_ignorees += 1
                 continue
             champs = (champs + [""] * len(colonnes))[:len(colonnes)]

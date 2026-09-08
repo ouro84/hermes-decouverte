@@ -36,12 +36,25 @@
 # UNE LIGNE PORTE EXACTEMENT AUTANT DE CHAMPS QUE L'EN-TETE. Une tabulation
 # de moins que de colonnes, donc. `date_maj` et `commentaire` sont vides sur
 # une ligne neuve, mais ils sont PRESENTS : la ligne finit par deux
-# tabulations. Le nombre de champs est ecrit par le modele et il derape —
-# releve du 2026-08-25, `jeux-video` portait 13 champs pour 12 colonnes,
-# `carriere` 11 pour 13. Rien ne leve d'erreur : la ligne s'affiche, puis le
-# tableau de bord refuse de la modifier. Les lignes d'exemple ci-dessous
-# portent le compte exact, tabulations finales comprises — s'en ecarter en
-# les recopiant est la faute.
+# tabulations. Un champ vide AU MILIEU de la ligne, lui, n'en prend qu'une :
+# deux tabulations de suite creent un champ de plus et decalent d'un cran
+# tout ce qui suit.
+#
+# Le nombre de champs est ecrit par le modele et il derape. Trois releves :
+# 2026-08-25, `jeux-video` portait 13 champs pour 12 colonnes ; 2026-09-04,
+# `voitures` 11 pour 13, sans `date_maj` ni `commentaire` ; 2026-09-07,
+# `carriere` 14 pour 13, une tabulation vide au milieu, sur les trois lignes
+# du run. Rien ne leve d'erreur : la ligne s'affiche, avec un score a 0 quand
+# elle est decalee, et le tableau de bord refuse ensuite de la modifier.
+#
+# Depuis le 2026-09-08, `scripts/normaliser-catalogues.py` repare ce qu'il
+# peut PROUVER, toutes les heures sur le NAS : il n'accepte une reparation que
+# si elle est la seule a rendre la ligne plausible. Ce n'est pas une licence a
+# mal compter — ce qu'il ne peut pas prouver reste faux et demande une
+# correction a la main.
+#
+# Les lignes d'exemple ci-dessous portent le compte exact, tabulations
+# finales comprises — s'en ecarter en les recopiant est la faute.
 #
 # LE CATALOGUE NE PEUT PAS EXISTER SANS SON EN-TETE. Le tableau de bord lit
 # les colonnes PAR NOM et prend la premiere ligne non commentee pour

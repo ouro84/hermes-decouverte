@@ -43,6 +43,19 @@ NOM_DEMANDES = "decouverte demandes"
 CRONTAB_DEMANDES = "* * * * *"
 SCRIPT_DEMANDES = "executer-demandes.py"
 
+# Le normalisateur des catalogues. Sans modele, et c'est tout son objet : le
+# nombre de champs d'une ligne est ecrit par le modele et il derape, trois fois
+# releve, et la parade en prose dans la skill a echoue deux fois de suite. Le
+# comptage sort donc du run et devient du code.
+#
+# Minute 50 : les runs partent a l'heure ronde et durent une quarantaine de
+# minutes, le normalisateur passe donc derriere eux. Il saute de lui-meme tout
+# catalogue touche depuis moins d'un quart d'heure, pour ne jamais reecrire un
+# fichier qu'un run est en train d'allonger.
+NOM_NORMALISATION = "decouverte normalisation"
+CRONTAB_NORMALISATION = "50 * * * *"
+SCRIPT_NORMALISATION = "normaliser-catalogues.py"
+
 # Deux jobs de plus par domaine : la re-proposition et l'amorce.
 #
 # Leur horaire est le 29 fevrier a 3 h : une date valide que croniter accepte,
@@ -197,6 +210,28 @@ def creer_ramasseur(deja: str) -> bool:
     return True
 
 
+def creer_normalisateur(deja: str) -> bool:
+    """Cree le job qui ramene les lignes de catalogue au bon nombre de champs."""
+    if NOM_NORMALISATION in deja:
+        print("  = normalisation : job deja present, inchange")
+        return False
+
+    argv = [
+        "hermes", "cron", "create", CRONTAB_NORMALISATION,
+        "--name", NOM_NORMALISATION,
+        "--script", SCRIPT_NORMALISATION,
+        "--no-agent",
+        "--deliver", "local",
+    ]
+    issue = subprocess.run(argv, capture_output=True, text=True)
+    if issue.returncode != 0:
+        print(f"  ! normalisation : creation echouee -- {issue.stderr.strip()}")
+        return False
+
+    print(f"  + normalisation : job cree, horaire {CRONTAB_NORMALISATION}")
+    return True
+
+
 def creer_posteur(deja: str) -> bool:
     """Cree le job unique qui poste les envois. Rend True s'il a ete cree."""
     if NOM_POSTEUR in deja:
@@ -266,7 +301,11 @@ def main() -> int:
     if creer_posteur(deja):
         crees += 1
 
-    print(f"{crees} job(s) cree(s) sur {len(fichiers)} domaine(s), posteur compris.")
+    if creer_normalisateur(deja):
+        crees += 1
+
+    print(f"{crees} job(s) cree(s) sur {len(fichiers)} domaine(s), "
+          f"posteur et normalisation compris.")
     return 0
 
 

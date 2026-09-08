@@ -22,6 +22,8 @@ Une skill ne fabrique pas de critère, de poids, de source ou de seuil. Elle com
 
 Une skill ajoute des lignes en fin de catalogue et ne modifie **jamais** une ligne existante. Elle ne pose qu'un statut, `proposee`. Tous les autres appartiennent à Arnaud, qui les édite depuis le tableau de bord. C'est ce qui permet à deux écrivains de partager le fichier sans verrou ni fusion — ne pas contourner cette règle pour « corriger » une ligne, même manifestement fausse : ajouter une ligne et le signaler dans le compte rendu.
 
+Cette règle vaut pour les skills. Un réparateur en code vit hors du run depuis le 2026-09-08 — `scripts/normaliser-catalogues.py` ramène les lignes au bon nombre de champs, toutes les heures, sans modèle. **Ce n'est pas une licence pour une skill** : une skill qui constate une ligne fausse la signale dans son compte rendu et n'y touche pas, comme avant. Le comptage lui a été retiré parce qu'elle s'y trompait, pas confié autrement.
+
 **Une seule exception, `decouverte` en `mode=amorce`** (ADR 0013), et elle est bornée : le statut posé vient d'un `verdict` écrit par Arnaud dans `amorce.exemples`, jamais du jugement du modèle. L'écriture reste en ajout seul, et `retenue` ne s'écrit jamais — en archétype `quete`, elle rendrait le domaine dormant avant sa première recherche. Toute autre pose de statut par un agent est un défaut.
 
 ### Écrire pour un modèle faible

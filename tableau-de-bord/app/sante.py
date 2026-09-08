@@ -152,26 +152,24 @@ def _alerte(domaine: Domaine, catalogue: Catalogue, job: dict | None,
 
     # En premier : c'est la seule alerte qui dise « tu ne peux pas arbitrer ».
     # Le nombre de champs d'une ligne est ecrit par le modele et il derape —
-    # une tabulation finale de trop, ou `date_maj` et `commentaire` jamais
-    # ecrits. La lecture le rattrape en silence, d'ou cette alerte : sans
-    # elle, rien ne le disait avant un refus d'ecriture.
+    # une tabulation finale de trop, `date_maj` et `commentaire` jamais ecrits,
+    # ou une tabulation vide au milieu qui decale toutes les colonnes suivantes.
+    # La lecture le rattrape en silence, d'ou cette alerte : sans elle, rien ne
+    # le disait avant un refus d'ecriture.
     if catalogue.lignes_malformees:
         detail = (
             f"{catalogue.lignes_malformees} ligne(s) n'ont pas le nombre de colonnes "
-            f"de l'en-tete ({len(catalogue.colonnes)}). Elles s'affichent quand meme, "
-            f"et changer leur statut les repare une par une."
+            f"de l'en-tete ({len(catalogue.colonnes)}). Elles s'affichent, mais leur "
+            f"statut n'est pas modifiable, et les colonnes qui suivent la tabulation "
+            f"fautive peuvent etre decalees — un score a 0, une url tronquee. Le job "
+            f"« decouverte normalisation » passe a la minute 50 de chaque heure et "
+            f"repare tout ce qu'il peut prouver ; ce qui reste ici apres son passage "
+            f"demande une correction a la main."
         )
-        if catalogue.lignes_ignorees == 1:
+        if catalogue.lignes_ignorees:
             detail += (
-                " Et l'une d'elles n'est pas lue du tout : la derniere ligne malformee "
-                "est tenue pour un ajout en cours, donc ce candidat est invisible ici — "
-                "et il ne peut pas se reparer par une modification de statut."
-            )
-        elif catalogue.lignes_ignorees:
-            detail += (
-                f" Et {catalogue.lignes_ignorees} d'entre elles ne sont pas lues du tout : "
-                f"ces candidats sont invisibles ici, et ne peuvent pas se reparer par une "
-                f"modification de statut."
+                f" Dont {catalogue.lignes_ignorees} a demi ecrite(s), pas lue(s) du tout : "
+                f"ces candidats sont invisibles ici."
             )
         return "champs en trop ou en moins", detail
 

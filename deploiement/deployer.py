@@ -80,7 +80,8 @@ NAS_SCRIPTS = f"{NAS_DATA}/scripts"       # la ou le cron natif resout --script
 # retrouve sur le NAS, ou rien ne le reclamait : inoffensif faute de job qui
 # l'appelle, mais personne ne l'aurait remarque. Un deploiement ne devine pas
 # ce qu'il transporte.
-SCRIPTS_RUNTIME = ("poster-decouverte.py", "executer-demandes.py")
+SCRIPTS_RUNTIME = ("poster-decouverte.py", "executer-demandes.py",
+                   "normaliser-catalogues.py")
 NAS_TABLEAU = f"{NAS_DATA}/local/tableau-de-bord"
 
 # Chemins vus DEPUIS LE CONTENEUR : /opt/data y est le montage de NAS_DATA.
